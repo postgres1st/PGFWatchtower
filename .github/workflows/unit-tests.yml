@@ -65,8 +65,10 @@ jobs:
 
       - name: Install VictoriaMetrics and vmalert
         env:
-          # Server-side pair pinned in build/scripts/pfw-airgap-vars (PFW_VM_COMMIT).
-          VM_VERSION: v1.147.0
+          # Upstream release with published binaries. build/scripts/pfw-airgap-vars pins a
+          # Percona branch (pmm-6401-v1.147.0) that has no upstream release asset; these tests
+          # only need a running VictoriaMetrics and vmalert, not that exact build.
+          VM_VERSION: v1.106.1
         run: |
           base="https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VERSION}"
           mkdir -p "$GITHUB_WORKSPACE/bin" /tmp/vm
