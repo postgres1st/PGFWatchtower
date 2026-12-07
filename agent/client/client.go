@@ -44,7 +44,6 @@ import (
 	"github.com/percona/pmm/agent/connectionuptime"
 	"github.com/percona/pmm/agent/runner"
 	"github.com/percona/pmm/agent/runner/actions" // TODO https://jira.percona.com/browse/PMM-7206
-	"github.com/percona/pmm/agent/runner/jobs"
 	"github.com/percona/pmm/agent/tailog"
 	"github.com/percona/pmm/agent/utils/backoff"
 	agenterrors "github.com/percona/pmm/agent/utils/errors"
@@ -585,19 +584,8 @@ func (c *Client) handleStartActionRequest(p *agentv1.StartActionRequest) error {
 }
 
 func (c *Client) handleStartJobRequest(p *agentv1.StartJobRequest) error {
-	err := p.Timeout.CheckValid()
-	if err != nil {
-		return err
-	}
-	timeout := p.Timeout.AsDuration()
-
-	var job jobs.Job
-	switch j := p.Job.(type) {
-	default:
-		return fmt.Errorf("unknown job type: %T", j)
-	}
-
-	return c.runner.StartJob(job)
+	// Backup and restore jobs were pruned from this distribution (PostgreSQL only).
+	return fmt.Errorf("unknown job type: %T", p.Job)
 }
 
 func (c *Client) getMongoDSN(dsn string, files *agentv1.TextFiles, jobID string) (string, error) {
