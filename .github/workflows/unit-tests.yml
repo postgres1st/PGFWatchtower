@@ -120,4 +120,6 @@ jobs:
           #                                   need Grafana's /api/auth/serviceaccount, which only
           #                                   the Grafana fork provides (upstream returns 404)
           SKIP_NEEDS_FULL_SERVER: '^(TestEncryptionRotation|TestFiles|TestNewInventoryMetricsCollector|TestClient|TestServerClientConnection)$'
-        run: make test PMM_TEST_FLAGS="-timeout=180s -skip=${SKIP_NEEDS_FULL_SERVER}"
+        # Same flags as `make test` in managed/Makefile, called directly so the skip regex
+        # reaches go test quoted (make passes PMM_TEST_FLAGS through the shell unquoted).
+        run: go test -timeout=180s -p 1 -race -skip "$SKIP_NEEDS_FULL_SERVER" ./...
