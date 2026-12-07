@@ -1,0 +1,125 @@
+---
+name: Unit tests
+
+# Replaces the inherited managed.yml job, which ran `go test` inside Percona's
+# pmm-server image and failed because that image has no /opt/postgres1st/watchtower
+# layout. Here the tests run on the runner against a PostgreSQL service container,
+# with the few files the tests expect placed where the code looks for them.
+#
+# No path filters: this is meant to be a required check, and a required check that
+# is skipped on some pull requests blocks them.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: go test ./managed/...
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          # CI-only throwaway value. managed/utils/testdb reads the same password from
+          # /srv/.postgres_password, and TestAgentService expects the server's exporter
+          # agent to report a password as set.
+          POSTGRES_PASSWORD: ci-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go release
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: ${{ github.workspace }}/go.mod
+
+      - name: Prepare the filesystem the tests expect
+        run: |
+          # Tests write under /srv (alerting templates, key files, rules).
+          sudo mkdir -p /srv
+          sudo chmod 777 /srv
+          echo -n "ci-test-password" > /srv/.postgres_password
+          sudo mkdir -p /opt/postgres1st/watchtower/config
+          sudo ln -s "$GITHUB_WORKSPACE/managed/data/advisors" /opt/postgres1st/watchtower/advisors
+          sudo ln -s "$GITHUB_WORKSPACE/managed/data/checks" /opt/postgres1st/watchtower/checks
+          sudo ln -s "$GITHUB_WORKSPACE/managed/data/alerting-templates" /opt/postgres1st/watchtower/alerting-templates
+          # models.PMMServerAgentID is "watchtower-server"; the HA setup test reads it from this file.
+          echo "id: watchtower-server" | sudo tee /opt/postgres1st/watchtower/config/pfw-agent.yaml
+
+      - name: Build the binaries some tests execute
+        run: |
+          make -C managed release
+          echo "$GITHUB_WORKSPACE/bin" >> "$GITHUB_PATH"
+          echo "PMM_RELEASE_PATH=$GITHUB_WORKSPACE/bin" >> "$GITHUB_ENV"
+
+      - name: Install VictoriaMetrics and vmalert
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # These tests only need a running VictoriaMetrics and vmalert, not the exact
+          # Percona build pinned in build/scripts/pfw-airgap-vars (a branch name, not a
+          # release tag). Upstream publishes vmalert inside the vmutils archive.
+          VM_VERSION: v1.158.0
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/bin" /tmp/vm
+          gh release download "$VM_VERSION" -R VictoriaMetrics/VictoriaMetrics -D /tmp/vm \
+            -p "victoria-metrics-linux-amd64-${VM_VERSION}.tar.gz" \
+            -p "vmutils-linux-amd64-${VM_VERSION}.tar.gz"
+          for f in /tmp/vm/*.tar.gz; do tar -xzf "$f" -C /tmp/vm; done
+          install -m 0755 /tmp/vm/victoria-metrics-prod "$GITHUB_WORKSPACE/bin/pfw-victoriametrics"
+          install -m 0755 /tmp/vm/vmalert-prod "$GITHUB_WORKSPACE/bin/pfw-vmalert"
+
+      - name: Start VictoriaMetrics, vmalert and Grafana
+        run: |
+          # Same listen addresses and path prefix as the packaged units.
+          mkdir -p /srv/victoriametrics/data /srv/prometheus/rules
+          nohup pfw-victoriametrics \
+            --storageDataPath=/srv/victoriametrics/data \
+            --httpListenAddr=127.0.0.1:9090 \
+            --http.pathPrefix=/prometheus > /tmp/vm.log 2>&1 &
+          nohup pfw-vmalert \
+            --external.url=http://127.0.0.1:9090/prometheus/ \
+            --datasource.url=http://127.0.0.1:9090/prometheus/ \
+            --remoteRead.url=http://127.0.0.1:9090/prometheus/ \
+            --remoteWrite.url=http://127.0.0.1:9090/prometheus/ \
+            --rule='/srv/prometheus/rules/*.yml' \
+            --httpListenAddr=127.0.0.1:8880 > /tmp/vmalert.log 2>&1 &
+          # Default admin/admin matches the fallback in managed/utils/tests.
+          docker run -d --name grafana --network host grafana/grafana-oss:11.6.1
+          for i in $(seq 1 60); do
+            curl -fs http://127.0.0.1:9090/prometheus/health >/dev/null \
+              && curl -fs http://127.0.0.1:8880/health >/dev/null \
+              && curl -fs http://127.0.0.1:3000/api/health >/dev/null && exit 0
+            sleep 2
+          done
+          echo "services did not become healthy"; tail -n 30 /tmp/vm.log /tmp/vmalert.log; docker logs grafana | tail -n 30
+          exit 1
+
+      - name: Run managed unit tests
+        working-directory: managed
+        env:
+          # Tests that need a full installed server or the postgres1st/grafana fork, not just
+          # the services started above. Each is skipped on purpose; the reason is the missing
+          # piece, not a known bug. Revisit when an integration job with the real images exists.
+          #   TestEncryptionRotation          stops and starts the server through its process manager
+          #   TestFiles                       reads installed systemd units under /usr/lib/systemd/system
+          #   TestNewInventoryMetricsCollector scrapes a running pfw-managed on localhost:7773
+          #   TestClient, TestServerClientConnection
+          #                                   need Grafana's /api/auth/serviceaccount, which only
+          #                                   the Grafana fork provides (upstream returns 404)
+          SKIP_NEEDS_FULL_SERVER: '^(TestEncryptionRotation|TestFiles|TestNewInventoryMetricsCollector|TestClient|TestServerClientConnection)$'
+        # Same flags as `make test` in managed/Makefile, called directly so the skip regex
+        # reaches go test quoted (make passes PMM_TEST_FLAGS through the shell unquoted).
+        run: go test -timeout=180s -p 1 -race -skip "$SKIP_NEEDS_FULL_SERVER" ./...
