@@ -1,0 +1,96 @@
+---
+services:
+  pmm-server:
+    image: ${PMM_SERVER_IMAGE:-perconalab/pmm-server:3-dev-latest}
+    container_name: pmm-server
+    ports:
+      - 127.0.0.1:443:8443
+    environment:
+      - PMM_DEBUG=1
+      # for local development
+      # - PMM_DEV_ADVISOR_CHECKS_FILE=/srv/checks/custom-checks.yml
+    volumes:
+      - ./testdata/checks:/srv/checks
+
+  test_db:
+    image: aleksi/test_db:1.1.0
+    container_name: pmm-agent_test_db
+    volumes:
+      - test_db_mysql:/test_db/mysql/world:ro
+      - test_db_postgres:/test_db/postgresql/world:ro
+
+  # It is essential to have an extra directory `/slowlogs/` between host and container;
+  # and to not have a trailing slash at `./testdata/mysql`.
+  # Otherwise, MySQL in Docker for Mac completely locks during/after slowlog rotation tests.
+  mysql:
+    image: ${MYSQL_IMAGE:-percona:5.7}
+    container_name: pmm-agent_mysql
+    command: >
+      --sql-mode="ANSI_QUOTES"
+      --performance-schema --innodb_monitor_enable=all
+      --slow_query_log --slow_query_log_file=/mysql/slowlogs/slow.log --long_query_time=0
+    environment:
+      - MYSQL_ROOT_PASSWORD=root-password
+      - MYSQL_USER=pmm-agent
+      - MYSQL_PASSWORD=pmm-agent-password
+      - UMASK=0777  # for slowlog file
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost", "-uroot", "-proot-password"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - test_db_mysql:/docker-entrypoint-initdb.d/:ro
+      - ./testdata/mysql:/mysql
+
+  mongo:
+    image: ${MONGO_IMAGE:-percona/percona-server-mongodb:6}
+    container_name: pmm-agent_mongo
+    command: --profile 2
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=root-password
+
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:14}
+    container_name: pmm-agent_postgres
+    command: >
+      -c shared_preload_libraries=pg_stat_statements
+      -c track_activity_query_size=2048
+      -c pg_stat_statements.max=10000
+      -c pg_stat_statements.track=all
+      -c pg_stat_statements.save=off
+      -c track_io_timing=on
+    environment:
+      - POSTGRES_USER=pmm-agent
+      - POSTGRES_PASSWORD=pmm-agent-password
+    volumes:
+      - test_db_postgres:/docker-entrypoint-initdb.d/
+
+
+  pmm-client-mysql:
+    image: percona/pmm-client:3
+    container_name: pmm-client-mysql
+    depends_on:
+      pmm-server:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    environment:
+      PFW_AGENT_SERVER_ADDRESS: pmm-server:8443
+      PFW_AGENT_SERVER_USERNAME: admin
+      PFW_AGENT_SERVER_PASSWORD: admin
+      PFW_AGENT_SERVER_INSECURE_TLS: 1
+      PFW_AGENT_CONFIG_FILE: config/pmm-agent.yaml
+      PFW_AGENT_SETUP: 1
+      PFW_AGENT_SETUP_FORCE: 1
+      PFW_AGENT_SIDECAR: 1
+      # PFW_AGENT_PRERUN_SCRIPT: "pmm-admin status --wait=10s; pmm-admin add mysql --username=pmm-agent --password=pmm-agent-password --host=pmm-agent_mysql --port=3306"
+
+  sysbench:
+    image: perconalab/sysbench
+    container_name: pmm-agent_sysbench
+
+volumes:
+  test_db_mysql:
+  test_db_postgres:

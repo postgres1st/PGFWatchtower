@@ -1,0 +1,30 @@
+#!/bin/bash
+
+set -o errexit
+set -o xtrace
+
+. $(dirname $0)/vars
+
+DOCKER_FILE_LOCATION=tmp/source/pmm/build/docker/client # relative to `root_dir`
+cp "${root_dir}/results/tarball/pmm-client-${pmm_version}.tar.gz" "${root_dir}/${DOCKER_FILE_LOCATION}/pmm-client.tar.gz"
+
+if [ -z "${DOCKER_CLIENT_TAG}" ]; then
+    DOCKER_CLIENT_TAG=perconalab/pmm-client-fb:${full_pmm_version}
+fi
+
+docker build --build-arg BUILD_DATE="$(date -u +'%Y-%m-%d %H:%M:%S+00:00')"\
+             --build-arg VERSION="$(cat VERSION)" \
+             --build-arg RELEASE="$(date +%s)" \
+             -f "${DOCKER_FILE_LOCATION}/${docker_file}" \
+             -t "${DOCKER_CLIENT_TAG}" \
+             ${DOCKER_FILE_LOCATION}
+
+if [ -n "${PUSH_DOCKER}" ]; then
+    mkdir -p "$(dirname ${docker_client_tag_file})"
+    echo "${DOCKER_CLIENT_TAG}" > "${docker_client_tag_file}"
+    docker push "${DOCKER_CLIENT_TAG}"
+fi
+
+rm "${root_dir}/${DOCKER_FILE_LOCATION}/pmm-client.tar.gz"
+
+# vim: expandtab shiftwidth=4 tabstop=4

@@ -1,0 +1,324 @@
+import { NavItem } from 'types/navigation.types';
+import { ServiceType } from 'types/services.types';
+import { User, UserPreferences } from 'types/user.types';
+import { Advisor } from 'types/advisors.types';
+import { groupAdvisorsIntoCategories } from 'utils/advisors.utils';
+import {
+  PMM_NEW_NAV_GRAFANA_PATH,
+  SERVICE_TYPE_MODEL_ID,
+  UPDATES_ENABLED,
+} from 'lib/constants';
+import { ColorMode } from '@pmm/shared';
+import {
+  NAV_ACCOUNT,
+  NAV_ADVISORS,
+  NAV_ADVISORS_INSIGHTS,
+  NAV_ALERTS_RULES,
+  NAV_ALERTS,
+  NAV_ALERTS_CONTACT_POINTS,
+  NAV_ALERTS_NOTIFICATION_POLICIES,
+  NAV_ALERTS_SETTINGS,
+  NAV_ALERTS_TEMPLATES,
+  NAV_ALERTS_STATUS,
+  NAV_CHANGE_PASSWORD,
+  NAV_CONFIGURATION,
+  NAV_DASHBOARDS,
+  NAV_DASHBOARDS_BROWSE,
+  NAV_DASHBOARDS_LIBRARY_PANELS,
+  NAV_DASHBOARDS_PLAYLISTS,
+  NAV_DASHBOARDS_SHARED,
+  NAV_DASHBOARDS_SNAPSHOTS,
+  NAV_EXPLORE,
+  NAV_EXPLORE_BUILDER,
+  NAV_EXPLORE_METRICS,
+  NAV_FOLDER_MAP,
+  NAV_HAPROXY,
+  NAV_MONGO,
+  NAV_MYSQL,
+  NAV_OS,
+  NAV_OTHER_DASHBOARDS_TEMPLATE,
+  NAV_POSTGRESQL,
+  NAV_PROXYSQL,
+  NAV_SIGN_OUT,
+  NAV_THEME_TOGGLE,
+  NAV_ALERTS_SILENCES,
+  NAV_ALERTS_GROUPS,
+  NAV_VALKEY,
+  NAV_HIGH_AVAILABILITY,
+  NAV_USERS_AND_ACCESS,
+  NAV_ACCESS_CONTROL,
+  NAV_HIGH_AVAILABILITY_LEADER,
+  NAV_HIGH_AVAILABILITY_NODES,
+  NAV_HOME_PAGE,
+} from './navigation.constants';
+import { CombinedSettings } from 'contexts/settings';
+import { capitalize } from 'utils/text.utils';
+import { DashboardFolder } from 'types/folders.types';
+import { GetUpdatesResponse, UpdateStatus } from 'types/updates.types';
+import { HighAvailabilityIcon } from 'components/ha-icon';
+import { HighAvailabilityBadge } from 'components/ha-badge';
+import { HAInfo } from 'types/ha.types';
+
+// Keeps only the inventory service types the deployment supports, per the
+// server's `supported_service_types` allowlist. Hides DB-specific nav trees
+// (MySQL, MongoDB, ProxySQL, Valkey, ...) for types this build rejects — even
+// when legacy services of that type still linger in inventory.
+export const filterSupportedServiceTypes = (
+  types: ServiceType[],
+  supported: string[]
+): ServiceType[] =>
+  types.filter((type) => supported.includes(SERVICE_TYPE_MODEL_ID[type]));
+
+export const addOtherDashboardsItem = (
+  rootNode: NavItem,
+  folders: DashboardFolder[]
+) => {
+  const id = rootNode.id + '-other-dashboards';
+  const folder = folders.find(
+    (f) => rootNode.id && NAV_FOLDER_MAP[rootNode.id] === f.title
+  );
+  const exists = rootNode.children?.some((i) => i.id === id);
+
+  if (folder && !exists) {
+    rootNode.children?.push({
+      ...NAV_OTHER_DASHBOARDS_TEMPLATE,
+      id,
+      url: `${PMM_NEW_NAV_GRAFANA_PATH}/dashboards/f/${folder.uid}/${rootNode.id}`,
+    });
+  }
+};
+
+export const addAllDashboardItem = (
+  types: ServiceType[],
+  user?: User
+): NavItem => {
+  const children: NavItem[] = [NAV_DASHBOARDS_BROWSE];
+
+  if (types.includes(ServiceType.proxysql)) {
+    children.push(NAV_PROXYSQL);
+  }
+
+  if (types.includes(ServiceType.haproxy)) {
+    children.push(NAV_HAPROXY);
+  }
+
+  if (user) {
+    children.push(NAV_DASHBOARDS_SHARED);
+    children.push(NAV_DASHBOARDS_PLAYLISTS);
+    children.push(NAV_DASHBOARDS_SNAPSHOTS);
+    children.push(NAV_DASHBOARDS_LIBRARY_PANELS);
+  }
+
+  return { ...NAV_DASHBOARDS, children };
+};
+
+export const addDashboardItems = (
+  types: ServiceType[],
+  folders: DashboardFolder[],
+  user?: User
+): NavItem[] => {
+  const children: NavItem[] = [];
+
+  if (types.includes(ServiceType.mysql)) {
+    addOtherDashboardsItem(NAV_MYSQL, folders);
+    children.push(NAV_MYSQL);
+  }
+
+  if (types.includes(ServiceType.mongodb)) {
+    addOtherDashboardsItem(NAV_MONGO, folders);
+    children.push(NAV_MONGO);
+  }
+
+  if (types.includes(ServiceType.posgresql)) {
+    addOtherDashboardsItem(NAV_POSTGRESQL, folders);
+    children.push(NAV_POSTGRESQL);
+  }
+
+  if (types.includes(ServiceType.valkey)) {
+    addOtherDashboardsItem(NAV_VALKEY, folders);
+    children.push(NAV_VALKEY);
+  }
+
+  addOtherDashboardsItem(NAV_OS, folders);
+  children.push(NAV_OS);
+
+  children.push(addAllDashboardItem(types, user));
+
+  return children;
+};
+
+export const addAlerting = (enabled = false, user?: User): NavItem => {
+  const children: NavItem[] = [];
+
+  if (enabled) {
+    children.push(NAV_ALERTS_STATUS);
+  }
+
+  children.push(NAV_ALERTS_RULES);
+
+  if (enabled && user?.isEditor) {
+    children.push(NAV_ALERTS_TEMPLATES);
+  }
+
+  children.push(NAV_ALERTS_CONTACT_POINTS);
+  children.push(NAV_ALERTS_NOTIFICATION_POLICIES);
+  children.push(NAV_ALERTS_SILENCES);
+  children.push(NAV_ALERTS_GROUPS);
+
+  if (user?.isPMMAdmin) {
+    children.push(NAV_ALERTS_SETTINGS);
+  }
+
+  return { ...NAV_ALERTS, children };
+};
+
+export const addExplore = (exploreMetricsEnabled: boolean): NavItem => {
+  const children: NavItem[] = [NAV_EXPLORE_BUILDER];
+
+  if (exploreMetricsEnabled) {
+    children.push(NAV_EXPLORE_METRICS);
+  }
+
+  return { ...NAV_EXPLORE, children };
+};
+
+export const addAdvisors = (advisors: Advisor[]): NavItem => {
+  const children: NavItem[] = [NAV_ADVISORS_INSIGHTS];
+  const categories = groupAdvisorsIntoCategories(advisors);
+
+  for (const category of Object.keys(categories)) {
+    children.push({
+      id: `advisors-${category}`,
+      text: `${capitalize(category)} advisors`,
+      url: `${PMM_NEW_NAV_GRAFANA_PATH}/advisors/${category}`,
+    });
+  }
+
+  return { ...NAV_ADVISORS, children };
+};
+
+export const addAccount = (
+  user: User,
+  colorMode: ColorMode,
+  toggleMode: () => void,
+  settings?: CombinedSettings
+): NavItem => {
+  const name = (user.name || '').split(' ')[0];
+  const children = [...(NAV_ACCOUNT.children || [])];
+  const targetMode = colorMode === 'light' ? 'dark' : 'light';
+
+  if (
+    !(
+      settings?.frontend.disableLoginForm ||
+      settings?.frontend.auth.disableLogin
+    )
+  ) {
+    children.push(NAV_CHANGE_PASSWORD);
+  }
+
+  children.push({
+    ...NAV_THEME_TOGGLE,
+    icon: colorMode === 'light' ? 'theme-dark' : 'theme-light',
+    text: `Switch to ${targetMode} mode`,
+    onClick: toggleMode,
+  });
+
+  children.push(NAV_SIGN_OUT);
+
+  return {
+    ...NAV_ACCOUNT,
+    children,
+    text: NAV_ACCOUNT.text + (name ? `: ${name}` : ''),
+  };
+};
+
+export const addConfiguration = (
+  status: UpdateStatus,
+  versionInfo?: GetUpdatesResponse
+): NavItem => {
+  if (!UPDATES_ENABLED) {
+    return {
+      ...NAV_CONFIGURATION,
+      children: NAV_CONFIGURATION.children?.filter((c) => c.id !== 'updates'),
+    };
+  }
+
+  const updatesIndex = NAV_CONFIGURATION.children?.findIndex(
+    (c) => c.id === 'updates'
+  );
+
+  if (updatesIndex === undefined || updatesIndex < 0) {
+    return NAV_CONFIGURATION;
+  }
+
+  // Clone the array and the updates item before writing dynamic state onto it —
+  // NAV_CONFIGURATION is a shared module constant, so mutating it in place would
+  // alias across renders (and leak between callers).
+  const children = [...(NAV_CONFIGURATION.children || [])];
+  const updates = { ...children[updatesIndex] };
+  children[updatesIndex] = updates;
+
+  const { updateAvailable, installed, latest } = versionInfo || {};
+
+  if (updateAvailable) {
+    updates.secondaryText = `Update from v${installed?.version} to v${latest?.version}`;
+  } else if (installed?.version) {
+    updates.secondaryText = `Current: v${installed?.version} (up to date)`;
+  }
+
+  if (
+    status === UpdateStatus.Pending ||
+    status === UpdateStatus.UpdateClients
+  ) {
+    updates.badge = {
+      label: 'New',
+    };
+  } else {
+    updates.badge = undefined;
+  }
+
+  return { ...NAV_CONFIGURATION, children };
+};
+
+export const addHighAvailability = ({ health, leader }: HAInfo): NavItem => {
+  const item = { ...NAV_HIGH_AVAILABILITY };
+
+  item.badge = <HighAvailabilityBadge health={health} />;
+  item.icon = <HighAvailabilityIcon health={health} />;
+  item.badgeAlwaysVisible = true;
+
+  item.children = [
+    {
+      ...NAV_HIGH_AVAILABILITY_LEADER,
+      secondaryText: leader?.nodeName || 'Unknown',
+    },
+    NAV_HIGH_AVAILABILITY_NODES,
+  ];
+
+  return item;
+};
+
+export const addUsersAndAccess = (settings?: CombinedSettings): NavItem => {
+  const children: NavItem[] = [...(NAV_USERS_AND_ACCESS.children || [])];
+
+  if (settings?.enableAccessControl) {
+    children.push(NAV_ACCESS_CONTROL);
+  }
+
+  return { ...NAV_USERS_AND_ACCESS, children };
+};
+
+export const addHomePage = (preferences?: UserPreferences): NavItem => {
+  if (preferences?.homeDashboardUID) {
+    return {
+      ...NAV_HOME_PAGE,
+      // highlight also the custom home dashboard
+      matches: [
+        ...(NAV_HOME_PAGE.matches || []),
+        `${PMM_NEW_NAV_GRAFANA_PATH}/d/${preferences.homeDashboardUID}`,
+      ],
+    };
+  }
+
+  return NAV_HOME_PAGE;
+};

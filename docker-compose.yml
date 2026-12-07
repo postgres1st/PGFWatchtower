@@ -1,0 +1,156 @@
+---
+# Purpose: Spin up a fully wired PMM stack on a local machine with one command, including a monitored 
+#  database workload, to get a sense of PMM working end-to-end without any manual configuration.
+#
+# Usage:
+#  1. Minimal suite (server, client, mysql + sysbench), where sysbench is used to generate load on MySQL:
+#     docker compose -f docker-compose.yml --profile pmm up -d
+#  2. Full suite (server, client, postgres, mongo, mysql + sysbench):
+#     docker compose -f docker-compose.yml --profile pmm --profile postgres --profile mongo up -d
+#  3. Full suite + external clickhouse (server, client, postgres, mongo, mysql + sysbench, external ClickHouse):
+#     docker compose -f docker-compose.yml -f qan-api2/docker-compose.yml --profile pmm --profile postgres --profile mongo up -d
+#
+# Configuration: copy .env.example to .env and adjust variables (image tag, ports, credentials, AWS keys, etc.).
+#  Docker Compose loads .env automatically — no extra flags needed.
+#
+# Note: database ports are intentionally not mapped to the host since the communication takes place on a shared bridge network.
+#
+
+services:
+  pmm-server:
+    profiles:
+      - pmm
+    image: ${PMM_SERVER_IMAGE:-percona/pmm-server:3}
+    container_name: pmm-server
+    hostname: pmm-server
+    restart: always
+    environment:
+      - GF_SECURITY_ADMIN_USER
+      - GF_SECURITY_ADMIN_PASSWORD
+      - PMM_ENABLE_ACCESS_CONTROL
+      - PMM_PUBLIC_ADDRESS=${PMM_PUBLIC_ADDRESS:-localhost}
+      - PMM_ENABLE_INTERNAL_PG_QAN
+      - PMM_DEBUG
+      # To enable an external ClickHouse database
+      - PMM_CLICKHOUSE_ADDR
+      - PMM_CLICKHOUSE_DATABASE
+      - PMM_CLICKHOUSE_USER
+      - PMM_CLICKHOUSE_PASSWORD
+      - PMM_DISABLE_BUILTIN_CLICKHOUSE
+      # To enable an external PostgreSQL database
+      - PMM_POSTGRES_ADDR
+      - PMM_POSTGRES_DBNAME
+      - PMM_POSTGRES_USERNAME
+      - PMM_POSTGRES_DBPASSWORD
+      - PMM_DISABLE_BUILTIN_POSTGRES
+      # To discover RDS databases via UI
+      - AWS_ACCESS_KEY
+      - AWS_SECRET_KEY
+    ports:
+      - ${PMM_PORT_HTTPS:-443}:8443
+    volumes:
+      - pmm-data:/srv
+
+  pmm-client:
+    profiles:
+      - pmm
+    image: percona/pmm-client:3
+    container_name: pmm-client
+    depends_on:
+      pmm-server:
+        condition: service_healthy
+      sysbench-ps:
+        condition: service_started
+      postgres:
+        condition: service_started
+        required: false
+      mongo:
+        condition: service_started
+        required: false
+    environment:
+      PFW_AGENT_SERVER_ADDRESS: pmm-server:8443
+      PFW_AGENT_SERVER_USERNAME: admin
+      PFW_AGENT_SERVER_PASSWORD: admin
+      PFW_AGENT_SERVER_INSECURE_TLS: 1
+      PFW_AGENT_CONFIG_FILE: config/pmm-agent.yaml
+      PFW_AGENT_SETUP: 1
+      PFW_AGENT_SETUP_FORCE: 1
+      PFW_AGENT_SIDECAR: 1
+      PFW_AGENT_PRERUN_SCRIPT: |
+        pmm-admin status --wait=10s
+        pmm-admin add mysql --cluster=dev-cluster --environment=dev --custom-labels='app=test-app' --username=root --password=secret --query-source=perfschema mysql-dev ps:3306
+        pmm-admin add postgresql --username=postgres --password=secret postgres-dev postgres:5432 || true
+        pmm-admin add mongodb --username=mongo --password=secret mongo-dev mongo:27017 || true
+
+  ps:
+    profiles:
+      - pmm
+    image: percona/percona-server:latest
+    container_name: ps
+    environment:
+     - MYSQL_ROOT_PASSWORD=secret
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-P", "3306", "-u", "root", "-psecret"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - ./dev/my.cnf:/etc/my.cnf
+      - ./dev/mysql.logrotate:/etc/logrotate.d/mysql
+
+  ps-init:
+    profiles:
+      - pmm
+    image: percona/percona-server:latest
+    container_name: ps-init
+    depends_on:
+      ps:
+        condition: service_healthy
+    command: mysql -h ps -u root -psecret -e "CREATE DATABASE IF NOT EXISTS sbtest;"
+
+  postgres:
+    profiles:
+      - postgres
+    image: postgres:18
+    container_name: postgres
+    command: >
+      -c shared_preload_libraries=pg_stat_statements
+      -c track_activity_query_size=2048
+      -c pg_stat_statements.track=all
+      -c pg_stat_statements.max=10000
+      -c pg_stat_statements.track=all
+      -c pg_stat_statements.save=off
+      -c track_io_timing=on
+    environment:
+     - POSTGRES_USER=postgres
+     - POSTGRES_PASSWORD=secret
+    volumes:
+      - ./dev/init-pg.sql:/docker-entrypoint-initdb.d/init-pg.sql
+
+  mongo:
+    profiles:
+      - mongo
+    image: mongo:8
+    container_name: mongo
+    environment:
+     - MONGO_INITDB_ROOT_USERNAME=mongo
+     - MONGO_INITDB_ROOT_PASSWORD=secret
+
+  sysbench-ps:
+    profiles:
+      - pmm
+    image: perconalab/sysbench
+    container_name: sysbench-ps
+    depends_on:
+      ps-init:
+        condition: service_completed_successfully
+      pmm-server:
+        condition: service_healthy
+    command: bash /sysbench-ps.sh
+    volumes:
+      - ./dev/sysbench-ps.sh:/sysbench-ps.sh
+
+volumes:
+  pmm-data:
+    name: pmm-data
