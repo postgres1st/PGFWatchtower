@@ -65,15 +65,20 @@ jobs:
 
       - name: Install VictoriaMetrics and vmalert
         env:
-          # Upstream release with published binaries. build/scripts/pfw-airgap-vars pins a
-          # Percona branch (pmm-6401-v1.147.0) that has no upstream release asset; these tests
-          # only need a running VictoriaMetrics and vmalert, not that exact build.
-          VM_VERSION: v1.106.1
+          GH_TOKEN: ${{ github.token }}
         run: |
-          base="https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VERSION}"
+          # These tests only need a running VictoriaMetrics and vmalert, not the exact
+          # Percona build pinned in build/scripts/pfw-airgap-vars (a branch name, not a
+          # release tag). Use the newest upstream release and print what was chosen, so
+          # a failure can be reproduced and a version pinned once one is known to work.
+          tag=$(gh api repos/VictoriaMetrics/VictoriaMetrics/releases/latest --jq .tag_name)
+          echo "Using VictoriaMetrics ${tag}"
+          gh release view "$tag" -R VictoriaMetrics/VictoriaMetrics --json assets --jq '.assets[].name' | grep -E 'linux-amd64' | head -20
           mkdir -p "$GITHUB_WORKSPACE/bin" /tmp/vm
-          curl -fsSL "${base}/victoria-metrics-linux-amd64-${VM_VERSION}.tar.gz" | tar -xz -C /tmp/vm
-          curl -fsSL "${base}/vmalert-linux-amd64-${VM_VERSION}.tar.gz" | tar -xz -C /tmp/vm
+          gh release download "$tag" -R VictoriaMetrics/VictoriaMetrics -D /tmp/vm \
+            -p "victoria-metrics-linux-amd64-${tag}.tar.gz" \
+            -p "vmalert-linux-amd64-${tag}.tar.gz"
+          for f in /tmp/vm/*.tar.gz; do tar -xzf "$f" -C /tmp/vm; done
           install -m 0755 /tmp/vm/victoria-metrics-prod "$GITHUB_WORKSPACE/bin/pfw-victoriametrics"
           install -m 0755 /tmp/vm/vmalert-prod "$GITHUB_WORKSPACE/bin/pfw-vmalert"
 
