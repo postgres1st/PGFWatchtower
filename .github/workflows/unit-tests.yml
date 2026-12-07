@@ -45,12 +45,61 @@ jobs:
         with:
           go-version-file: ${{ github.workspace }}/go.mod
 
-      - name: Place the data files the code reads at runtime
+      - name: Prepare the filesystem the tests expect
         run: |
+          # Tests write under /srv (alerting templates, key files, rules).
+          sudo mkdir -p /srv
+          sudo chmod 777 /srv
           sudo mkdir -p /opt/postgres1st/watchtower/config
           sudo ln -s "$GITHUB_WORKSPACE/managed/data/advisors" /opt/postgres1st/watchtower/advisors
           sudo ln -s "$GITHUB_WORKSPACE/managed/data/checks" /opt/postgres1st/watchtower/checks
           sudo ln -s "$GITHUB_WORKSPACE/managed/data/alerting-templates" /opt/postgres1st/watchtower/alerting-templates
+          # models.PMMServerAgentID is "watchtower-server"; the HA setup test reads it from this file.
+          echo "id: watchtower-server" | sudo tee /opt/postgres1st/watchtower/config/pfw-agent.yaml
+
+      - name: Build the binaries some tests execute
+        run: |
+          make -C managed release
+          echo "$GITHUB_WORKSPACE/bin" >> "$GITHUB_PATH"
+          echo "PMM_RELEASE_PATH=$GITHUB_WORKSPACE/bin" >> "$GITHUB_ENV"
+
+      - name: Install VictoriaMetrics and vmalert
+        env:
+          # Server-side pair pinned in build/scripts/pfw-airgap-vars (PFW_VM_COMMIT).
+          VM_VERSION: v1.147.0
+        run: |
+          base="https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VERSION}"
+          mkdir -p "$GITHUB_WORKSPACE/bin" /tmp/vm
+          curl -fsSL "${base}/victoria-metrics-linux-amd64-${VM_VERSION}.tar.gz" | tar -xz -C /tmp/vm
+          curl -fsSL "${base}/vmalert-linux-amd64-${VM_VERSION}.tar.gz" | tar -xz -C /tmp/vm
+          install -m 0755 /tmp/vm/victoria-metrics-prod "$GITHUB_WORKSPACE/bin/pfw-victoriametrics"
+          install -m 0755 /tmp/vm/vmalert-prod "$GITHUB_WORKSPACE/bin/pfw-vmalert"
+
+      - name: Start VictoriaMetrics, vmalert and Grafana
+        run: |
+          # Same listen addresses and path prefix as the packaged units.
+          mkdir -p /srv/victoriametrics/data /srv/prometheus/rules
+          nohup pfw-victoriametrics \
+            --storageDataPath=/srv/victoriametrics/data \
+            --httpListenAddr=127.0.0.1:9090 \
+            --http.pathPrefix=/prometheus > /tmp/vm.log 2>&1 &
+          nohup pfw-vmalert \
+            --external.url=http://127.0.0.1:9090/prometheus/ \
+            --datasource.url=http://127.0.0.1:9090/prometheus/ \
+            --remoteRead.url=http://127.0.0.1:9090/prometheus/ \
+            --remoteWrite.url=http://127.0.0.1:9090/prometheus/ \
+            --rule='/srv/prometheus/rules/*.yml' \
+            --httpListenAddr=127.0.0.1:8880 > /tmp/vmalert.log 2>&1 &
+          # Default admin/admin matches the fallback in managed/utils/tests.
+          docker run -d --name grafana --network host grafana/grafana-oss:11.6.1
+          for i in $(seq 1 60); do
+            curl -fs http://127.0.0.1:9090/prometheus/health >/dev/null \
+              && curl -fs http://127.0.0.1:8880/health >/dev/null \
+              && curl -fs http://127.0.0.1:3000/api/health >/dev/null && exit 0
+            sleep 2
+          done
+          echo "services did not become healthy"; tail -n 30 /tmp/vm.log /tmp/vmalert.log; docker logs grafana | tail -n 30
+          exit 1
 
       - name: Run managed unit tests
         working-directory: managed
