@@ -1,0 +1,198 @@
+// Copyright (C) 2023 Percona LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+//nolint:forbidigo
+package commands
+
+import (
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"time"
+
+	"github.com/sirupsen/logrus"
+	"google.golang.org/grpc/codes"
+
+	"github.com/percona/pmm/agent/config"
+	agent_local "github.com/percona/pmm/api/agentlocal/v1/json/client/agent_local_service"
+	mservice "github.com/percona/pmm/api/management/v1/json/client/management_service"
+)
+
+// Setup implements `pfw-agent setup` command.
+func Setup() {
+	/*
+		Cases when this code breaks:
+
+		1. $ pfw-agent run --listen-port=12345  # non-default port, no config file
+		   $ pfw-agent setup
+		   We should stop setup (pfw-agent is running without config file), but we don't.
+
+		2. $ pfw-agent run --server-address=1.2.3.4:443 --config-file=pfw-agent.yaml
+		   $ pfw-agent setup
+		   We will use server address from config, not from run's flag.
+	*/
+
+	l := logrus.WithField("component", "setup")
+
+	configStorage := config.NewStorage(nil)
+	configFilepath, err := configStorage.Reload(l)
+
+	var e config.ConfigFileDoesNotExistError
+	if err != nil && !errors.As(err, &e) {
+		fmt.Printf("Failed to load configuration: %s.\n", err)
+		os.Exit(1)
+	}
+
+	cfg := configStorage.Get()
+	setLocalTransport(cfg.ListenAddress, cfg.ListenPort, l)
+
+	configFilepath, running := checkStatus(configFilepath, l)
+
+	if cfg.ID == "" && cfg.Setup.SkipRegistration {
+		fmt.Printf("Can't skip registration: pfw-agent ID is empty.\n")
+		os.Exit(1)
+	}
+
+	err = config.IsWritable(configFilepath)
+	if err != nil {
+		fmt.Printf("Config file %s is not writable: %v.\n", configFilepath, err)
+		os.Exit(1)
+	}
+
+	if !cfg.Setup.SkipRegistration {
+		register(cfg, l)
+	}
+
+	cfg.ProcMountsPath = cfg.Setup.ProcMountsPath
+
+	err = config.SaveToFile(configFilepath, cfg, "Updated by `pfw-agent setup`.")
+	if err != nil {
+		fmt.Printf("Failed to write configuration file %s: %s.\n", configFilepath, err)
+		os.Exit(1)
+	}
+	fmt.Printf("Configuration file %s updated.\n", configFilepath)
+
+	if !running {
+		fmt.Printf("Please start pfw-agent: `pfw-agent --config-file=%s`.\n", configFilepath)
+		return
+	}
+
+	reload(l)
+
+	checkStatus(configFilepath, l)
+}
+
+func checkStatus(configFilepath string, l *logrus.Entry) (string, bool) {
+	fmt.Printf("Checking local pfw-agent status...\n")
+	status, err := localStatus()
+	l.Debugf("Status error: %#v", err)
+	switch err := err.(type) { //nolint:errorlint
+	case nil:
+		if status.ConfigFilepath == "" {
+			fmt.Printf("pfw-agent is running but does not read configuration from the file. " +
+				"Please restart it with --config-file flag.\n")
+			os.Exit(1)
+		}
+		if configFilepath != "" && status.ConfigFilepath != configFilepath {
+			fmt.Printf("pfw-agent is running and reads configuration from %s. "+
+				"Please re-run `pfw-agent setup` without --config-file flag.\n", status.ConfigFilepath)
+			os.Exit(1)
+		}
+		fmt.Printf("pfw-agent is running.\n")
+		return status.ConfigFilepath, true
+
+	case *agent_local.StatusDefault:
+		msg := fmt.Sprintf("HTTP code %d", err.Code())
+		if err.Payload != nil {
+			msg = fmt.Sprintf("%s (gRPC code %d, HTTP code %d)", err.Payload.Message, err.Payload.Code, err.Code())
+		}
+		fmt.Printf("pfw-agent is running, but status check failed: %s.\n", msg)
+		os.Exit(1)
+		panic("not reached")
+
+	default:
+		if configFilepath == "" {
+			fmt.Printf("pfw-agent is not running. Please re-run `pfw-agent setup` with --config-file flag.\n")
+			os.Exit(1)
+		}
+		fmt.Printf("pfw-agent is not running.\n")
+		return configFilepath, false
+	}
+}
+
+func register(cfg *config.Config, l *logrus.Entry) {
+	fmt.Printf("Registering pfw-agent on Postgres1st WatchTower Server...\n")
+
+	u := cfg.Server.URL()
+	if u == nil {
+		fmt.Printf("Can't construct Postgres1st WatchTower Server URL. Please re-run with --server-address flag.\n")
+		os.Exit(1)
+	}
+
+	setServerTransport(u, cfg.Server.InsecureTLS, l)
+	agentID, token, err := serverRegister(&cfg.Setup)
+	l.Debugf("Register error: %#v", err)
+	if err != nil {
+		msg := err.Error()
+		e, ok := errors.AsType[*mservice.RegisterNodeDefault](err)
+		if ok {
+			msg = e.Payload.Message + ""
+			switch e.Code() {
+			case http.StatusConflict:
+				msg += " If you want override node, use --force option"
+			case http.StatusUnauthorized, http.StatusForbidden:
+				msg += "\nPlease check username and password"
+			}
+		}
+		if _, ok := err.(nginxError); ok { //nolint:errorlint
+			msg += ".\nPlease check pmm-managed logs."
+		}
+
+		fmt.Printf("Failed to register pfw-agent on Postgres1st WatchTower Server: %s.\n", msg)
+		os.Exit(1)
+	}
+	cfg.ID = agentID
+	if token != "" {
+		cfg.Server.Username = "service_token"
+		cfg.Server.Password = token
+	} else {
+		l.Info("Postgres1st WatchTower Server responded with an empty service token. Consider upgrading Postgres1st WatchTower Server to the latest version.")
+	}
+	fmt.Printf("Registered.\n")
+}
+
+func reload(l *logrus.Entry) {
+	fmt.Printf("Reloading pfw-agent configuration...\n")
+
+	// sync error handling with Reload API method
+	err := localReload()
+	l.Debugf("Reload error: %#v", err)
+	reloadErr, ok := errors.AsType[*agent_local.ReloadDefault](err)
+	if ok && reloadErr.Code() == int(codes.FailedPrecondition) {
+		fmt.Printf("Failed to reload configuration: %s.\n", reloadErr.Payload.Message)
+		os.Exit(1)
+	}
+
+	// wait up to 5 seconds for pfw-agent to reload itself
+	for range 5 {
+		time.Sleep(time.Second)
+		_, err = localStatus()
+		l.Debugf("Status error: %#v", err)
+		if err == nil {
+			fmt.Printf("Configuration reloaded.\n")
+			return
+		}
+	}
+}

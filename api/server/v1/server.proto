@@ -1,0 +1,302 @@
+syntax = "proto3";
+
+package server.v1;
+
+import "common/common.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+// DistributionMethod defines Postgres1st WatchTower Server distribution method: Docker image, OVF/OVA, or AMI.
+enum DistributionMethod {
+  DISTRIBUTION_METHOD_UNSPECIFIED = 0;
+  DISTRIBUTION_METHOD_DOCKER = 1;
+  DISTRIBUTION_METHOD_OVF = 2;
+  DISTRIBUTION_METHOD_AMI = 3;
+  DISTRIBUTION_METHOD_AZURE = 4;
+  DISTRIBUTION_METHOD_DO = 5;
+}
+
+// VersionInfo describes component version, or Postgres1st WatchTower Server as a whole.
+message VersionInfo {
+  // User-visible version.
+  string version = 1;
+  // Full version for debugging.
+  string full_version = 2;
+  // Build or release date.
+  google.protobuf.Timestamp timestamp = 3;
+}
+
+message VersionRequest {
+  // Dummy parameter for internal testing. Do not use.
+  string dummy = 1;
+}
+
+message VersionResponse {
+  // Postgres1st WatchTower Server version.
+  string version = 1;
+  // Detailed Postgres1st WatchTower Server version information.
+  VersionInfo server = 2;
+  // pmm-managed version information for debugging.
+  VersionInfo managed = 3;
+  // Postgres1st WatchTower Server distribution method.
+  DistributionMethod distribution_method = 4;
+  // TODO Versions and statuses of Grafana, Prometheus, PostgreSQL, qan-api2, ClickHouse, pfw-agent, etc.
+}
+
+message ReadinessRequest {}
+
+message ReadinessResponse {
+  // This probe is available without authentication, so it should not contain any data.
+}
+
+message LeaderHealthCheckRequest {}
+
+message LeaderHealthCheckResponse {
+  // This probe is available without authentication, so it should not contain any data.
+}
+
+message CheckUpdatesRequest {
+  // If false, cached information may be returned.
+  bool force = 1;
+  // If true, only installed version will be in response.
+  bool only_installed_version = 2;
+}
+
+message DockerVersionInfo {
+  // PMM Version.
+  string version = 1;
+  // Docker image tag.
+  string tag = 2;
+  // Release date.
+  google.protobuf.Timestamp timestamp = 3;
+  // Release notes URL for the version (if available).
+  string release_notes_url = 4;
+  // Release notes text for the version (if available).
+  string release_notes_text = 5;
+}
+
+message CheckUpdatesResponse {
+  // Currently installed Postgres1st WatchTower Server version.
+  VersionInfo installed = 1;
+  // Latest available Postgres1st WatchTower Server version.
+  DockerVersionInfo latest = 2;
+  // True if there is a Postgres1st WatchTower Server update available.
+  bool update_available = 3;
+  // Latest available Postgres1st WatchTower Server release announcement URL.
+  string latest_news_url = 4;
+  // Last check time.
+  google.protobuf.Timestamp last_check = 5;
+}
+
+message ListChangeLogsRequest {}
+
+message ListChangeLogsResponse {
+  // List of available updates.
+  repeated DockerVersionInfo updates = 1;
+
+  // Last check time.
+  google.protobuf.Timestamp last_check = 2;
+}
+
+// MetricsResolutions represents Prometheus exporters metrics resolutions.
+message MetricsResolutions {
+  // High resolution. Should have a suffix in JSON: 1s, 1m, 1h.
+  google.protobuf.Duration hr = 1;
+  // Medium resolution. Should have a suffix in JSON: 1s, 1m, 1h.
+  google.protobuf.Duration mr = 2;
+  // Low resolution. Should have a suffix in JSON: 1s, 1m, 1h.
+  google.protobuf.Duration lr = 3;
+}
+
+// AdvisorRunIntervals represents intervals between each run of Advisor checks.
+message AdvisorRunIntervals {
+  // Standard check interval.
+  google.protobuf.Duration standard_interval = 1;
+  // Interval for rare check runs.
+  google.protobuf.Duration rare_interval = 2;
+  // Interval for frequent check runs.
+  google.protobuf.Duration frequent_interval = 3;
+}
+
+// Settings represents Postgres1st WatchTower Server settings.
+message Settings {
+  // True if updates are enabled.
+  bool updates_enabled = 1;
+  // True if telemetry is enabled.
+  bool telemetry_enabled = 2;
+  MetricsResolutions metrics_resolutions = 3;
+  google.protobuf.Duration data_retention = 4;
+  string ssh_key = 5;
+  repeated string aws_partitions = 6;
+  // True if Advisor is enabled.
+  bool advisor_enabled = 7;
+  string platform_email = 8 [deprecated = true];
+  // True if Alerting is enabled.
+  bool alerting_enabled = 10;
+  // Postgres1st WatchTower Server public address.
+  string pmm_public_address = 11;
+  // Intervals between Advisor runs.
+  AdvisorRunIntervals advisor_run_intervals = 12;
+  // True if Backup Management is enabled.
+  bool backup_management_enabled = 13;
+  // True if Azure Discover is enabled.
+  bool azurediscover_enabled = 14;
+  // True if the PMM instance is connected to Platform
+  bool connected_to_platform = 15 [deprecated = true];
+  // Includes list of collected telemetry
+  repeated string telemetry_summaries = 16;
+  // True if Access Control is enabled.
+  bool enable_access_control = 17;
+  // Default Access Control role ID for new users.
+  uint32 default_role_id = 18;
+  // True if Query Analytics for PMM's internal PG database is enabled.
+  bool enable_internal_pg_qan = 19;
+  // Field 20 (update_snooze_duration) was removed when GUI-triggered upgrades were deprecated.
+  reserved 20;
+  reserved "update_snooze_duration";
+  // Database service types this deployment accepts, as lowercase model identifiers
+  // (e.g. "postgresql"). Clients use it to hide unsupported types.
+  repeated string supported_service_types = 21;
+}
+
+// ReadOnlySettings represents a stripped-down version of Postgres1st WatchTower Server settings that can be accessed by users of all roles.
+message ReadOnlySettings {
+  // True if updates are enabled.
+  bool updates_enabled = 1;
+  // True if telemetry is enabled.
+  bool telemetry_enabled = 2;
+  // True if Advisor is enabled.
+  bool advisor_enabled = 3;
+  // True if Alerting is enabled.
+  bool alerting_enabled = 4;
+  // Postgres1st WatchTower Server public address.
+  string pmm_public_address = 5;
+  // True if Backup Management is enabled.
+  bool backup_management_enabled = 6;
+  // True if Azure Discover is enabled.
+  bool azurediscover_enabled = 7;
+  // True if Access Control is enabled.
+  bool enable_access_control = 8;
+  // Database service types this deployment accepts, as lowercase model identifiers
+  // (e.g. "postgresql"). Clients use it to hide unsupported types.
+  repeated string supported_service_types = 9;
+}
+
+message GetSettingsRequest {}
+
+message GetReadOnlySettingsRequest {}
+
+message GetSettingsResponse {
+  Settings settings = 1;
+}
+
+message GetReadOnlySettingsResponse {
+  ReadOnlySettings settings = 1;
+}
+
+message ChangeSettingsRequest {
+  optional bool enable_updates = 1;
+  optional bool enable_telemetry = 2;
+  MetricsResolutions metrics_resolutions = 3;
+  // A number of full days for Prometheus and QAN data retention. Should have a suffix in JSON: 2592000s, 43200m, 720h.
+  google.protobuf.Duration data_retention = 4;
+  optional string ssh_key = 5;
+  optional common.StringArray aws_partitions = 6;
+  // Enable Advisor.
+  optional bool enable_advisor = 7;
+  // Enable Alerting.
+  optional bool enable_alerting = 8;
+  // Postgres1st WatchTower Server public address.
+  optional string pmm_public_address = 9;
+  // Intervals between Advisor runs.
+  AdvisorRunIntervals advisor_run_intervals = 10;
+  // Enable Azure Discover.
+  optional bool enable_azurediscover = 11;
+  // Enable Backup Management.
+  optional bool enable_backup_management = 12;
+  // Enable Access Control
+  optional bool enable_access_control = 13;
+  // Enable Query Analytics for PMM's internal PG database.
+  optional bool enable_internal_pg_qan = 14;
+  // Field 15 (update_snooze_duration) was removed when GUI-triggered upgrades were deprecated.
+  reserved 15;
+  reserved "update_snooze_duration";
+}
+
+message ChangeSettingsResponse {
+  Settings settings = 1;
+}
+
+// Server service provides generic Postgres1st WatchTower Server public APIs.
+service ServerService {
+  // Version returns Postgres1st WatchTower Server versions.
+  rpc Version(VersionRequest) returns (VersionResponse) {
+    option (google.api.http) = {get: "/v1/server/version"};
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Version"
+      description: "Returns Postgres1st WatchTower Server versions."
+    };
+  }
+  // Readiness returns an error when Server components being restarted are not ready yet.
+  // Use this API for checking the health of Docker containers and for probing Kubernetes readiness.
+  rpc Readiness(ReadinessRequest) returns (ReadinessResponse) {
+    option (google.api.http) = {get: "/v1/server/readyz"};
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Check server readiness"
+      description: "Returns an error when Server components being restarted are not ready yet. Use this API for checking the health of Docker containers and for probing Kubernetes readiness."
+    };
+  }
+  // LeaderHealthCheck checks if the instance is the leader in a cluster.
+  rpc LeaderHealthCheck(LeaderHealthCheckRequest) returns (LeaderHealthCheckResponse) {
+    option (google.api.http) = {get: "/v1/server/leaderHealthCheck"};
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Check Leadership"
+      description: "Checks if the instance is the leader in a cluster. Returns an error if the instance isn't the leader."
+    };
+  }
+  // CheckUpdates checks for available Postgres1st WatchTower Server updates.
+  rpc CheckUpdates(CheckUpdatesRequest) returns (CheckUpdatesResponse) {
+    option (google.api.http) = {get: "/v1/server/updates"};
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Check updates"
+      description: "Checks for available Postgres1st WatchTower Server updates."
+    };
+  }
+  // ListChangeLogs delivers the changelog.
+  rpc ListChangeLogs(ListChangeLogsRequest) returns (ListChangeLogsResponse) {
+    option (google.api.http) = {get: "/v1/server/updates/changelogs"};
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Get the changelog"
+      description: "Display a changelog comparing the installed version to the latest available version."
+    };
+  }
+  // GetSettings returns current Postgres1st WatchTower Server settings.
+  rpc GetSettings(GetSettingsRequest) returns (GetSettingsResponse) {
+    option (google.api.http) = {get: "/v1/server/settings"};
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Get settings"
+      description: "Returns current Postgres1st WatchTower Server settings."
+    };
+  }
+  // GetReadOnlySettings returns a limited number of PMM settings that is opened to authenticated users of all roles.
+  rpc GetReadOnlySettings(GetReadOnlySettingsRequest) returns (GetReadOnlySettingsResponse) {
+    option (google.api.http) = {get: "/v1/server/settings/readonly"};
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Get read-only settings"
+      description: "Returns a stripped version of Postgres1st WatchTower Server settings."
+    };
+  }
+  // ChangeSettings changes Postgres1st WatchTower Server settings.
+  rpc ChangeSettings(ChangeSettingsRequest) returns (ChangeSettingsResponse) {
+    option (google.api.http) = {
+      put: "/v1/server/settings"
+      body: "*"
+    };
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Change settings"
+      description: "Changes Postgres1st WatchTower Server settings."
+    };
+  }
+}

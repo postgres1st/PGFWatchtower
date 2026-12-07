@@ -1,0 +1,60 @@
+# pfw-init — first-boot provisioning (was supervisord [program:pmm-init],
+# priority=-1). Type=oneshot + RemainAfterExit so the daemons order After= it
+# and it stays "active (exited)" once done. Idempotent: safe to re-run every
+# boot. Runs as the pfw service account (single-UID model, T1) because initdb
+# and pg_stat_statements setup must NOT run as root.
+[Unit]
+Description=Postgres1st WatchTower first-boot provisioning (idempotent)
+After=network.target
+Before=pfw-postgresql.service pfw-clickhouse.service pfw-nginx.service pfw-grafana.service
+RequiresMountsFor=/srv
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=pfw
+Group=pfw
+# --- least-privilege sandbox (provisioner: writes across /srv and /run) ---
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+# AF_NETLINK is required: pfw-init runs `pmm-agent setup`, whose node-address
+# auto-detection enumerates interfaces via socket(AF_NETLINK); without it setup
+# fails "required argument 'node-address' not provided" and aborts first boot.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# /srv (provisioning target) + only the pg socket dir under /run — NOT all of /run
+# (which would expose /run/systemd, /run/dbus to the editable provisioning script).
+ReadWritePaths=/srv /run/postgresql
+# Create every provisioned file owner-only by default (single-UID pfw model), so
+# secrets written then chmod'd (the PG superuser password, the nginx TLS key) are
+# never briefly group-readable in the window before the explicit chmod.
+UMask=0077
+# Chosen at install time (pfw-server.spec %post), which guarantees this file
+# always exists. No same-key Environment= "default" line: EnvironmentFile=
+# does not override a literal Environment= for the same key. Must match
+# pfw-postgresql.service.
+EnvironmentFile=/srv/.pfw-secrets/postgres-port.env
+ExecStart=/usr/share/pfw/pfw-init.sh
+# Give the credential store the SELinux type PID 1 is allowed to read, once pfw-init
+# has generated it, and fail here if that did not take.
+#
+# The `+` prefix runs this as root despite User=pfw: relabelling is a root operation,
+# and pfw cannot do it. Not prefixed with `-`, unlike pfw-nginx's restorecon: a wrong
+# label here does not degrade one service, it stops three from starting at all, so the
+# failure belongs on this unit where the cause is legible.
+ExecStartPost=+/usr/share/pfw/pfw-secrets-label.sh
+# /dev/stdout is not openable under a systemd unit; send everything to journald.
+StandardOutput=journal
+StandardError=journal
+TimeoutStartSec=600
+
+[Install]
+WantedBy=pfw.target

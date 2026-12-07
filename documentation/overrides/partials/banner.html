@@ -1,0 +1,17 @@
+{#-
+  The sidebar help pointer.
+
+  This previously rendered Percona's logo above "Get free database assistance or contact
+  our experts for personalized support", linking to
+  docs.percona.com/percona-monitoring-and-management/3/get-help.html -- so every page of
+  our documentation offered Percona's support as though it were ours. Percona cannot see
+  our builds and our paths and service names differ from theirs, so that link sent readers
+  to people who could not help them.
+-#}
+<div data-banner="data-banner">
+  <p>Stuck, or something looks wrong?</p>
+
+  <div class="actions">
+    <a href="{{ base_url }}/get-help.html" style="color: var(--md-typeset-a-color);">Get help</a>
+  </div>
+</div>

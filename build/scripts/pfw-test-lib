@@ -1,0 +1,293 @@
+#!/usr/bin/env bash
+# Shared harness for the Postgres1st WatchTower bundle tests (test-pfw-airgap, test-pfw-upgrade).
+#
+# Sourced, not executed. Provides the assertion counters, the throwaway systemd
+# container, and the readyz poll -- the parts both tests need to agree on. The
+# container flags in particular are not obvious and were arrived at the hard way;
+# having one copy means a fix reaches both tests.
+#
+# Callers set ${container} and ${network} before calling start_container, and
+# ${keep} before calling summary.
+
+pass=0; fail=0
+ok()   { printf '  \033[32mPASS\033[0m  %s\n' "$*"; pass=$((pass+1)); }
+no()   { printf '  \033[31mFAIL\033[0m  %s\n' "$*"; fail=$((fail+1)); }
+log()  { printf '\n>>> %s\n' "$*"; }
+die()  { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
+inc()  { docker exec "${container}" bash -c "$1"; }
+
+build_systemd_image() {
+    docker image inspect "${PFW_SYSTEMD_IMAGE}" >/dev/null 2>&1 && return
+    log "building ${PFW_SYSTEMD_IMAGE} (a stock EL9 host: base OS + systemd + Postgres1st WatchTower's OS deps)"
+    # The stock EL9 image ships no systemd and no /sbin/init; a real host always
+    # has both, so installing them here makes the test faithful, not permissive.
+    #
+    # The OS dependencies go in for the same reason. The bundle stopped carrying the
+    # distribution's own packages, so a container with nothing but systemd can no longer
+    # install pfw-server -- and weakening the air gap to let the test reach a mirror would
+    # throw away the strongest assertion the suite makes. A current EL9 host genuinely has
+    # these; installing them here models that host, and the container stays fully offline.
+    #
+    # Read from the build's derived list when it exists so there is one source of truth.
+    # The fallback matters for a checkout with no build output: it is deliberately the
+    # top-level names only, since dnf expands them.
+    local osdeps deplist
+    # Same default the suites use for PFW_OUT, so a plain `test-pfw-airgap` with no
+    # environment still finds the list the build just wrote.
+    deplist=${PFW_OUT}/os-dependencies.txt
+    if [ -s "${deplist}" ]; then
+        osdeps=$(tr '\n' ' ' < "${deplist}")
+    else
+        osdeps="nginx openssl perl-interpreter polkit shadow-utils systemd libicu liburing numactl-libs"
+    fi
+    # NOTE: the image is cached by tag. Change the dependency set and you must
+    # `docker rmi ${PFW_SYSTEMD_IMAGE}` for the test host to pick it up.
+    docker build -t "${PFW_SYSTEMD_IMAGE}" - <<EOF
+FROM ${PFW_EL_IMAGE}
+RUN dnf -y install systemd procps-ng iproute ${osdeps} && dnf clean all && \\
+    ln -sf /usr/lib/systemd/systemd /sbin/init && \\
+    ln -sf /lib/systemd/system/multi-user.target /etc/systemd/system/default.target
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]
+EOF
+}
+
+# start_container [extra docker run args ...] -- e.g. the repo bind mounts.
+start_container() {
+    build_systemd_image
+    # --internal gives the container a NIC and an IP but no route off-host. Do NOT
+    # instead disconnect the bridge: that removes the interface entirely, which is
+    # stricter than a real air-gapped host and produces failures a customer never sees.
+    docker network inspect "${network}" >/dev/null 2>&1 || docker network create --internal "${network}" >/dev/null
+    docker rm -f "${container}" >/dev/null 2>&1 || true
+    # --cgroupns=host is required on cgroup v2 hosts; without it systemd exits 255
+    # with no log output at all.
+    docker run -d --name "${container}" --privileged --cgroupns=host \
+        --network "${network}" -e container=docker \
+        --tmpfs /run --tmpfs /run/lock -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+        "$@" "${PFW_SYSTEMD_IMAGE}" >/dev/null
+    # `systemctl is-system-running` exits non-zero when the state is "degraded",
+    # so capture the output and test it -- piping it into grep under `pipefail`
+    # fails on the exec's status even when grep matches. Degraded is the normal
+    # state here: getty@tty1 and the per-user manager cannot start in a container.
+    local i state
+    for i in $(seq 1 60); do
+        state=$(docker exec "${container}" systemctl is-system-running 2>/dev/null || true)
+        case "${state}" in running|degraded) return ;; esac
+        sleep 2
+    done
+    die "systemd did not come up in the test container (last state: ${state:-unknown})"
+}
+
+# Echo the readyz status code, polling until it is 200 or the tries run out.
+# wait_active <unit> [tries]
+# `systemctl restart` returns once the process is spawned, not once the service is up,
+# so a bare `is-active` immediately after can sample the activating state and read as a
+# failure. That is what made the upgrade seed report "pfw-grafana did not come back up"
+# for a Grafana that was starting normally and reached active a moment later.
+wait_active() {
+    local unit=$1 tries=${2:-60} i state=unknown
+    for i in $(seq 1 "${tries}"); do
+        state=$(inc "systemctl is-active ${unit}" 2>/dev/null || true)
+        case "${state}" in active) return 0 ;; failed) return 1 ;; esac
+        sleep 2
+    done
+    return 1
+}
+
+wait_readyz() {
+    local tries=${1:-120} i code=000
+    for i in $(seq 1 "${tries}"); do
+        code=$(inc "curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1:8443/v1/readyz" 2>/dev/null || echo 000)
+        [ "${code}" = "200" ] && break
+        sleep 5
+    done
+    printf '%s' "${code}"
+}
+
+# Assert no pfw unit failed and every long-running one is active. Type=oneshot
+# units are excluded from the second check on purpose: pfw-clickhouse-perms exits
+# after doing its work, and deliberately does not set RemainAfterExit -- that would
+# make systemd treat it as already-done and skip the repair on the next ClickHouse
+# start, which is the whole point of it.
+assert_units_healthy() {
+    local label=${1:-} failed notactive
+    failed=$(inc "systemctl list-units 'pfw*' --state=failed --no-legend --no-pager | awk '{print \$1}'" || true)
+    [ -z "${failed}" ] && ok "no pfw unit failed${label}" || no "failed units${label}: ${failed}"
+    notactive=$(inc "for u in \$(systemctl list-units 'pfw*.service' --all --no-legend --no-pager | awk '{print \$1}'); do
+            [ \"\$(systemctl show \$u -p Type --value)\" = oneshot ] && continue
+            [ \"\$(systemctl show \$u -p ActiveState --value)\" = active ] || echo \$u
+        done" || true)
+    [ -z "${notactive}" ] && ok "all long-running pfw units active${label}" || no "inactive units${label}: ${notactive}"
+}
+
+# ------------------------------------------------------------- shared predicates
+# Properties BOTH suites assert, so they live here rather than being written twice.
+# test-pfw-negative-control drives these exact functions -- controlling a copy of an
+# assertion would say nothing about the assertion that runs. Keep them side-effect
+# free and re-runnable: the harness calls each one three times.
+#
+# Those taking an argument let the harness also feed a known-bad input. That is
+# weaker evidence than breaking real state -- it shows the predicate discriminates,
+# not that a suite points it at the right thing -- and the harness labels it as such.
+
+SRV=${SRV:-"--server-url=https://admin:admin@127.0.0.1:8443 --server-insecure-tls"}
+
+# Read one KEY=value out of a secret file on the test host. The bootstrap
+# credentials are generated at first boot, so no suite may hardcode them.
+secret_val() { inc "sed -n 's/^$2=//p' $1" 2>/dev/null | tr -d '\r'; }
+
+# Point the suite at the generated admin credential. Deliberately fatal when the
+# file is absent: falling back to admin/admin would let a build that never
+# generated a password sail through the very assertions that prove it did.
+set_srv_from_secrets() {
+    ADMIN_PW=$(secret_val /srv/.pfw-secrets/grafana.env GF_SECURITY_ADMIN_PASSWORD)
+    [ -n "${ADMIN_PW}" ] || die "no GF_SECURITY_ADMIN_PASSWORD in /srv/.pfw-secrets/grafana.env"
+    SRV="--server-url=https://admin:${ADMIN_PW}@127.0.0.1:8443 --server-insecure-tls"
+}
+# admin:admin remains correct for an UPGRADED host -- relocation does not rotate the
+# Grafana admin user, which already exists. test-pfw-airgap and the airgap phase of
+# test-pfw-negative-control both call set_srv_from_secrets, because both drive a
+# fresh install; the upgrade-path callers keep admin:admin for that reason.
+gauth() { printf 'admin:%s' "${ADMIN_PW:-admin}"; }
+
+# `timeout 10`, not 4: a genuinely air-gapped host fails in milliseconds (DNS gives up
+# immediately with no route), so the longer limit costs nothing there. A short limit
+# is dangerous in the direction that matters -- it lets a slow-but-connected host read
+# as air-gapped, which is the false pass this assertion exists to prevent.
+p_no_internet()        { ! inc 'timeout 10 curl -sS https://download.postgresql.org >/dev/null 2>&1'; }
+p_readyz()             { [ "$(inc "curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1:8443/v1/readyz" 2>/dev/null || echo 000)" = "200" ]; }
+p_no_failed_units()    { [ -z "$(inc "systemctl list-units 'pfw*' --state=failed --no-legend --no-pager | awk '{print \$1}'" || true)" ]; }
+p_all_units_active()   { [ -z "$(inc "for u in \$(systemctl list-units 'pfw*.service' --all --no-legend --no-pager | awk '{print \$1}'); do
+                               [ \"\$(systemctl show \$u -p Type --value)\" = oneshot ] && continue
+                               [ \"\$(systemctl show \$u -p ActiveState --value)\" = active ] || echo \$u
+                           done" || true)" ]; }
+p_no_pmm_packages()    { ! inc "rpm -qa | grep -q '^pmm-'"; }
+p_no_srv_plugin_copy() { inc 'test ! -e /srv/grafana/plugins'; }
+p_pfm_ini_plugins()    { inc 'grep -q "^plugins = /opt/postgres1st/watchtower/dashboards/panels" /etc/grafana/pfw.ini'; }
+p_ch_owned_by_pfm()    { inc 'test "$(stat -c %U /etc/clickhouse-server)" = pfw'; }
+p_mysql_rejected()     { inc "/usr/sbin/pfw-admin ${SRV} add mysql --host=127.0.0.1 --port=3306 --username=root gate-mysql 2>&1 | grep -q 'not supported by this deployment'"; }
+p_bundle_signed()      { inc "test -f ${1}/RPM-GPG-KEY-postgres1st"; }
+
+# Every file capability on the clickhouse binary must be inside pfw-clickhouse's
+# CapabilityBoundingSet. execve() fails with EPERM when a file's PERMITTED set is not
+# a subset of the process's bounding set, so `CapabilityBoundingSet=` (empty) makes a
+# capability-carrying binary unexecutable: 203/EXEC, ClickHouse never starts, and
+# qan-api2 then hangs in start-pre forever waiting on port 9000.
+#
+# Deliberately STATIC -- it compares the two declared sets rather than asking whether
+# pfw-clickhouse is running, because a container does not enforce this at all. Both
+# suites shipped this exact defect, with these four fcaps and an empty bounding set,
+# and stayed green because ClickHouse started anyway under docker. Confirmed while
+# writing this: granting the binary an extra cap in the container still leaves the
+# unit active/success, while the same state is 203/EXEC on RHEL 9.8. Any runtime
+# probe here would be decorative -- which is how this reached a customer-facing
+# install in the first place.
+#
+# No fcaps at all is a pass: nothing can then exceed the bounding set. A missing
+# binary is a fail, since getcap cannot then vouch for anything.
+#
+# Not parameterised: a capless path would read as GREEN, so there is no known-bad
+# path to feed and ctl_input would be a false pass. The negative control breaks real
+# state instead (adds an uncovered capability to the binary).
+# pfw-nginx must relabel /srv/nginx before it starts.
+#
+# The TLS material is pfw_cert_t, and a new file only inherits that type when it is
+# CREATED in the directory. Measured on RHEL 9.8: `install` (what INSTALL.md documents)
+# yields pfw_cert_t, but `mv` and `cp -a` from /root both preserve admin_home_t, and
+# nginx then cannot read the certificate. The failure is the one that cost a day to
+# diagnose -- "cannot load certificate ... Permission denied" with NO AVC, because
+# dontaudit suppresses it -- except it would happen on a customer's host during a cert
+# rotation rather than at install.
+#
+# Relabelling on every start makes the operator's method irrelevant. Documenting
+# restorecon in INSTALL.md helps only the operators who follow it exactly; the ones at
+# risk are those improvising, which is why this is enforced in the unit as well.
+#
+# Static, like the other SELinux assertions: containers have no restorecon and no policy
+# store, so whether the relabel actually fixes a mislabelled cert is a native-host
+# property. What IS checked here is that the step exists and cannot break startup where
+# SELinux is absent -- the `-` prefix, without which a missing restorecon would fail the
+# unit in exactly the containers these suites run in.
+p_nginx_relabels_cert_dir() {
+    inc 'e=$(systemctl show pfw-nginx.service -p ExecStartPre --value)
+         case "$e" in *restorecon*) ;; *) exit 1 ;; esac
+         case "$e" in *"/srv/nginx"*) ;; *) exit 1 ;; esac
+         # ignore-failure must be set, or a host without restorecon cannot start nginx
+         systemctl show pfw-nginx.service -p ExecStartPre | grep -q "ignore_errors=yes"'
+}
+
+# Every /run path pfw-clickhouse needs must be one systemd creates for it.
+#
+# /run is tmpfs and its contents are not ours alone. The DISTRO
+# clickhouse-server.service declares RuntimeDirectory=clickhouse-server with
+# RuntimeDirectoryPreserve=no, so systemd DELETES /run/clickhouse-server whenever that
+# unit stops -- and our unit merely listed the path in ReadWritePaths=, relying on a
+# tmpfiles entry that only runs at boot. After anything cycles the distro unit, our
+# service can no longer start: "Failed at step NAMESPACE ... No such file or
+# directory", 226/NAMESPACE.
+#
+# The failure hides. A already-running instance keeps working because its mount
+# namespace bound the directory at start, so the host looks healthy while the service
+# has silently become unrestartable -- discovered only at the next restart, which is
+# typically an upgrade.
+#
+# Asserted statically, and unlike the SELinux and fcaps assertions this one COULD have
+# been behavioural: systemd namespaces work in a container, so this defect does
+# reproduce there. It stays static only because the lib's predicates must be
+# side-effect free and re-runnable -- the harness calls each three times, and a
+# predicate that restarts ClickHouse is not that. The negative control does the
+# breaking.
+p_ch_runtime_dir_guaranteed() {
+    inc 'u=pfw-clickhouse.service
+         rd=" $(systemctl show $u -p RuntimeDirectory --value) "
+         case "$rd" in *" clickhouse-server "*) ;; *) exit 1 ;; esac
+         # and nothing under /run may be required that systemd does not create
+         for p in $(systemctl show $u -p ReadWritePaths --value); do
+             case "$p" in
+                 /run/*) case "$rd" in *" ${p#/run/} "*) ;; *) exit 1 ;; esac ;;
+             esac
+         done
+         exit 0'
+}
+
+# The SELinux module must SHIP, and pfw-server must own it.
+#
+# Only the artifact is asserted here, not that it is loaded: these containers have no
+# SELinux tooling at all -- no semodule, no policy store, no selinux-policy-targeted
+# -- so `semodule -l` cannot answer and a load assertion would be permanently
+# unrunnable, not merely weak. Whether the module loads and silences the denials is a
+# native-host property and belongs to the VM check, the same split forced by
+# p_ch_caps_within_bounding_set.
+#
+# That same absence is why pfw-server's scriptlets are guarded: an unguarded
+# `semodule -i` in %post would fail the transaction here and take the whole bundle
+# down. This assertion passing while the container has no SELinux is exactly the
+# intended behaviour, not a gap.
+p_selinux_module_shipped() {
+    inc 'pp=/usr/share/selinux/packages/pfw_nginx.pp
+         [ -s "$pp" ] || exit 1
+         rpm -qf "$pp" 2>/dev/null | grep -q "^pfw-server"'
+}
+
+p_ch_caps_within_bounding_set() {
+    inc 'bin=/usr/bin/clickhouse
+         # -e, not getcap'"'"'s exit status: getcap exits 0 on a missing file and only
+         # warns on stderr, so testing it would let a vanished binary read as
+         # "no capabilities, nothing to exceed" -- a pass. Caught by the control.
+         [ -e "$bin" ] || exit 1
+         caps=$(getcap "$bin" | sed "s|^[^ ]* ||; s/=.*$//; s/,/ /g")
+         [ -n "$caps" ] || exit 0
+         bnd=" $(systemctl show pfw-clickhouse.service -p CapabilityBoundingSet --value) "
+         for c in $caps; do
+             case "$bnd" in *" $c "*) ;; *) exit 1 ;; esac
+         done
+         exit 0'
+}
+
+summary() {
+    printf '\n%s passed, %s failed\n' "${pass}" "${fail}"
+    if [ "${keep}" = "0" ]; then docker rm -f "${container}" >/dev/null 2>&1 || true
+    else printf 'Container %s left running (set KEEP=0 to remove).\n' "${container}"; fi
+    [ "${fail}" -eq 0 ]
+}

@@ -1,0 +1,8 @@
+---
+# This playbook is run by the `pmm-init` supervisord process
+- hosts: all
+  gather_facts: true
+
+
+  roles:
+    - initialization

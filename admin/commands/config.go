@@ -1,0 +1,185 @@
+// Copyright (C) 2023 Percona LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//  http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package commands
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"strings"
+
+	"github.com/sirupsen/logrus"
+
+	"github.com/percona/pmm/admin/pkg/flags"
+)
+
+type configResult struct {
+	Warning string `json:"warning"`
+	Output  string `json:"output"`
+}
+
+func (res *configResult) Result() {}
+
+func (res *configResult) String() string {
+	s := res.Output
+	if res.Warning != "" {
+		s = res.Warning + "\n" + s
+	}
+	return s
+}
+
+// ConfigCommand is used by Kong for CLI flags and commands.
+type ConfigCommand struct {
+	flags.MetricsModeFlags
+	flags.LogLevelFatalFlags
+
+	NodeAddress       string   `arg:"" default:"${nodeIp}" help:"Node address (autodetected, default: ${nodeIp})"`
+	NodeType          string   `arg:"" enum:"generic,container" default:"${nodeTypeDefault}" help:"Node type. One of: [${enum}]. Default: ${default}"`
+	NodeName          string   `arg:"" default:"${hostname}" help:"Node name (autodetected, default: ${hostname})"`
+	NodeModel         string   `help:"Node model"`
+	Region            string   `help:"Node region"`
+	Az                string   `help:"Node availability zone"`
+	AgentPassword     string   `help:"Custom password for /metrics endpoint"`
+	Force             bool     `help:"Remove Node with that name with all dependent Services and Agents if one exist"`
+	DisableCollectors []string `help:"Comma-separated list of collector names to exclude from exporter"`
+	CustomLabels      string   `placeholder:"KEY=VALUE,KEY=VALUE,..." help:"Custom user-assigned labels"`
+	BasePath          string   `name:"paths-base" help:"Base path where all binaries, tools and collectors of the Postgres1st WatchTower Agent are located"`
+	LogLinesCount     uint     `help:"Take and return N most recent log lines in logs.zip for each: server, every configured exporters and agents" default:"1024"`
+}
+
+func (cmd *ConfigCommand) args(globals *flags.GlobalFlags) ([]string, bool) {
+	port := globals.ServerURL.Port()
+	if port == "" {
+		port = "443"
+	}
+
+	var switchedToTLS bool
+	var res []string
+
+	if globals.ServerURL.Scheme == "http" {
+		port = "443"
+		switchedToTLS = true
+		globals.SkipTLSCertificateCheck = true
+	}
+
+	res = append(res, fmt.Sprintf("--server-address=%s:%s", globals.ServerURL.Hostname(), port))
+
+	if globals.ServerURL.User != nil {
+		res = append(res, "--server-username="+globals.ServerURL.User.Username())
+		// The password is deliberately NOT here. It goes to pfw-agent through its
+		// environment instead -- see serverPasswordEnv. Passing it as an argument put
+		// the Postgres1st WatchTower admin credential into a second process's command line,
+		// and /proc/<pid>/cmdline is world-readable (0444) on a default Linux host,
+		// whereas /proc/<pid>/environ is owner-only (0400).
+	}
+
+	if globals.PMMAgentListenPort != 0 {
+		res = append(res, fmt.Sprintf("--listen-port=%d", globals.PMMAgentListenPort))
+	}
+
+	if globals.SkipTLSCertificateCheck {
+		res = append(res, "--server-insecure-tls")
+	}
+
+	if cmd.LogLevel != "" {
+		res = append(res, fmt.Sprintf("--log-level=%s", cmd.LogLevel))
+	}
+	if globals.EnableDebug {
+		res = append(res, "--debug")
+	}
+	if globals.EnableTrace {
+		res = append(res, "--trace")
+	}
+
+	if cmd.LogLinesCount > 0 {
+		res = append(res, fmt.Sprintf("--log-lines-count=%d", cmd.LogLinesCount))
+	}
+
+	res = append(res, "setup")
+	if cmd.NodeModel != "" {
+		res = append(res, "--node-model="+cmd.NodeModel)
+	}
+	if cmd.Region != "" {
+		res = append(res, "--region="+cmd.Region)
+	}
+	if cmd.Az != "" {
+		res = append(res, "--az="+cmd.Az)
+	}
+	if cmd.Force {
+		res = append(res, "--force")
+	}
+
+	if cmd.MetricsMode != "" {
+		res = append(res, fmt.Sprintf("--metrics-mode=%s", cmd.MetricsMode))
+	}
+
+	if len(cmd.DisableCollectors) != 0 {
+		res = append(res, "--disable-collectors="+strings.Join(cmd.DisableCollectors, ","))
+	}
+
+	if cmd.CustomLabels != "" {
+		res = append(res, "--custom-labels="+cmd.CustomLabels)
+	}
+
+	if cmd.BasePath != "" {
+		res = append(res, "--paths-base="+cmd.BasePath)
+	}
+
+	if cmd.AgentPassword != "" {
+		res = append(res, "--agent-password="+cmd.AgentPassword)
+	}
+
+	res = append(res, cmd.NodeAddress, cmd.NodeType, cmd.NodeName)
+
+	return res, switchedToTLS
+}
+
+// serverPasswordEnv returns the environment entry carrying the server password to
+// pfw-agent, or nil when no password was supplied.
+//
+// pfw-agent already accepts PFW_AGENT_SERVER_PASSWORD (agent/config/config.go), so
+// this needs no change on that side. It exists because the alternative --
+// --server-password on the child's command line -- publishes the credential to every
+// local user for the lifetime of the setup call.
+func serverPasswordEnv(globals *flags.GlobalFlags) []string {
+	if globals.ServerURL == nil || globals.ServerURL.User == nil {
+		return nil
+	}
+
+	password, ok := globals.ServerURL.User.Password()
+	if !ok || password == "" {
+		return nil
+	}
+
+	return []string{"PFW_AGENT_SERVER_PASSWORD=" + password}
+}
+
+// RunCmd runs config command.
+func (cmd *ConfigCommand) RunCmd(globals *flags.GlobalFlags) (Result, error) {
+	args, switchedToTLS := cmd.args(globals)
+	c := exec.Command("pfw-agent", args...) //nolint:gosec
+	c.Env = append(os.Environ(), serverPasswordEnv(globals)...)
+	// c.Args is logged, not c.Env: the whole point is that the credential is no
+	// longer in the argument list, and debug logs must not put it back.
+	logrus.Debugf("Running: %s", strings.Join(c.Args, " "))
+	b, err := c.Output() // hide pmm-agent's stderr logging
+	res := &configResult{
+		Output: strings.TrimSpace(string(b)),
+	}
+	if switchedToTLS {
+		res.Warning = `Warning: PMM Server requires TLS communications with client.`
+	}
+	return res, err
+}

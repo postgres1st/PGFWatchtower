@@ -1,0 +1,37 @@
+export const Messages = {
+  pageTitle: 'Updates',
+  title: 'Your Postgres1st WatchTower instance is up-to-date.',
+  see: ' See ',
+  releaseNotes: 'Release Notes',
+  notify: " We'll notify you when a new update becomes available.",
+  dot: '.',
+  pmmUpdate: (version?: string) => `Postgres1st WatchTower ${version} update`,
+  inProgress: 'In progress',
+  step: 'Step 2 of 2: Update Postgres1st WatchTower Agent instances',
+  stepDescription:
+    'Postgres1st WatchTower server is now updated. You must update your Postgres1st WatchTower Agent instances as well to ensure compatibility and access the latest features. Track their update status in the table below.',
+  howToUpdate: 'How to update Postgres1st WatchTower Agent',
+  refreshList: 'Refresh list',
+  refreshing: 'Refreshing...',
+  table: {
+    node: 'Node',
+    client: 'Postgres1st WatchTower Agent (UUID)',
+    version: 'Version',
+    severity: 'Status',
+    empty: 'No clients matching the filter',
+  },
+  filter: {
+    label: 'Filter',
+    all: 'All versions',
+    update: 'Update required',
+    critical: 'Critical to update',
+  },
+  severity: {
+    critical: 'Critical to update',
+    required: 'Update required',
+    upToDate: 'Up-to-date',
+    unsupported: 'Unsupported',
+    unspecified: 'Unspecified',
+  },
+  home: 'Postgres1st WatchTower Home',
+};
