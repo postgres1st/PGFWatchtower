@@ -25,9 +25,10 @@ jobs:
         image: postgres:17
         env:
           POSTGRES_USER: postgres
-          # The test helper (managed/utils/testdb) connects to 127.0.0.1:5432 as
-          # "postgres" with an empty password unless /srv/.postgres_password exists.
-          POSTGRES_HOST_AUTH_METHOD: trust
+          # CI-only throwaway value. managed/utils/testdb reads the same password from
+          # /srv/.postgres_password, and TestAgentService expects the server's exporter
+          # agent to report a password as set.
+          POSTGRES_PASSWORD: ci-test-password
         ports:
           - 5432:5432
         options: >-
@@ -50,6 +51,7 @@ jobs:
           # Tests write under /srv (alerting templates, key files, rules).
           sudo mkdir -p /srv
           sudo chmod 777 /srv
+          echo -n "ci-test-password" > /srv/.postgres_password
           sudo mkdir -p /opt/postgres1st/watchtower/config
           sudo ln -s "$GITHUB_WORKSPACE/managed/data/advisors" /opt/postgres1st/watchtower/advisors
           sudo ln -s "$GITHUB_WORKSPACE/managed/data/checks" /opt/postgres1st/watchtower/checks
@@ -107,4 +109,15 @@ jobs:
 
       - name: Run managed unit tests
         working-directory: managed
-        run: make test
+        env:
+          # Tests that need a full installed server or the postgres1st/grafana fork, not just
+          # the services started above. Each is skipped on purpose; the reason is the missing
+          # piece, not a known bug. Revisit when an integration job with the real images exists.
+          #   TestEncryptionRotation          stops and starts the server through its process manager
+          #   TestFiles                       reads installed systemd units under /usr/lib/systemd/system
+          #   TestNewInventoryMetricsCollector scrapes a running pfw-managed on localhost:7773
+          #   TestClient, TestServerClientConnection
+          #                                   need Grafana's /api/auth/serviceaccount, which only
+          #                                   the Grafana fork provides (upstream returns 404)
+          SKIP_NEEDS_FULL_SERVER: '^(TestEncryptionRotation|TestFiles|TestNewInventoryMetricsCollector|TestClient|TestServerClientConnection)$'
+        run: make test PMM_TEST_FLAGS="-timeout=180s -skip=${SKIP_NEEDS_FULL_SERVER}"
