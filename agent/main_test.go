@@ -105,9 +105,6 @@ func TestImports(t *testing.T) {
 
 	// agents code should be independent
 	for _, a := range []string{
-		"github.com/percona/pmm/agent/agents/mongodb",
-		"github.com/percona/pmm/agent/agents/mysql/perfschema",
-		"github.com/percona/pmm/agent/agents/mysql/slowlog",
 		"github.com/percona/pmm/agent/agents/noop",
 		"github.com/percona/pmm/agent/agents/postgres/pgstatmonitor",
 		"github.com/percona/pmm/agent/agents/postgres/pgstatstatements",

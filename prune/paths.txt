@@ -25,3 +25,5 @@
 .github/workflows.inherited/devcontainer.yml
 .github/workflows.inherited/pr-cache-cleanup.yml
 .github/workflows.inherited/managed.yml
+agent/agents/mysql
+agent/agents/mongodb

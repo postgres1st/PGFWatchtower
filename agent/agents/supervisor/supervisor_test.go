@@ -310,7 +310,7 @@ func TestFilter(t *testing.T) {
 
 	newParams := map[string]agentv1.AgentParams{
 		"toStart":    &agentv1.SetStateRequest_AgentProcess{},
-		"toRestart":  &agentv1.SetStateRequest_AgentProcess{Type: inventoryv1.AgentType_AGENT_TYPE_MYSQLD_EXPORTER},
+		"toRestart":  &agentv1.SetStateRequest_AgentProcess{Type: inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER},
 		"notChanged": &agentv1.SetStateRequest_AgentProcess{},
 	}
 	toStart, toRestart, toStop := filter(existingParams, newParams)
@@ -326,10 +326,10 @@ func TestSupervisorProcessParams(t *testing.T) {
 
 		ctx, cancel := context.WithCancel(t.Context())
 		paths := config.Paths{
-			MySQLdExporter: "/path/to/mysql_exporter",
-			Nomad:          "/path/to/nomad",
-			TempDir:        t.TempDir(),
-			NomadDataDir:   "/path/to/nomad/data",
+			PostgresExporter: "/path/to/postgres_exporter",
+			Nomad:            "/path/to/nomad",
+			TempDir:          t.TempDir(),
+			NomadDataDir:     "/path/to/nomad/data",
 		}
 
 		cfgStorage := config.NewStorage(&config.Config{
@@ -350,7 +350,7 @@ func TestSupervisorProcessParams(t *testing.T) {
 		t.Cleanup(teardown)
 
 		p := &agentv1.SetStateRequest_AgentProcess{
-			Type: inventoryv1.AgentType_AGENT_TYPE_MYSQLD_EXPORTER,
+			Type: inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER,
 			Args: []string{
 				"-web.listen-address=:{{ .listen_port }}",
 				"-web.ssl-cert-file={{ .TextFiles.Cert }}",
@@ -371,18 +371,18 @@ func TestSupervisorProcessParams(t *testing.T) {
 		actual, err := s.processParams("ID", p, 12345)
 		require.NoError(t, err)
 
-		configFilePath := filepath.Join(s.cfg.Get().Paths.TempDir, "mysqld_exporter", "ID", "Config")
+		configFilePath := filepath.Join(s.cfg.Get().Paths.TempDir, "postgres_exporter", "ID", "Config")
 		expected := process.Params{
-			Path: "/path/to/mysql_exporter",
+			Path: "/path/to/postgres_exporter",
 			Args: []string{
 				"-web.listen-address=:12345",
-				"-web.ssl-cert-file=" + filepath.Join(s.cfg.Get().Paths.TempDir, "mysqld_exporter", "ID", "Cert"),
+				"-web.ssl-cert-file=" + filepath.Join(s.cfg.Get().Paths.TempDir, "postgres_exporter", "ID", "Cert"),
 				"-web.config=" + configFilePath,
 			},
 			Env: []string{
 				"MONGODB_URI=mongodb://username:s3cur3%20p%40$$w0r4.@1.2.3.4:12345/?connectTimeoutMS=1000&ssl=true&" +
-					"sslCaFile=" + filepath.Join(s.cfg.Get().Paths.TempDir, "mysqld_exporter", "ID", "caFilePlaceholder") +
-					"&sslCertificateKeyFile=" + filepath.Join(s.cfg.Get().Paths.TempDir, "mysqld_exporter", "ID", "certificateKeyFilePlaceholder"),
+					"sslCaFile=" + filepath.Join(s.cfg.Get().Paths.TempDir, "postgres_exporter", "ID", "caFilePlaceholder") +
+					"&sslCertificateKeyFile=" + filepath.Join(s.cfg.Get().Paths.TempDir, "postgres_exporter", "ID", "certificateKeyFilePlaceholder"),
 				"HTTP_AUTH=pmm:secret",
 				"TEST=:12345",
 			},
@@ -649,7 +649,7 @@ plugin "raw_exec" {
 		t.Cleanup(teardown)
 
 		p := &agentv1.SetStateRequest_AgentProcess{
-			Type: inventoryv1.AgentType_AGENT_TYPE_MYSQLD_EXPORTER,
+			Type: inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER,
 			Args: []string{"-foo=:{{ .bar }}"},
 		}
 		_, err := s.processParams("ID", p, 0)
@@ -657,7 +657,7 @@ plugin "raw_exec" {
 		assert.Regexp(t, `map has no entry for key "bar"`, err.Error())
 
 		p = &agentv1.SetStateRequest_AgentProcess{
-			Type:      inventoryv1.AgentType_AGENT_TYPE_MYSQLD_EXPORTER,
+			Type:      inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER,
 			TextFiles: map[string]string{"foo": "{{ .bar }}"},
 		}
 		_, err = s.processParams("ID", p, 0)
@@ -665,7 +665,7 @@ plugin "raw_exec" {
 		assert.Regexp(t, `map has no entry for key "bar"`, err.Error())
 
 		p = &agentv1.SetStateRequest_AgentProcess{
-			Type:      inventoryv1.AgentType_AGENT_TYPE_MYSQLD_EXPORTER,
+			Type:      inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER,
 			TextFiles: map[string]string{"bar": "{{ .listen_port }}"},
 			Args:      []string{"-foo=:{{ .TextFiles.baz }}"},
 		}
@@ -680,7 +680,7 @@ plugin "raw_exec" {
 		t.Cleanup(teardown)
 
 		agentProcess := &agentv1.SetStateRequest_AgentProcess{
-			Type:      inventoryv1.AgentType_AGENT_TYPE_MYSQLD_EXPORTER,
+			Type:      inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER,
 			TextFiles: map[string]string{"../bar": "hax0r"},
 		}
 		_, err := s.processParams("ID", agentProcess, 0)
@@ -691,8 +691,8 @@ plugin "raw_exec" {
 	t.Run("TrimPrefix", func(t *testing.T) {
 		t.Parallel()
 
-		actual := trimPrefix(inventoryv1.AgentType_AGENT_TYPE_MYSQLD_EXPORTER.String())
-		expected := "mysqld_exporter"
+		actual := trimPrefix(inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER.String())
+		expected := "postgres_exporter"
 		assert.Equal(t, expected, actual)
 	})
 }
