@@ -33,11 +33,6 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/percona/pmm/agent/agents"
-	"github.com/percona/pmm/agent/agents/mongodb/mongolog"
-	mongoprofiler "github.com/percona/pmm/agent/agents/mongodb/profiler"
-	mongorta "github.com/percona/pmm/agent/agents/mongodb/realtimeanalytics"
-	"github.com/percona/pmm/agent/agents/mysql/perfschema"
-	"github.com/percona/pmm/agent/agents/mysql/slowlog"
 	"github.com/percona/pmm/agent/agents/noop"
 	"github.com/percona/pmm/agent/agents/postgres/pgstatmonitor"
 	"github.com/percona/pmm/agent/agents/postgres/pgstatstatements"
@@ -597,50 +592,6 @@ func (s *Supervisor) startBuiltin(agentID string, builtinAgent *agentv1.SetState
 	}
 
 	switch builtinAgent.Type {
-	case inventoryv1.AgentType_AGENT_TYPE_QAN_MYSQL_PERFSCHEMA_AGENT:
-		params := &perfschema.Params{
-			DSN:                    dsn,
-			AgentID:                agentID,
-			MaxQueryLength:         builtinAgent.MaxQueryLength,
-			DisableCommentsParsing: builtinAgent.DisableCommentsParsing,
-			DisableQueryExamples:   builtinAgent.DisableQueryExamples,
-			TextFiles:              builtinAgent.GetTextFiles(),
-			TLSSkipVerify:          builtinAgent.TlsSkipVerify,
-			PerfschemaRefreshRate:  cfg.PerfschemaRefreshRate,
-		}
-		agent, err = perfschema.New(params, l)
-
-	case inventoryv1.AgentType_AGENT_TYPE_QAN_MONGODB_PROFILER_AGENT:
-		params := &mongoprofiler.Params{
-			DSN:            dsn,
-			AgentID:        agentID,
-			MaxQueryLength: builtinAgent.MaxQueryLength,
-		}
-		agent, err = mongoprofiler.New(params, l)
-
-	case inventoryv1.AgentType_AGENT_TYPE_QAN_MONGODB_MONGOLOG_AGENT:
-		params := &mongolog.Params{
-			DSN:            dsn,
-			AgentID:        agentID,
-			MaxQueryLength: builtinAgent.MaxQueryLength,
-		}
-		agent, err = mongolog.New(params, l)
-
-	case inventoryv1.AgentType_AGENT_TYPE_QAN_MYSQL_SLOWLOG_AGENT:
-		params := &slowlog.Params{
-			DSN:                    dsn,
-			AgentID:                agentID,
-			SlowLogFilePrefix:      cfg.Paths.SlowLogFilePrefix,
-			MaxQueryLength:         builtinAgent.MaxQueryLength,
-			DisableCommentsParsing: builtinAgent.DisableCommentsParsing,
-			DisableQueryExamples:   builtinAgent.DisableQueryExamples,
-			MaxSlowlogFileSize:     builtinAgent.MaxQueryLogSize,
-			TextFiles:              builtinAgent.GetTextFiles(),
-			TLSSkipVerify:          builtinAgent.TlsSkipVerify,
-			TLS:                    false,
-		}
-		agent, err = slowlog.New(params, l)
-
 	case inventoryv1.AgentType_AGENT_TYPE_QAN_POSTGRESQL_PGSTATEMENTS_AGENT:
 		params := &pgstatstatements.Params{
 			DSN:                    dsn,
@@ -661,16 +612,6 @@ func (s *Supervisor) startBuiltin(agentID string, builtinAgent *agentv1.SetState
 			DisableQueryExamples:   builtinAgent.DisableQueryExamples,
 		}
 		agent, err = pgstatmonitor.New(params, l)
-
-	case inventoryv1.AgentType_AGENT_TYPE_RTA_MONGODB_AGENT:
-		params := &mongorta.Params{
-			DSN:             dsn,
-			AgentID:         agentID,
-			ServiceID:       builtinAgent.ServiceId,
-			ServiceName:     builtinAgent.ServiceName,
-			CollectInterval: builtinAgent.RtaOptions.GetCollectInterval().AsDuration(),
-		}
-		agent, err = mongorta.New(params, l)
 
 	case typeTestNoop:
 		agent = noop.New()
@@ -765,23 +706,13 @@ func (s *Supervisor) processParams(agentID string, agentProcess *agentv1.SetStat
 	case inventoryv1.AgentType_AGENT_TYPE_NODE_EXPORTER:
 		templateParams["paths_base"] = cfg.Paths.PathsBase
 		processParams.Path = cfg.Paths.NodeExporter
-	case inventoryv1.AgentType_AGENT_TYPE_MYSQLD_EXPORTER:
-		templateParams["paths_base"] = cfg.Paths.PathsBase
-		processParams.Path = cfg.Paths.MySQLdExporter
-	case inventoryv1.AgentType_AGENT_TYPE_MONGODB_EXPORTER:
-		processParams.Path = cfg.Paths.MongoDBExporter
 	case inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER:
 		templateParams["paths_base"] = cfg.Paths.PathsBase
 		processParams.Path = cfg.Paths.PostgresExporter
-	case inventoryv1.AgentType_AGENT_TYPE_PROXYSQL_EXPORTER:
-		processParams.Path = cfg.Paths.ProxySQLExporter
 	case inventoryv1.AgentType_AGENT_TYPE_RDS_EXPORTER:
 		processParams.Path = cfg.Paths.RDSExporter
 	case inventoryv1.AgentType_AGENT_TYPE_AZURE_DATABASE_EXPORTER:
 		processParams.Path = cfg.Paths.AzureExporter
-	case inventoryv1.AgentType_AGENT_TYPE_VALKEY_EXPORTER:
-		templateParams["paths_base"] = cfg.Paths.PathsBase
-		processParams.Path = cfg.Paths.ValkeyExporter
 	case typeTestSleep:
 		processParams.Path = "sleep"
 	case inventoryv1.AgentType_AGENT_TYPE_VM_AGENT:
@@ -863,20 +794,12 @@ func (s *Supervisor) version(agentType inventoryv1.AgentType, path string) (stri
 	switch agentType {
 	case inventoryv1.AgentType_AGENT_TYPE_NODE_EXPORTER:
 		return s.agentVersioner.BinaryVersion(path, 0, nodeExporterRegexp, "--version")
-	case inventoryv1.AgentType_AGENT_TYPE_MYSQLD_EXPORTER:
-		return s.agentVersioner.BinaryVersion(path, 0, mysqldExporterRegexp, "--version")
-	case inventoryv1.AgentType_AGENT_TYPE_MONGODB_EXPORTER:
-		return s.agentVersioner.BinaryVersion(path, 0, mongodbExporterRegexp, "--version")
 	case inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER:
 		return s.agentVersioner.BinaryVersion(path, 0, postgresExporterRegexp, "--version")
-	case inventoryv1.AgentType_AGENT_TYPE_PROXYSQL_EXPORTER:
-		return s.agentVersioner.BinaryVersion(path, 0, proxysqlExporterRegexp, "--version")
 	case inventoryv1.AgentType_AGENT_TYPE_RDS_EXPORTER:
 		return s.agentVersioner.BinaryVersion(path, 0, rdsExporterRegexp, "--version")
 	case inventoryv1.AgentType_AGENT_TYPE_AZURE_DATABASE_EXPORTER:
 		return s.agentVersioner.BinaryVersion(path, 0, azureMetricsExporterRegexp, "--version")
-	case inventoryv1.AgentType_AGENT_TYPE_VALKEY_EXPORTER:
-		return s.agentVersioner.BinaryVersion(path, 0, valkeyExporterRegexp, "--version")
 	default:
 		return "", nil
 	}
