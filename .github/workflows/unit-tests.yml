@@ -1,0 +1,57 @@
+---
+name: Unit tests
+
+# Replaces the inherited managed.yml job, which ran `go test` inside Percona's
+# pmm-server image and failed because that image has no /opt/postgres1st/watchtower
+# layout. Here the tests run on the runner against a PostgreSQL service container,
+# with the few files the tests expect placed where the code looks for them.
+#
+# No path filters: this is meant to be a required check, and a required check that
+# is skipped on some pull requests blocks them.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: go test ./managed/...
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          # The test helper (managed/utils/testdb) connects to 127.0.0.1:5432 as
+          # "postgres" with an empty password unless /srv/.postgres_password exists.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go release
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: ${{ github.workspace }}/go.mod
+
+      - name: Place the data files the code reads at runtime
+        run: |
+          sudo mkdir -p /opt/postgres1st/watchtower/config
+          sudo ln -s "$GITHUB_WORKSPACE/managed/data/advisors" /opt/postgres1st/watchtower/advisors
+          sudo ln -s "$GITHUB_WORKSPACE/managed/data/checks" /opt/postgres1st/watchtower/checks
+          sudo ln -s "$GITHUB_WORKSPACE/managed/data/alerting-templates" /opt/postgres1st/watchtower/alerting-templates
+
+      - name: Run managed unit tests
+        working-directory: managed
+        run: make test
