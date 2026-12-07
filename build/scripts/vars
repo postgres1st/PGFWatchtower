@@ -60,7 +60,5 @@ dynamic_binary_tarball=${root_dir}/results/tarball/pmm-client-${pmm_version}-${B
 
 # https://github.com/VictoriaMetrics/VictoriaMetrics/releases/tag/pmm-6401-v1.147.0
 vmagent_commit_hash=7e6644db82229b47349636552238545de9728f60
-# https://github.com/oliver006/redis_exporter/releases/tag/v1.86.0
-redis_exporter_commit_hash=c4dac6ba37ea9c7da7652beb329612af977106aa
 # https://github.com/hashicorp/nomad/releases/tag/v2.0.3
 nomad_commit_hash=a2a5fee9c42d6481adcb9be865bcbccf8fd4d725
