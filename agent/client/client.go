@@ -542,32 +542,11 @@ func (c *Client) handleStartActionRequest(p *agentv1.StartActionRequest) error {
 	var action actions.Action
 	var err error
 	switch params := p.Params.(type) {
-	case *agentv1.StartActionRequest_MysqlExplainParams:
-		action, err = actions.NewMySQLExplainAction(p.ActionId, timeout, params.MysqlExplainParams)
-
-	case *agentv1.StartActionRequest_MysqlShowCreateTableParams:
-		action = actions.NewMySQLShowCreateTableAction(p.ActionId, timeout, params.MysqlShowCreateTableParams)
-
-	case *agentv1.StartActionRequest_MysqlShowTableStatusParams:
-		action = actions.NewMySQLShowTableStatusAction(p.ActionId, timeout, params.MysqlShowTableStatusParams)
-
-	case *agentv1.StartActionRequest_MysqlShowIndexParams:
-		action = actions.NewMySQLShowIndexAction(p.ActionId, timeout, params.MysqlShowIndexParams)
-
 	case *agentv1.StartActionRequest_PostgresqlShowCreateTableParams:
 		action, err = actions.NewPostgreSQLShowCreateTableAction(p.ActionId, timeout, params.PostgresqlShowCreateTableParams, cfg.Paths.TempDir)
 
 	case *agentv1.StartActionRequest_PostgresqlShowIndexParams:
 		action, err = actions.NewPostgreSQLShowIndexAction(p.ActionId, timeout, params.PostgresqlShowIndexParams, cfg.Paths.TempDir)
-
-	case *agentv1.StartActionRequest_MongodbExplainParams:
-		action, err = actions.NewMongoDBExplainAction(p.ActionId, timeout, params.MongodbExplainParams, cfg.Paths.TempDir)
-
-	case *agentv1.StartActionRequest_MysqlQueryShowParams:
-		action = actions.NewMySQLQueryShowAction(p.ActionId, timeout, params.MysqlQueryShowParams)
-
-	case *agentv1.StartActionRequest_MysqlQuerySelectParams:
-		action = actions.NewMySQLQuerySelectAction(p.ActionId, timeout, params.MysqlQuerySelectParams)
 
 	case *agentv1.StartActionRequest_PostgresqlQueryShowParams:
 		action, err = actions.NewPostgreSQLQueryShowAction(p.ActionId, timeout, params.PostgresqlQueryShowParams, cfg.Paths.TempDir)
@@ -575,72 +554,12 @@ func (c *Client) handleStartActionRequest(p *agentv1.StartActionRequest) error {
 	case *agentv1.StartActionRequest_PostgresqlQuerySelectParams:
 		action, err = actions.NewPostgreSQLQuerySelectAction(p.ActionId, timeout, params.PostgresqlQuerySelectParams, cfg.Paths.TempDir)
 
-	case *agentv1.StartActionRequest_MongodbQueryGetparameterParams:
-		action, err = actions.NewMongoDBQueryAdmincommandAction(
-			p.ActionId,
-			timeout,
-			params.MongodbQueryGetparameterParams.Dsn,
-			params.MongodbQueryGetparameterParams.TextFiles,
-			"getParameter",
-			"*",
-			cfg.Paths.TempDir,
-		)
-
-	case *agentv1.StartActionRequest_MongodbQueryBuildinfoParams:
-		action, err = actions.NewMongoDBQueryAdmincommandAction(
-			p.ActionId,
-			timeout,
-			params.MongodbQueryBuildinfoParams.Dsn,
-			params.MongodbQueryBuildinfoParams.TextFiles,
-			"buildInfo",
-			1,
-			cfg.Paths.TempDir,
-		)
-
-	case *agentv1.StartActionRequest_MongodbQueryGetcmdlineoptsParams:
-		action, err = actions.NewMongoDBQueryAdmincommandAction(
-			p.ActionId,
-			timeout,
-			params.MongodbQueryGetcmdlineoptsParams.Dsn,
-			params.MongodbQueryGetcmdlineoptsParams.TextFiles,
-			"getCmdLineOpts",
-			1,
-			cfg.Paths.TempDir,
-		)
-
-	case *agentv1.StartActionRequest_MongodbQueryReplsetgetstatusParams:
-		action, err = actions.NewMongoDBQueryAdmincommandAction(
-			p.ActionId,
-			timeout,
-			params.MongodbQueryReplsetgetstatusParams.Dsn,
-			params.MongodbQueryReplsetgetstatusParams.TextFiles,
-			"replSetGetStatus",
-			1,
-			cfg.Paths.TempDir,
-		)
-
-	case *agentv1.StartActionRequest_MongodbQueryGetdiagnosticdataParams:
-		action, err = actions.NewMongoDBQueryAdmincommandAction(
-			p.ActionId,
-			timeout,
-			params.MongodbQueryGetdiagnosticdataParams.Dsn,
-			params.MongodbQueryGetdiagnosticdataParams.TextFiles,
-			"getDiagnosticData",
-			1,
-			cfg.Paths.TempDir,
-		)
-
 	case *agentv1.StartActionRequest_PtSummaryParams:
 		action = actions.NewProcessAction(p.ActionId, timeout, cfg.Paths.PTSummary, []string{})
 
 	case *agentv1.StartActionRequest_PtPgSummaryParams:
 		action = actions.NewProcessAction(p.ActionId, timeout, cfg.Paths.PTPGSummary, argListFromPgParams(params.PtPgSummaryParams))
 
-	case *agentv1.StartActionRequest_PtMysqlSummaryParams:
-		action = actions.NewPTMySQLSummaryAction(p.ActionId, timeout, cfg.Paths.PTMySQLSummary, params.PtMysqlSummaryParams)
-
-	case *agentv1.StartActionRequest_PtMongodbSummaryParams:
-		action = actions.NewProcessAction(p.ActionId, timeout, cfg.Paths.PTMongoDBSummary, argListFromMongoDBParams(params.PtMongodbSummaryParams))
 	case *agentv1.StartActionRequest_RestartSysServiceParams:
 		var service string
 		switch params.RestartSysServiceParams.SystemService {
@@ -674,110 +593,6 @@ func (c *Client) handleStartJobRequest(p *agentv1.StartJobRequest) error {
 
 	var job jobs.Job
 	switch j := p.Job.(type) {
-	case *agentv1.StartJobRequest_MysqlBackup:
-		var locationConfig jobs.BackupLocationConfig
-		switch cfg := j.MysqlBackup.LocationConfig.(type) {
-		case *agentv1.StartJobRequest_MySQLBackup_S3Config:
-			locationConfig.Type = jobs.S3BackupLocationType
-			locationConfig.S3Config = &jobs.S3LocationConfig{
-				Endpoint:     cfg.S3Config.Endpoint,
-				AccessKey:    cfg.S3Config.AccessKey,
-				SecretKey:    cfg.S3Config.SecretKey,
-				BucketName:   cfg.S3Config.BucketName,
-				BucketRegion: cfg.S3Config.BucketRegion,
-			}
-		default:
-			return fmt.Errorf("unknown location config: %T", j.MysqlBackup.LocationConfig)
-		}
-
-		dbConnCfg := jobs.DBConnConfig{
-			User:     j.MysqlBackup.User,
-			Password: j.MysqlBackup.Password,
-			Address:  j.MysqlBackup.Address,
-			Port:     int(j.MysqlBackup.Port),
-			Socket:   j.MysqlBackup.Socket,
-		}
-		job = jobs.NewMySQLBackupJob(p.JobId, timeout, j.MysqlBackup.Name, dbConnCfg, locationConfig, j.MysqlBackup.Folder)
-
-	case *agentv1.StartJobRequest_MysqlRestoreBackup:
-		var locationConfig jobs.BackupLocationConfig
-		switch cfg := j.MysqlRestoreBackup.LocationConfig.(type) {
-		case *agentv1.StartJobRequest_MySQLRestoreBackup_S3Config:
-			locationConfig.Type = jobs.S3BackupLocationType
-			locationConfig.S3Config = &jobs.S3LocationConfig{
-				Endpoint:     cfg.S3Config.Endpoint,
-				AccessKey:    cfg.S3Config.AccessKey,
-				SecretKey:    cfg.S3Config.SecretKey,
-				BucketName:   cfg.S3Config.BucketName,
-				BucketRegion: cfg.S3Config.BucketRegion,
-			}
-		default:
-			return fmt.Errorf("unknown location config: %T", j.MysqlRestoreBackup.LocationConfig)
-		}
-
-		job = jobs.NewMySQLRestoreJob(p.JobId, timeout, j.MysqlRestoreBackup.Name, locationConfig, j.MysqlRestoreBackup.Folder)
-
-	case *agentv1.StartJobRequest_MongodbBackup:
-		var locationConfig jobs.BackupLocationConfig
-		switch cfg := j.MongodbBackup.LocationConfig.(type) {
-		case *agentv1.StartJobRequest_MongoDBBackup_S3Config:
-			locationConfig.Type = jobs.S3BackupLocationType
-			locationConfig.S3Config = &jobs.S3LocationConfig{
-				Endpoint:     cfg.S3Config.Endpoint,
-				AccessKey:    cfg.S3Config.AccessKey,
-				SecretKey:    cfg.S3Config.SecretKey,
-				BucketName:   cfg.S3Config.BucketName,
-				BucketRegion: cfg.S3Config.BucketRegion,
-			}
-		case *agentv1.StartJobRequest_MongoDBBackup_FilesystemConfig:
-			locationConfig.Type = jobs.FilesystemBackupLocationType
-			locationConfig.FilesystemStorageConfig = &jobs.FilesystemBackupLocationConfig{
-				Path: cfg.FilesystemConfig.Path,
-			}
-		default:
-			return fmt.Errorf("unknown location config: %T", j.MongodbBackup.LocationConfig)
-		}
-
-		dsn, err := c.getMongoDSN(j.MongodbBackup.Dsn, j.MongodbBackup.TextFiles, p.JobId)
-		if err != nil {
-			return err
-		}
-
-		job, err = jobs.NewMongoDBBackupJob(p.JobId, timeout, j.MongodbBackup.Name, dsn, locationConfig,
-			j.MongodbBackup.EnablePitr, j.MongodbBackup.DataModel, j.MongodbBackup.Folder)
-		if err != nil {
-			return err
-		}
-
-	case *agentv1.StartJobRequest_MongodbRestoreBackup:
-		var locationConfig jobs.BackupLocationConfig
-		switch cfg := j.MongodbRestoreBackup.LocationConfig.(type) {
-		case *agentv1.StartJobRequest_MongoDBRestoreBackup_S3Config:
-			locationConfig.Type = jobs.S3BackupLocationType
-			locationConfig.S3Config = &jobs.S3LocationConfig{
-				Endpoint:     cfg.S3Config.Endpoint,
-				AccessKey:    cfg.S3Config.AccessKey,
-				SecretKey:    cfg.S3Config.SecretKey,
-				BucketName:   cfg.S3Config.BucketName,
-				BucketRegion: cfg.S3Config.BucketRegion,
-			}
-		case *agentv1.StartJobRequest_MongoDBRestoreBackup_FilesystemConfig:
-			locationConfig.Type = jobs.FilesystemBackupLocationType
-			locationConfig.FilesystemStorageConfig = &jobs.FilesystemBackupLocationConfig{
-				Path: cfg.FilesystemConfig.Path,
-			}
-		default:
-			return fmt.Errorf("unknown location config: %T", j.MongodbRestoreBackup.LocationConfig)
-		}
-
-		dsn, err := c.getMongoDSN(j.MongodbRestoreBackup.Dsn, j.MongodbRestoreBackup.TextFiles, p.JobId)
-		if err != nil {
-			return err
-		}
-
-		job = jobs.NewMongoDBRestoreJob(p.JobId, timeout, j.MongodbRestoreBackup.Name,
-			j.MongodbRestoreBackup.PitrTimestamp.AsTime(), dsn, locationConfig,
-			c.supervisor, j.MongodbRestoreBackup.Folder, j.MongodbRestoreBackup.PbmMetadata.Name)
 	default:
 		return fmt.Errorf("unknown job type: %T", j)
 	}

@@ -27,3 +27,9 @@
 .github/workflows.inherited/managed.yml
 agent/agents/mysql
 agent/agents/mongodb
+agent/runner/actions/mysql_*
+agent/runner/actions/mongodb_*
+agent/runner/actions/pt_mysql_summary_action*.go
+agent/runner/jobs/mysql_*
+agent/runner/jobs/mongodb_*
+agent/runner/jobs/pbm_*
