@@ -1,0 +1,27 @@
+# Paths removed from the tree by scripts/prune-non-postgres.sh, one glob per line.
+# Globs follow git pathspec glob rules (** crosses directories). Lines starting with #
+# and blank lines are ignored. prune/keep.txt wins over this file.
+#
+# Re-run the script after every upstream merge: upstream files that match come back
+# with each sync and are removed again here.
+
+# --- CI workflows that do not apply to PGFWatchtower -----------------------------------
+# Upstream workflows are renamed into .github/workflows.inherited/ (parked, not active).
+# Anything upstream adds or edits under .github/workflows/ must not become active by
+# accident, so everything there is pruned except the files listed in prune/keep.txt.
+.github/workflows/*.yml
+.github/workflows/*.yaml
+
+# Percona-specific publishing, labelling and bot automation, and the managed.yml job that
+# unit-tests.yml replaces.
+.github/workflows.inherited/percona-intelligence.yml
+.github/workflows.inherited/dockerhub-readme.yml
+.github/workflows.inherited/documentation.yml
+.github/workflows.inherited/release-doc.yml
+.github/workflows.inherited/auto-update-branch.yaml
+.github/workflows.inherited/labels.yml
+.github/workflows.inherited/linkspector.yml
+.github/workflows.inherited/dependabot.yml
+.github/workflows.inherited/devcontainer.yml
+.github/workflows.inherited/pr-cache-cleanup.yml
+.github/workflows.inherited/managed.yml

@@ -1,0 +1,35 @@
+---
+name: Prune guard
+
+# Fails a pull request that brings back a path pruned by prune/paths.txt, or that drops
+# the LICENSE file. A bad upstream merge cannot silently reintroduce removed code or
+# inherited workflows. Keep the paths in prune/paths.txt and prune/keep.txt up to date.
+#
+# No path filters: this is meant to be a required check, and a required check that is
+# skipped on some pull requests blocks them.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  prune-guard:
+    name: prune-guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: No pruned path is present
+        run: scripts/prune-non-postgres.sh --check
+
+      - name: The script is idempotent
+        run: |
+          scripts/prune-non-postgres.sh
+          git diff --exit-code -- . ':(exclude)prune/REPORT.md' || {
+            echo "Running the prune script changed tracked files; commit its result." >&2
+            exit 1
+          }

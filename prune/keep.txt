@@ -1,0 +1,12 @@
+# Paths that must never be pruned, one glob per line. Wins over prune/paths.txt.
+
+# Active PGFWatchtower workflows.
+.github/workflows/go-build.yml
+.github/workflows/unit-tests.yml
+.github/workflows/prune-guard.yml
+
+# Licence and notice files are required by the AGPL-3.0 and Apache-2.0 terms.
+LICENSE
+LICENSE*
+NOTICE
+NOTICE*
