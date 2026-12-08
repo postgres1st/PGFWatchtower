@@ -1,19 +1,10 @@
 ---
 name: 'pfw-agent tests'
 
+# No path filters: this is a required check on main, and a required check that is
+# skipped on some pull requests blocks them forever.
 on:
   pull_request:
-    paths-ignore:
-      - "admin/**"
-      - "api-tests/**"
-      - "dashboards/**"
-      - "dev/docs/**"
-      - "documentation/**"
-      - "managed/**"
-      - "qan-api2/**"
-      - "update/**"
-      - "vmproxy/**"
-      - "ui/**"
 
 permissions:
   contents: read
