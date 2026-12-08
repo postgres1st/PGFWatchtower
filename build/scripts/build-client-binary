@@ -48,9 +48,9 @@ gobuild_component() {
         return
     fi
 
-    if [ ${component} = 'pmm-admin' ]; then
+    if [ ${component} = 'pfw-admin' ]; then
         build_command="cd /tmp/go/src/${extract_path}/${component_path} && make release"
-    elif [ ${component} = 'pmm-agent' ]; then
+    elif [ ${component} = 'pfw-agent' ]; then
         if [ "${BUILD_TYPE}" = "dynamic" ]; then
             build_command="cd /tmp/go/src/${extract_path}/${component_path} && make release-gssapi"
         else
@@ -139,8 +139,8 @@ main() {
     gobuild_component "rds_exporter"
     gobuild_component "azure_metrics_exporter"
 
-    gobuild_component "pmm-admin" "pmm" "" "admin"
-    gobuild_component "pmm-agent" "pmm" "" "agent"
+    gobuild_component "pfw-admin" "pmm" "" "admin"
+    gobuild_component "pfw-agent" "pmm" "" "agent"
 
     echo ${pmm_version} > ${binary_dir}/VERSION
 

@@ -366,7 +366,7 @@ build_source_deb(){
     mv queries-mr.yaml ../${NAME}-${VERSION}_all/distro/
     mv queries-lr.yaml ../${NAME}-${VERSION}_all/distro/
     mv debian ../${NAME}-${VERSION}_all/
-    mv config/pmm-agent.service ../${NAME}-${VERSION}_all/debian/pfw-client.pmm-agent.service
+    mv config/pfw-agent.service ../${NAME}-${VERSION}_all/debian/pfw-client.pfw-agent.service
     cd ../
 
     rm -rf ${NAME}-${VERSION}

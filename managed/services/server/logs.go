@@ -411,7 +411,7 @@ func readURL(ctx context.Context, url string) ([]byte, error) {
 }
 
 func addAdminSummary(ctx context.Context, zw *zip.Writer) error {
-	sf, err := os.CreateTemp("", "*-pmm-admin-summary.zip")
+	sf, err := os.CreateTemp("", "*-pfw-admin-summary.zip")
 	if err != nil {
 		return fmt.Errorf("failed to create temp file: %w", err)
 	}
@@ -427,7 +427,7 @@ func addAdminSummary(ctx context.Context, zw *zip.Writer) error {
 	cmd.Stderr = os.Stderr
 	err = cmd.Run()
 	if err != nil {
-		return fmt.Errorf("cannot run pmm-admin summary: %w", err)
+		return fmt.Errorf("cannot run pfw-admin summary: %w", err)
 	}
 
 	zr, err := zip.OpenReader(sf.Name())
