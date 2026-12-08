@@ -55,3 +55,13 @@ admin/commands/inventory/change_agent_valkey_exporter*.go
 admin/commands/inventory/change_agent_qan_mongodb_*.go
 admin/commands/inventory/change_agent_qan_mysql_*.go
 admin/commands/inventory/change_agent_rta_mongodb*.go
+managed/data/checks/mysql_*.yml
+managed/data/checks/mongodb_*
+managed/data/checks/proxysql_*.yml
+managed/data/checks/valkey_*.yml
+managed/data/checks/redis_*.yml
+managed/data/alerting-templates/mysql_*.yml
+managed/data/alerting-templates/mongodb_*.yml
+managed/data/alerting-templates/proxysql_*.yml
+managed/data/alerting-templates/valkey_*.yml
+managed/data/advisors/configuration_innodb.yml
