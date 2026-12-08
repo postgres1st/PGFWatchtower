@@ -1,0 +1,98 @@
+---
+name: 'pfw-agent tests'
+
+on:
+  pull_request:
+    paths-ignore:
+      - "admin/**"
+      - "api-tests/**"
+      - "dashboards/**"
+      - "dev/docs/**"
+      - "documentation/**"
+      - "managed/**"
+      - "qan-api2/**"
+      - "update/**"
+      - "vmproxy/**"
+      - "ui/**"
+
+permissions:
+  contents: read
+
+env:
+  GONOPROXY: 'github.com/percona,github.com/Percona-Lab'
+  GONOSUMDB: 'github.com/percona,github.com/Percona-Lab'
+  GOPRIVATE: 'github.com/percona,github.com/Percona-Lab'
+
+jobs:
+  test:
+    name: pfw-agent tests (${{ matrix.postgres }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['postgres:16']
+    env:
+      POSTGRES_IMAGE: ${{ matrix.postgres }}
+      PG_PRELOADED_LIBS: pg_stat_statements
+
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/agent
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: ${{ github.workspace }}/go.mod
+          cache: false
+
+      - name: Enable Go build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/go-build
+          key: ${{ runner.os }}-go-build-${{ github.ref }}-${{ hashFiles('**') }}
+          restore-keys: |
+            ${{ runner.os }}-go-build-${{ github.ref }}-
+            ${{ runner.os }}-go-build-
+
+      - name: Enable Go modules cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/go/pkg/mod
+          key: ${{ runner.os }}-go-modules-${{ hashFiles('**/go.sum') }}
+          restore-keys: ${{ runner.os }}-go-modules-
+
+      - name: Download Go modules
+        run: go mod download -x
+
+      - name: Build and install
+        run: make install
+
+      # PostgreSQL only. The upstream job also started MySQL, MongoDB, Valkey and a
+      # perconalab pmm-server image; none of those exist in this distribution.
+      - name: Start PostgreSQL
+        run: |
+          mkdir -p testdata
+          docker compose up -d test_db postgres
+          for i in $(seq 1 60); do
+            docker compose exec -T postgres pg_isready -U pmm-agent && exit 0
+            sleep 2
+          done
+          docker compose logs postgres
+          exit 1
+
+      - name: Run tests
+        run: go test -timeout=300s -p 1 -race ./...
+
+
+      - name: Run debug commands on failure
+        if: ${{ failure() }}
+        run: |
+          env | sort
+          go env | sort
+          git status
+          docker compose logs
+          docker compose ps -a

@@ -6,6 +6,7 @@
 .github/workflows/prune-guard.yml
 .github/workflows/admin-tests.yml
 .github/workflows/vmproxy-tests.yml
+.github/workflows/agent-tests.yml
 
 # Licence and notice files are required by the AGPL-3.0 and Apache-2.0 terms.
 LICENSE
