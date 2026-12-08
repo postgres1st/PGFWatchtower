@@ -37,7 +37,7 @@ func KeyPath() string {
 	}
 
 	if isTest() {
-		return "./encryption.key"
+		return ""
 	}
 
 	_, err := os.Stat(DefaultEncryptionKeyPath)

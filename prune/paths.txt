@@ -79,3 +79,22 @@ build/packer/**
 ui/apps/pmm/src/contexts/navigation/navigation.provider.test.tsx
 managed/services/management/azure_database_test.go
 managed/services/agents/valkey_test.go
+
+# --- Added by upstream v3.11.0: MySQL/MongoDB/Valkey/ProxySQL-only content --------------
+admin/commands/management/update_mongodb.go
+admin/commands/management/update_mysql.go
+admin/commands/management/update_proxysql.go
+admin/commands/management/update_valkey.go
+agent/testscripts/mongo_arbiter.sh
+dashboards/dashboards/MongoDB/**
+dashboards/dashboards/MySQL/**
+documentation/docs/advisors/checks/mongodb-*.md
+documentation/docs/advisors/checks/mysql-*.md
+documentation/docs/apps/mysql-backup.md
+documentation/docs/images/apps_mysql_backups.png
+documentation/docs/images/PMM_MongoDB_*.png
+documentation/docs/images/dashboard-mongodb-*.png
+documentation/docs/reference/dashboards/dashboard-mongodb-*.md
+documentation/docs/use/mongodb-operations.md
+documentation/api/extensions-tasks/**
+documentation/api/extensions-inventory/**

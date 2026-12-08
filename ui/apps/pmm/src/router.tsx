@@ -8,8 +8,30 @@ import { NotFoundPage } from 'pages/not-found';
 import { HelpCenter } from 'pages/help-center';
 import Providers from 'Providers';
 import { PMM_NEW_NAV_PATH, UPDATES_ENABLED } from 'lib/constants';
-import { Redirect, SettingsRedirect } from 'components/redirect';
+import {
+  EditServiceRedirect,
+  InventoryRedirect,
+  Redirect,
+  SettingsRedirect,
+  advisorsRedirects,
+} from 'components/redirect';
+import {
+  Agents,
+  EditService,
+  Inventory,
+  Nodes,
+  Services,
+} from 'pages/inventory';
+import { PersistedFilters } from 'components/persisted-filters';
+import { AdvisorsList } from 'pages/advisors';
+import { CHECK_FILTER_PARAMS } from 'pages/advisors/AdvisorsList.constants';
+import { AdvisorInsights } from 'pages/advisors/insights';
+import { INSIGHT_FILTER_PARAMS } from 'pages/advisors/insights/AdvisorInsights.filters';
+import { AdvisorRuns } from 'pages/advisors/runs';
+import { RUN_FILTER_PARAMS } from 'pages/advisors/runs/AdvisorRuns.filters';
+import { AdvisorScheduler } from 'pages/advisors/scheduler';
 import { AlertsPage } from 'pages/alerting/status';
+
 
 const router = createBrowserRouter(
   [
@@ -54,6 +76,40 @@ const router = createBrowserRouter(
               path: 'settings/:tab?',
               element: <Settings />,
             },
+            {
+              path: 'inventory',
+              children: [
+                {
+                  path: '',
+                  element: <Navigate to="services" replace />,
+                },
+                {
+                  element: <Inventory />,
+                  children: [
+                    {
+                      path: 'services',
+                      element: <Services />,
+                    },
+                    {
+                      path: 'nodes',
+                      element: <Nodes />,
+                    },
+                  ],
+                },
+                {
+                  path: 'services/:serviceId/agents',
+                  element: <Agents />,
+                },
+                {
+                  path: 'services/:serviceId/edit',
+                  element: <EditService />,
+                },
+                {
+                  path: 'nodes/:nodeId/agents',
+                  element: <Agents />,
+                },
+              ],
+            },
             // Fallback
             {
               path: 'graph/settings/:tab?',
@@ -63,6 +119,19 @@ const router = createBrowserRouter(
               path: 'graph/alerting/alerts',
               element: <Navigate to="/alerting/status" replace />,
             },
+            {
+              path: 'graph/inventory/*',
+              element: <InventoryRedirect />,
+            },
+            {
+              path: 'graph/edit-instance/:serviceId',
+              element: <EditServiceRedirect />,
+            },
+            {
+              path: 'edit-instance/:serviceId',
+              element: <EditServiceRedirect />,
+            },
+            ...advisorsRedirects,
             // Grafana routes are handled at the Main component level
             {
               path: 'graph/*',

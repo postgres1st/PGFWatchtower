@@ -13,18 +13,32 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//go:build maincover
-// +build maincover
+package alert
 
-package main
+import "fmt"
 
-import (
-	"testing"
+// Supported query datasources, named after the built-in Grafana datasources.
+const (
+	Metrics    = Datasource("metrics")
+	ClickHouse = Datasource("clickhouse")
 )
 
-// FIXME Does not currently work due to kingpin/flags clash.
-// https://jira.percona.com/browse/PMM-3484
+// Datasource is the built-in Grafana datasource an alert template query runs against.
+type Datasource string
 
-func TestMainCover(*testing.T) {
-	main()
+// Validate returns error in case of invalid datasource.
+func (d Datasource) Validate() error {
+	switch d {
+	case "":
+		// Empty means Metrics.
+		return nil
+	case Metrics:
+		return nil
+	case ClickHouse:
+		return nil
+	}
+
+	// do not add `default:` to make exhaustive linter do its job
+
+	return fmt.Errorf("unhandled query datasource '%s', want '%s' or '%s'", d, Metrics, ClickHouse)
 }

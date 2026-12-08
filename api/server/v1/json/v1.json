@@ -11,7 +11,7 @@
   ],
   "swagger": "2.0",
   "info": {
-    "title": "Postgres1st WatchTower Server API",
+    "title": "PMM Server API",
     "version": "v1"
   },
   "paths": {
@@ -169,7 +169,7 @@
     },
     "/v1/server/settings": {
       "get": {
-        "description": "Returns current Postgres1st WatchTower Server settings.",
+        "description": "Returns current PMM Server settings.",
         "tags": [
           "ServerService"
         ],
@@ -182,7 +182,7 @@
               "type": "object",
               "properties": {
                 "settings": {
-                  "description": "Settings represents Postgres1st WatchTower Server settings.",
+                  "description": "Settings represents PMM Server settings.",
                   "type": "object",
                   "properties": {
                     "updates_enabled": {
@@ -194,6 +194,28 @@
                       "description": "True if telemetry is enabled.",
                       "type": "boolean",
                       "x-order": 1
+                    },
+                    "metrics_resolutions": {
+                      "description": "MetricsResolutions represents Prometheus exporters metrics resolutions.",
+                      "type": "object",
+                      "properties": {
+                        "hr": {
+                          "description": "High resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
+                          "type": "string",
+                          "x-order": 0
+                        },
+                        "mr": {
+                          "description": "Medium resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
+                          "type": "string",
+                          "x-order": 1
+                        },
+                        "lr": {
+                          "description": "Low resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
+                          "type": "string",
+                          "x-order": 2
+                        }
+                      },
+                      "x-order": 2
                     },
                     "data_retention": {
                       "type": "string",
@@ -225,24 +247,24 @@
                       "x-order": 8
                     },
                     "pmm_public_address": {
-                      "description": "Postgres1st WatchTower Server public address.",
+                      "description": "PMM Server public address.",
                       "type": "string",
                       "x-order": 9
                     },
                     "backup_management_enabled": {
                       "description": "True if Backup Management is enabled.",
                       "type": "boolean",
-                      "x-order": 11
+                      "x-order": 10
                     },
                     "azurediscover_enabled": {
                       "description": "True if Azure Discover is enabled.",
                       "type": "boolean",
-                      "x-order": 12
+                      "x-order": 11
                     },
                     "connected_to_platform": {
                       "type": "boolean",
                       "title": "True if the PMM instance is connected to Platform",
-                      "x-order": 13
+                      "x-order": 12
                     },
                     "telemetry_summaries": {
                       "type": "array",
@@ -250,85 +272,75 @@
                       "items": {
                         "type": "string"
                       },
-                      "x-order": 14
+                      "x-order": 13
                     },
                     "enable_access_control": {
                       "description": "True if Access Control is enabled.",
                       "type": "boolean",
-                      "x-order": 15
+                      "x-order": 14
                     },
                     "default_role_id": {
                       "description": "Default Access Control role ID for new users.",
                       "type": "integer",
                       "format": "int64",
-                      "x-order": 16
+                      "x-order": 15
                     },
                     "enable_internal_pg_qan": {
                       "description": "True if Query Analytics for PMM's internal PG database is enabled.",
                       "type": "boolean",
-                      "x-order": 17
+                      "x-order": 16
                     },
                     "extensions_enabled": {
                       "description": "True if PMM Extensions is enabled. Read-only: it reports how this PMM\nServer process was started, and cannot be changed through ChangeSettings.",
                       "type": "boolean",
-                      "x-order": 18
+                      "x-order": 17
                     },
                     "om_enabled": {
-                      "description": "True if OpenManager is enabled.",
+                      "description": "True if Operations for MongoDB is enabled.",
+                      "type": "boolean",
+                      "x-order": 18
+                    },
+                    "advisor_notifications_enabled": {
+                      "description": "True if Advisor email notifications are enabled.",
                       "type": "boolean",
                       "x-order": 19
                     },
-                    "supported_service_types": {
-                      "description": "Database service types this deployment accepts, as lowercase model identifiers\n(e.g. \"postgresql\"). Clients use it to hide unsupported types.",
+                    "advisor_notification_severities": {
+                      "description": "Severities of the Advisor insights that are emailed.",
+                      "type": "array",
+                      "items": {
+                        "description": "Severity represents severity level of the check result or alert.",
+                        "type": "string",
+                        "default": "SEVERITY_UNSPECIFIED",
+                        "enum": [
+                          "SEVERITY_UNSPECIFIED",
+                          "SEVERITY_EMERGENCY",
+                          "SEVERITY_ALERT",
+                          "SEVERITY_CRITICAL",
+                          "SEVERITY_ERROR",
+                          "SEVERITY_WARNING",
+                          "SEVERITY_NOTICE",
+                          "SEVERITY_INFO",
+                          "SEVERITY_DEBUG"
+                        ]
+                      },
+                      "x-order": 20
+                    },
+                    "advisor_notification_email_addresses": {
+                      "description": "Email addresses Advisor notifications are sent to.",
                       "type": "array",
                       "items": {
                         "type": "string"
                       },
-                      "x-order": 20
+                      "x-order": 21
                     },
-                    "advisor_run_intervals": {
-                      "description": "AdvisorRunIntervals represents intervals between each run of Advisor checks.",
-                      "type": "object",
-                      "properties": {
-                        "standard_interval": {
-                          "description": "Standard check interval.",
-                          "type": "string",
-                          "x-order": 0
-                        },
-                        "rare_interval": {
-                          "description": "Interval for rare check runs.",
-                          "type": "string",
-                          "x-order": 1
-                        },
-                        "frequent_interval": {
-                          "description": "Interval for frequent check runs.",
-                          "type": "string",
-                          "x-order": 2
-                        }
-                      }
-                    },
-                    "metrics_resolutions": {
-                      "description": "MetricsResolutions represents Prometheus exporters metrics resolutions.",
-                      "type": "object",
-                      "properties": {
-                        "hr": {
-                          "description": "High resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
-                          "type": "string",
-                          "x-order": 0
-                        },
-                        "mr": {
-                          "description": "Medium resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
-                          "type": "string",
-                          "x-order": 1
-                        },
-                        "lr": {
-                          "description": "Low resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
-                          "type": "string",
-                          "x-order": 2
-                        }
-                      }
+                    "advisor_history_retention": {
+                      "description": "Advisor check results history retention.",
+                      "type": "string",
+                      "x-order": 22
                     }
-                  }
+                  },
+                  "x-order": 0
                 }
               }
             }
@@ -369,7 +381,7 @@
         }
       },
       "put": {
-        "description": "Changes Postgres1st WatchTower Server settings.",
+        "description": "Changes PMM Server settings.",
         "tags": [
           "ServerService"
         ],
@@ -393,98 +405,6 @@
                   "x-nullable": true,
                   "x-order": 1
                 },
-                "data_retention": {
-                  "description": "A number of full days for Prometheus and QAN data retention. Must be specified in seconds in JSON, for example: 2592000s.",
-                  "type": "string",
-                  "x-order": 3
-                },
-                "ssh_key": {
-                  "type": "string",
-                  "x-nullable": true,
-                  "x-order": 4
-                },
-                "enable_advisor": {
-                  "description": "Enable Advisor.",
-                  "type": "boolean",
-                  "x-nullable": true,
-                  "x-order": 6
-                },
-                "enable_alerting": {
-                  "description": "Enable Alerting.",
-                  "type": "boolean",
-                  "x-nullable": true,
-                  "x-order": 7
-                },
-                "pmm_public_address": {
-                  "description": "Postgres1st WatchTower Server public address.",
-                  "type": "string",
-                  "x-nullable": true,
-                  "x-order": 8
-                },
-                "enable_azurediscover": {
-                  "description": "Enable Azure Discover.",
-                  "type": "boolean",
-                  "x-nullable": true,
-                  "x-order": 10
-                },
-                "enable_backup_management": {
-                  "description": "Enable Backup Management.",
-                  "type": "boolean",
-                  "x-nullable": true,
-                  "x-order": 11
-                },
-                "enable_access_control": {
-                  "type": "boolean",
-                  "title": "Enable Access Control",
-                  "x-nullable": true,
-                  "x-order": 12
-                },
-                "enable_internal_pg_qan": {
-                  "description": "Enable Query Analytics for PMM's internal PG database.",
-                  "type": "boolean",
-                  "x-nullable": true,
-                  "x-order": 13
-                },
-                "enable_om": {
-                  "description": "Enable OpenManager.",
-                  "type": "boolean",
-                  "x-nullable": true,
-                  "x-order": 14
-                },
-                "advisor_run_intervals": {
-                  "description": "AdvisorRunIntervals represents intervals between each run of Advisor checks.",
-                  "type": "object",
-                  "properties": {
-                    "standard_interval": {
-                      "description": "Standard check interval.",
-                      "type": "string",
-                      "x-order": 0
-                    },
-                    "rare_interval": {
-                      "description": "Interval for rare check runs.",
-                      "type": "string",
-                      "x-order": 1
-                    },
-                    "frequent_interval": {
-                      "description": "Interval for frequent check runs.",
-                      "type": "string",
-                      "x-order": 2
-                    }
-                  }
-                },
-                "aws_partitions": {
-                  "description": "A wrapper for a string array. This type allows to distinguish between an empty array and a null value.",
-                  "type": "object",
-                  "properties": {
-                    "values": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "x-order": 0
-                    }
-                  }
-                },
                 "metrics_resolutions": {
                   "description": "MetricsResolutions represents Prometheus exporters metrics resolutions.",
                   "type": "object",
@@ -504,7 +424,128 @@
                       "type": "string",
                       "x-order": 2
                     }
-                  }
+                  },
+                  "x-order": 2
+                },
+                "data_retention": {
+                  "description": "A number of full days for Prometheus and QAN data retention. Must be specified in seconds in JSON, for example: 2592000s.",
+                  "type": "string",
+                  "x-order": 3
+                },
+                "ssh_key": {
+                  "type": "string",
+                  "x-nullable": true,
+                  "x-order": 4
+                },
+                "aws_partitions": {
+                  "description": "A wrapper for a string array. This type allows to distinguish between an empty array and a null value.",
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "x-order": 0
+                    }
+                  },
+                  "x-nullable": true,
+                  "x-order": 5
+                },
+                "enable_advisor": {
+                  "description": "Enable Advisor.",
+                  "type": "boolean",
+                  "x-nullable": true,
+                  "x-order": 6
+                },
+                "enable_alerting": {
+                  "description": "Enable Alerting.",
+                  "type": "boolean",
+                  "x-nullable": true,
+                  "x-order": 7
+                },
+                "pmm_public_address": {
+                  "description": "PMM Server public address.",
+                  "type": "string",
+                  "x-nullable": true,
+                  "x-order": 8
+                },
+                "enable_azurediscover": {
+                  "description": "Enable Azure Discover.",
+                  "type": "boolean",
+                  "x-nullable": true,
+                  "x-order": 9
+                },
+                "enable_backup_management": {
+                  "description": "Enable Backup Management.",
+                  "type": "boolean",
+                  "x-nullable": true,
+                  "x-order": 10
+                },
+                "enable_access_control": {
+                  "type": "boolean",
+                  "title": "Enable Access Control",
+                  "x-nullable": true,
+                  "x-order": 11
+                },
+                "enable_internal_pg_qan": {
+                  "description": "Enable Query Analytics for PMM's internal PG database.",
+                  "type": "boolean",
+                  "x-nullable": true,
+                  "x-order": 12
+                },
+                "enable_om": {
+                  "description": "Enable Operations for MongoDB.",
+                  "type": "boolean",
+                  "x-nullable": true,
+                  "x-order": 13
+                },
+                "advisor_history_retention": {
+                  "description": "A number of full days for Advisor check results history retention, i.e. a multiple of 24h: 2592000s, 43200m, 720h.",
+                  "type": "string",
+                  "x-order": 14
+                },
+                "enable_advisor_notifications": {
+                  "description": "Enable Advisor email notifications.",
+                  "type": "boolean",
+                  "x-nullable": true,
+                  "x-order": 15
+                },
+                "advisor_notification_severities": {
+                  "description": "Severities of the Advisor insights that are emailed. Empty leaves them unchanged.",
+                  "type": "array",
+                  "items": {
+                    "description": "Severity represents severity level of the check result or alert.",
+                    "type": "string",
+                    "default": "SEVERITY_UNSPECIFIED",
+                    "enum": [
+                      "SEVERITY_UNSPECIFIED",
+                      "SEVERITY_EMERGENCY",
+                      "SEVERITY_ALERT",
+                      "SEVERITY_CRITICAL",
+                      "SEVERITY_ERROR",
+                      "SEVERITY_WARNING",
+                      "SEVERITY_NOTICE",
+                      "SEVERITY_INFO",
+                      "SEVERITY_DEBUG"
+                    ]
+                  },
+                  "x-order": 16
+                },
+                "advisor_notification_email_addresses": {
+                  "description": "A wrapper for a string array. This type allows to distinguish between an empty array and a null value.",
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "x-order": 0
+                    }
+                  },
+                  "x-nullable": true,
+                  "x-order": 17
                 }
               }
             }
@@ -517,7 +558,7 @@
               "type": "object",
               "properties": {
                 "settings": {
-                  "description": "Settings represents Postgres1st WatchTower Server settings.",
+                  "description": "Settings represents PMM Server settings.",
                   "type": "object",
                   "properties": {
                     "updates_enabled": {
@@ -529,6 +570,28 @@
                       "description": "True if telemetry is enabled.",
                       "type": "boolean",
                       "x-order": 1
+                    },
+                    "metrics_resolutions": {
+                      "description": "MetricsResolutions represents Prometheus exporters metrics resolutions.",
+                      "type": "object",
+                      "properties": {
+                        "hr": {
+                          "description": "High resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
+                          "type": "string",
+                          "x-order": 0
+                        },
+                        "mr": {
+                          "description": "Medium resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
+                          "type": "string",
+                          "x-order": 1
+                        },
+                        "lr": {
+                          "description": "Low resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
+                          "type": "string",
+                          "x-order": 2
+                        }
+                      },
+                      "x-order": 2
                     },
                     "data_retention": {
                       "type": "string",
@@ -560,24 +623,24 @@
                       "x-order": 8
                     },
                     "pmm_public_address": {
-                      "description": "Postgres1st WatchTower Server public address.",
+                      "description": "PMM Server public address.",
                       "type": "string",
                       "x-order": 9
                     },
                     "backup_management_enabled": {
                       "description": "True if Backup Management is enabled.",
                       "type": "boolean",
-                      "x-order": 11
+                      "x-order": 10
                     },
                     "azurediscover_enabled": {
                       "description": "True if Azure Discover is enabled.",
                       "type": "boolean",
-                      "x-order": 12
+                      "x-order": 11
                     },
                     "connected_to_platform": {
                       "type": "boolean",
                       "title": "True if the PMM instance is connected to Platform",
-                      "x-order": 13
+                      "x-order": 12
                     },
                     "telemetry_summaries": {
                       "type": "array",
@@ -585,85 +648,75 @@
                       "items": {
                         "type": "string"
                       },
-                      "x-order": 14
+                      "x-order": 13
                     },
                     "enable_access_control": {
                       "description": "True if Access Control is enabled.",
                       "type": "boolean",
-                      "x-order": 15
+                      "x-order": 14
                     },
                     "default_role_id": {
                       "description": "Default Access Control role ID for new users.",
                       "type": "integer",
                       "format": "int64",
-                      "x-order": 16
+                      "x-order": 15
                     },
                     "enable_internal_pg_qan": {
                       "description": "True if Query Analytics for PMM's internal PG database is enabled.",
                       "type": "boolean",
-                      "x-order": 17
+                      "x-order": 16
                     },
                     "extensions_enabled": {
                       "description": "True if PMM Extensions is enabled. Read-only: it reports how this PMM\nServer process was started, and cannot be changed through ChangeSettings.",
                       "type": "boolean",
-                      "x-order": 18
+                      "x-order": 17
                     },
                     "om_enabled": {
-                      "description": "True if OpenManager is enabled.",
+                      "description": "True if Operations for MongoDB is enabled.",
+                      "type": "boolean",
+                      "x-order": 18
+                    },
+                    "advisor_notifications_enabled": {
+                      "description": "True if Advisor email notifications are enabled.",
                       "type": "boolean",
                       "x-order": 19
                     },
-                    "supported_service_types": {
-                      "description": "Database service types this deployment accepts, as lowercase model identifiers\n(e.g. \"postgresql\"). Clients use it to hide unsupported types.",
+                    "advisor_notification_severities": {
+                      "description": "Severities of the Advisor insights that are emailed.",
+                      "type": "array",
+                      "items": {
+                        "description": "Severity represents severity level of the check result or alert.",
+                        "type": "string",
+                        "default": "SEVERITY_UNSPECIFIED",
+                        "enum": [
+                          "SEVERITY_UNSPECIFIED",
+                          "SEVERITY_EMERGENCY",
+                          "SEVERITY_ALERT",
+                          "SEVERITY_CRITICAL",
+                          "SEVERITY_ERROR",
+                          "SEVERITY_WARNING",
+                          "SEVERITY_NOTICE",
+                          "SEVERITY_INFO",
+                          "SEVERITY_DEBUG"
+                        ]
+                      },
+                      "x-order": 20
+                    },
+                    "advisor_notification_email_addresses": {
+                      "description": "Email addresses Advisor notifications are sent to.",
                       "type": "array",
                       "items": {
                         "type": "string"
                       },
-                      "x-order": 20
+                      "x-order": 21
                     },
-                    "advisor_run_intervals": {
-                      "description": "AdvisorRunIntervals represents intervals between each run of Advisor checks.",
-                      "type": "object",
-                      "properties": {
-                        "standard_interval": {
-                          "description": "Standard check interval.",
-                          "type": "string",
-                          "x-order": 0
-                        },
-                        "rare_interval": {
-                          "description": "Interval for rare check runs.",
-                          "type": "string",
-                          "x-order": 1
-                        },
-                        "frequent_interval": {
-                          "description": "Interval for frequent check runs.",
-                          "type": "string",
-                          "x-order": 2
-                        }
-                      }
-                    },
-                    "metrics_resolutions": {
-                      "description": "MetricsResolutions represents Prometheus exporters metrics resolutions.",
-                      "type": "object",
-                      "properties": {
-                        "hr": {
-                          "description": "High resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
-                          "type": "string",
-                          "x-order": 0
-                        },
-                        "mr": {
-                          "description": "Medium resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
-                          "type": "string",
-                          "x-order": 1
-                        },
-                        "lr": {
-                          "description": "Low resolution. Should have a suffix in JSON: 1s, 1m, 1h.",
-                          "type": "string",
-                          "x-order": 2
-                        }
-                      }
+                    "advisor_history_retention": {
+                      "description": "Advisor check results history retention.",
+                      "type": "string",
+                      "x-order": 22
                     }
-                  }
+                  },
+                  "x-order": 0
                 }
               }
             }
@@ -706,7 +759,7 @@
     },
     "/v1/server/settings/readonly": {
       "get": {
-        "description": "Returns a stripped version of Postgres1st WatchTower Server settings.",
+        "description": "Returns a stripped version of PMM Server settings.",
         "tags": [
           "ServerService"
         ],
@@ -719,7 +772,7 @@
               "type": "object",
               "properties": {
                 "settings": {
-                  "description": "ReadOnlySettings represents a stripped-down version of Postgres1st WatchTower Server settings that can be accessed by users of all roles.",
+                  "description": "ReadOnlySettings represents a stripped-down version of PMM Server settings that can be accessed by users of all roles.",
                   "type": "object",
                   "properties": {
                     "updates_enabled": {
@@ -743,7 +796,7 @@
                       "x-order": 3
                     },
                     "pmm_public_address": {
-                      "description": "Postgres1st WatchTower Server public address.",
+                      "description": "PMM Server public address.",
                       "type": "string",
                       "x-order": 4
                     },
@@ -768,19 +821,12 @@
                       "x-order": 8
                     },
                     "om_enabled": {
-                      "description": "True if OpenManager is enabled.",
+                      "description": "True if Operations for MongoDB is enabled.",
                       "type": "boolean",
                       "x-order": 9
-                    },
-                    "supported_service_types": {
-                      "description": "Database service types this deployment accepts, as lowercase model identifiers\n(e.g. \"postgresql\"). Clients use it to hide unsupported types.",
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      },
-                      "x-order": 10
                     }
-                  }
+                  },
+                  "x-order": 0
                 }
               }
             }
@@ -823,7 +869,7 @@
     },
     "/v1/server/updates": {
       "get": {
-        "description": "Checks for available Postgres1st WatchTower Server updates.",
+        "description": "Checks for available PMM Server updates.",
         "tags": [
           "ServerService"
         ],
@@ -849,24 +895,8 @@
             "schema": {
               "type": "object",
               "properties": {
-                "update_available": {
-                  "description": "True if there is a Postgres1st WatchTower Server update available.",
-                  "type": "boolean",
-                  "x-order": 2
-                },
-                "latest_news_url": {
-                  "description": "Latest available Postgres1st WatchTower Server release announcement URL.",
-                  "type": "string",
-                  "x-order": 3
-                },
-                "last_check": {
-                  "description": "Last check time.",
-                  "type": "string",
-                  "format": "date-time",
-                  "x-order": 4
-                },
                 "installed": {
-                  "description": "VersionInfo describes component version, or Postgres1st WatchTower Server as a whole.",
+                  "description": "VersionInfo describes component version, or PMM Server as a whole.",
                   "type": "object",
                   "properties": {
                     "version": {
@@ -885,7 +915,8 @@
                       "format": "date-time",
                       "x-order": 2
                     }
-                  }
+                  },
+                  "x-order": 0
                 },
                 "latest": {
                   "type": "object",
@@ -916,7 +947,24 @@
                       "type": "string",
                       "x-order": 4
                     }
-                  }
+                  },
+                  "x-order": 1
+                },
+                "update_available": {
+                  "description": "True if there is a PMM Server update available.",
+                  "type": "boolean",
+                  "x-order": 2
+                },
+                "latest_news_url": {
+                  "description": "Latest available PMM Server release announcement URL.",
+                  "type": "string",
+                  "x-order": 3
+                },
+                "last_check": {
+                  "description": "Last check time.",
+                  "type": "string",
+                  "format": "date-time",
+                  "x-order": 4
                 }
               }
             }
@@ -1054,7 +1102,7 @@
     },
     "/v1/server/updates:getStatus": {
       "post": {
-        "description": "Returns Postgres1st WatchTower Server initialization status.",
+        "description": "Returns PMM Server initialization status.",
         "tags": [
           "ServerService"
         ],
@@ -1104,7 +1152,7 @@
                   "x-order": 1
                 },
                 "done": {
-                  "description": "True once Postgres1st WatchTower Server has finished initializing.",
+                  "description": "True once PMM Server has finished initializing.",
                   "type": "boolean",
                   "x-order": 2
                 }
@@ -1149,7 +1197,7 @@
     },
     "/v1/server/version": {
       "get": {
-        "description": "Returns Postgres1st WatchTower Server versions.",
+        "description": "Returns PMM Server versions.",
         "tags": [
           "ServerService"
         ],
@@ -1170,12 +1218,58 @@
               "type": "object",
               "properties": {
                 "version": {
-                  "description": "Postgres1st WatchTower Server version.",
+                  "description": "PMM Server version.",
                   "type": "string",
                   "x-order": 0
                 },
+                "server": {
+                  "description": "VersionInfo describes component version, or PMM Server as a whole.",
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "description": "User-visible version.",
+                      "type": "string",
+                      "x-order": 0
+                    },
+                    "full_version": {
+                      "description": "Full version for debugging.",
+                      "type": "string",
+                      "x-order": 1
+                    },
+                    "timestamp": {
+                      "description": "Build or release date.",
+                      "type": "string",
+                      "format": "date-time",
+                      "x-order": 2
+                    }
+                  },
+                  "x-order": 1
+                },
+                "managed": {
+                  "description": "VersionInfo describes component version, or PMM Server as a whole.",
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "description": "User-visible version.",
+                      "type": "string",
+                      "x-order": 0
+                    },
+                    "full_version": {
+                      "description": "Full version for debugging.",
+                      "type": "string",
+                      "x-order": 1
+                    },
+                    "timestamp": {
+                      "description": "Build or release date.",
+                      "type": "string",
+                      "format": "date-time",
+                      "x-order": 2
+                    }
+                  },
+                  "x-order": 2
+                },
                 "distribution_method": {
-                  "description": "DistributionMethod defines Postgres1st WatchTower Server distribution method: Docker image, OVF/OVA, or AMI.",
+                  "description": "DistributionMethod defines PMM Server distribution method: Docker image, OVF/OVA, or AMI.",
                   "type": "string",
                   "default": "DISTRIBUTION_METHOD_UNSPECIFIED",
                   "enum": [
@@ -1185,51 +1279,8 @@
                     "DISTRIBUTION_METHOD_AMI",
                     "DISTRIBUTION_METHOD_AZURE",
                     "DISTRIBUTION_METHOD_DO"
-                  ]
-                },
-                "managed": {
-                  "description": "VersionInfo describes component version, or Postgres1st WatchTower Server as a whole.",
-                  "type": "object",
-                  "properties": {
-                    "version": {
-                      "description": "User-visible version.",
-                      "type": "string",
-                      "x-order": 0
-                    },
-                    "full_version": {
-                      "description": "Full version for debugging.",
-                      "type": "string",
-                      "x-order": 1
-                    },
-                    "timestamp": {
-                      "description": "Build or release date.",
-                      "type": "string",
-                      "format": "date-time",
-                      "x-order": 2
-                    }
-                  }
-                },
-                "server": {
-                  "description": "VersionInfo describes component version, or Postgres1st WatchTower Server as a whole.",
-                  "type": "object",
-                  "properties": {
-                    "version": {
-                      "description": "User-visible version.",
-                      "type": "string",
-                      "x-order": 0
-                    },
-                    "full_version": {
-                      "description": "Full version for debugging.",
-                      "type": "string",
-                      "x-order": 1
-                    },
-                    "timestamp": {
-                      "description": "Build or release date.",
-                      "type": "string",
-                      "format": "date-time",
-                      "x-order": 2
-                    }
-                  }
+                  ],
+                  "x-order": 3
                 }
               }
             }
@@ -1273,7 +1324,7 @@
   },
   "tags": [
     {
-      "description": "Server service provides generic Postgres1st WatchTower Server public APIs.",
+      "description": "Server service provides generic PMM Server public APIs.",
       "name": "ServerService"
     }
   ]

@@ -1,6 +1,6 @@
 module github.com/percona/pmm
 
-go 1.27.3
+go 1.27.4
 
 replace github.com/alecthomas/kingpin/v2 => github.com/postgres1st/pfw-kingpin/v2 v2.0.0-20251219125400-95ff74a47c0a
 
@@ -164,7 +164,7 @@ require (
 	github.com/go-faster/errors v0.8.0 // indirect
 	github.com/go-git/gcfg v1.5.1-0.20230307220236-3a3c6141e376 // indirect
 	github.com/go-git/go-billy/v5 v5.9.0 // indirect
-	github.com/go-git/go-git/v5 v5.19.1 // indirect
+	github.com/go-git/go-git/v5 v5.19.2 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-openapi/analysis v1.0.1 // indirect
@@ -342,6 +342,11 @@ require (
 	mvdan.cc/gofumpt v0.12.0 // indirect
 	mvdan.cc/xurls/v2 v2.6.0 // indirect
 	pluginrpc.com/pluginrpc v0.5.0 // indirect
+	github.com/percona/go-mysql v0.0.0-20260721111653-2a02c0e64767
+	github.com/percona/percona-toolkit v0.0.0-20251217124347-6b3e5ed485dd
+	gopkg.in/mail.v2 v2.3.1
+	gopkg.in/mgo.v2 v2.0.0-20190816093944-a6b53ec6cb22
+	gopkg.in/alexcesaro/quotedprintable.v3 v3.0.0-20150716171945-2caba252f4dc // indirect
 )
 
 tool (

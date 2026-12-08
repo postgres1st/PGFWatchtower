@@ -88,9 +88,6 @@ func TestProxySQLExporterConfig(t *testing.T) {
 		actual, err := proxysqlExporterConfig(node, proxysql, exporter, exposeSecrets, pmmAgentVersion)
 		require.NoError(t, err)
 		expected := &agentv1.SetStateRequest_AgentProcess{
-			Type:               inventoryv1.AgentType_AGENT_TYPE_PROXYSQL_EXPORTER,
-			TemplateLeftDelim:  "{{",
-			TemplateRightDelim: "}}",
 			Args: []string{
 				"-collect.mysql_connection_pool",
 				"-collect.mysql_status",
