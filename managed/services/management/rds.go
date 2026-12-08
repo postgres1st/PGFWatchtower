@@ -60,6 +60,27 @@ var rdsEngines = map[string]managementv1.DiscoverRDSEngine{
 	"postgres":          managementv1.DiscoverRDSEngine_DISCOVER_RDS_ENGINE_POSTGRESQL,
 }
 
+// rdsEngineServiceTypes maps a discovered RDS engine family to the Service type it creates.
+var rdsEngineServiceTypes = map[managementv1.DiscoverRDSEngine]models.ServiceType{
+	managementv1.DiscoverRDSEngine_DISCOVER_RDS_ENGINE_MYSQL:      models.MySQLServiceType,
+	managementv1.DiscoverRDSEngine_DISCOVER_RDS_ENGINE_POSTGRESQL: models.PostgreSQLServiceType,
+}
+
+// supportedRDSEngines returns the RDS engine names to discover: those whose Service type
+// this build accepts. With the default PostgreSQL-only allowlist that is "postgres" and
+// "aurora-postgresql", so MySQL and MariaDB instances are not listed in the first place.
+func supportedRDSEngines() []string {
+	res := make([]string, 0, len(rdsEngines))
+	for name, family := range rdsEngines {
+		serviceType, ok := rdsEngineServiceTypes[family]
+		if ok && models.IsServiceTypeSupported(serviceType) {
+			res = append(res, name)
+		}
+	}
+	sort.Strings(res)
+	return res
+}
+
 // discoverRDSRegion returns a list of RDS instances from a single region.
 func discoverRDSRegion(ctx context.Context, cfg aws.Config, region string) ([]types.DBInstance, error) {
 	var res []types.DBInstance
@@ -71,7 +92,7 @@ func discoverRDSRegion(ctx context.Context, cfg aws.Config, region string) ([]ty
 		Filters: []types.Filter{
 			{
 				Name:   aws.String("engine"),
-				Values: []string{"postgres", "mysql", "mariadb", "aurora-mysql", "aurora-postgresql"},
+				Values: supportedRDSEngines(),
 			},
 		},
 	}
