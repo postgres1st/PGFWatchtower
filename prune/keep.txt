@@ -17,3 +17,4 @@ NOTICE*
 .github/workflows/qan-api2-tests.yml
 .github/workflows/ui-tests.yml
 .github/workflows/dashboards-tests.yml
+.github/workflows/upstream-sync.yml
