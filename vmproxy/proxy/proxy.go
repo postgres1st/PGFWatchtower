@@ -88,6 +88,10 @@ func RunProxy(cfg Config) error {
 func getHandler(cfg Config) http.HandlerFunc {
 	rProxy := &httputil.ReverseProxy{
 		Director: director(cfg.TargetURL, cfg.HeaderName),
+		// A private copy of the default transport: anything else in the process that closes
+		// http.DefaultTransport's idle connections, as httptest.Server.Close does, would
+		// otherwise fail requests that are in flight here with a 502.
+		Transport: http.DefaultTransport.(*http.Transport).Clone(), //nolint:forcetypeassert
 		// Without this, httputil's default handler reports upstream failures through
 		// the standard logger, so they reach the log without a level and cannot be
 		// filtered alongside everything else here.

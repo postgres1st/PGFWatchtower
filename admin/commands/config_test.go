@@ -117,11 +117,11 @@ func TestConfigCommandArgs(t *testing.T) {
 	})
 
 	t.Run("ConfigFileKey", func(t *testing.T) {
-		// `pmm-agent setup` reads the configuration file to tell whether this Node is already registered,
+		// `pfw-agent setup` reads the configuration file to tell whether this Node is already registered,
 		// and without the key an encrypted file reads exactly like a damaged one. The flag belongs to
-		// pmm-agent rather than to its setup subcommand, so it goes before `setup`. The key file password
-		// is not passed here: an argv is readable by every local user, and RunCmd hands it to the child
-		// in the environment instead.
+		// pfw-agent rather than to its setup subcommand, so it goes before `setup`. Neither the key file
+		// password nor the server password is passed here: an argv is readable by every local user, and
+		// RunCmd hands both to the child in the environment instead.
 		cmd := &ConfigCommand{
 			NodeAddress:           "1.2.3.4",
 			NodeType:              "generic",
@@ -136,13 +136,13 @@ func TestConfigCommandArgs(t *testing.T) {
 		expected := []string{
 			"--server-address=127.0.0.1:443",
 			"--server-username=admin",
-			"--server-password=admin",
 			"--config-file-key-file=/etc/percona/pmm/encryption.key",
 			"setup", "1.2.3.4", "generic", "node1",
 		}
 		assert.Equal(t, expected, args)
 		assert.False(t, switchedToTLS)
 		assert.NotContains(t, strings.Join(args, " "), "keypass")
+		assert.NotContains(t, strings.Join(args, " "), "admin:admin")
 	})
 }
 

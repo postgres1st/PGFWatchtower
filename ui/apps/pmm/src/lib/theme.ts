@@ -9,7 +9,7 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
 // (arrays included) is replaced by the source value. `@mui/utils` is not a
 // direct dependency of this workspace package, so it cannot be imported here.
 const deepmerge = <T extends object>(target: T, source: object): T => {
-  const output: Record<string, unknown> = { ...target };
+  const output: Record<string, unknown> = { ...(target as object) };
 
   Object.entries(source).forEach(([key, value]) => {
     const current = output[key];
