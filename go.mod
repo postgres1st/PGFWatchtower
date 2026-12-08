@@ -2,7 +2,7 @@ module github.com/percona/pmm
 
 go 1.26.7
 
-replace github.com/alecthomas/kingpin/v2 => github.com/Percona-Lab/kingpin/v2 v2.0.0-20251219125400-95ff74a47c0a
+replace github.com/alecthomas/kingpin/v2 => github.com/postgres1st/pfw-kingpin/v2 v2.0.0-20251219125400-95ff74a47c0a
 
 require (
 	github.com/AlekSi/pointer v1.2.0
