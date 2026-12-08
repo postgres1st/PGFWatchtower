@@ -59,6 +59,4 @@ export const VIEWBOX_MAP: Partial<
   'pfw-titled': '0 0 48 48',
   'pfw-titled-outlined': '0 0 252 113',
   'real-time-database-off': '0 0 192 192',
-  'electric-bolt': '0 0 20 20',
-  'electric-bolt-off': '0 0 20 20',
 };

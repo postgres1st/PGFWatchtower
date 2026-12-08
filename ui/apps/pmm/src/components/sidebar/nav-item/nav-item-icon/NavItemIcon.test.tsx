@@ -7,7 +7,7 @@ const TestMemoizedIcon = memo(TestIcon);
 
 describe('NavItemIcon', () => {
   it('should render an icon (string)', () => {
-    render(<NavItemIcon icon="pmm-rounded" />);
+    render(<NavItemIcon icon="pfw-rounded" />);
     expect(screen).not.toBeNull();
   });
 
