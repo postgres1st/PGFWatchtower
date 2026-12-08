@@ -1,0 +1,71 @@
+name: Upstream sync
+
+# Merges postgres1st/pfm (the PMM mirror) into a sync/<date> branch, runs the prune
+# script and opens a pull request. Manual, or run it after the mirror updates.
+#
+# GitHub does not start workflows for a pull request opened with the built-in token.
+# Add a fine-grained token as the repository secret PFW_SYNC_TOKEN (contents and pull
+# requests: read and write on this repository) so the required checks run on the sync
+# PR. Without it the workflow still opens the PR, but you must re-run the checks by
+# pushing an empty commit to the sync branch.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: upstream-sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.PFW_SYNC_TOKEN || github.token }}
+
+      - name: Merge upstream and prune
+        id: sync
+        run: |
+          set +e
+          scripts/upstream-sync.sh
+          rc=$?
+          [ "$rc" -eq 2 ] && exit 0   # conflict: reported below, not a workflow failure
+          exit "$rc"
+
+      - name: Open the pull request
+        if: steps.sync.outputs.status == 'ready'
+        env:
+          GH_TOKEN: ${{ secrets.PFW_SYNC_TOKEN || github.token }}
+          BRANCH: ${{ steps.sync.outputs.branch }}
+        run: |
+          git push --force-with-lease origin "$BRANCH"
+          existing=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then echo "PR #$existing already open"; exit 0; fi
+          gh pr create --base main --head "$BRANCH" \
+            --title "Sync upstream PMM ($(date -u +%Y-%m-%d))" \
+            --body "Automated upstream sync: pfm main merged, prune re-applied.
+
+          Review \`prune/REPORT.md\` and the upstream changelog. **Merge with 'Create a merge commit'**, not squash or rebase, so the next sync has a common ancestor."
+
+      - name: Report conflicts
+        if: steps.sync.outputs.status == 'conflict'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=$(git diff --name-only --diff-filter=U | sed 's/^/- /')
+          gh issue create --title "Upstream sync needs manual conflict resolution ($(date -u +%Y-%m-%d))" \
+            --body "scripts/upstream-sync.sh hit conflicts in:
+
+          $files
+
+          Run \`scripts/upstream-sync.sh\` locally, resolve them (rerere remembers the resolution), run \`scripts/prune-non-postgres.sh\`, then open the PR."
