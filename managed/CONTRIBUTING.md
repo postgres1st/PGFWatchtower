@@ -8,7 +8,7 @@
 
 2. Check out the `main` branch, which is where development happens.
 
-3. Run `make` to see a list of targets that can be run on host:
+3. Run `make` to see a list of targets that can be run on the host:
 
 ```
 $ make
@@ -134,9 +134,9 @@ Alert Templates are located in the `data/templates` folder. If you want to contr
 
 # Internals
 
-There are three makefiles: `Makefile` (host), `Makefile.devcontainer`, and `Makefile.include`. `Makefile.devcontainer` is mounted on top of `Makefile` inside the devcontainer (see `docker-compose.yml`) to enable `make env TARGET=target-name` usage.
+There are three makefiles: `Makefile` (host), `.devcontainer/Makefile`, and `Makefile.include`. `.devcontainer/Makefile` is mounted on top of `Makefile` inside the devcontainer (see `docker-compose.dev.yml`) to enable `make env TARGET=target-name` usage.
 
-Devcontainer initialization code is located in `.devcontainer/setup.py`. It provisions several binaries required for code development.
+Devcontainer initialization code is located in `.devcontainer/setup.sh`. It provisions several binaries required for code development.
 
 ## Code structure
 

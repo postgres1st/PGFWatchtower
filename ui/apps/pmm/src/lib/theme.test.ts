@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pmmThemeOptions } from '@percona/percona-ui';
+import { pmmThemeOptions } from '@percona/peak-ui';
 import { postgres1stThemeOptions } from './theme';
 
 const primary = (mode: 'light' | 'dark') =>
