@@ -680,7 +680,7 @@ func TestPMMServerPostgreSQLPasswordFile(t *testing.T) {
 			"DATA_SOURCE_PASS_FILE=" + passwordFile,
 		}, res.Env)
 		requireNoPassword(t, res.Env)
-		assert.Equal(t, []string{password}, res.RedactWords)
+		assert.Equal(t, []string{password, "agent-password"}, res.RedactWords)
 	})
 
 	t.Run("TLS references keep the delimiters of the process", func(t *testing.T) {
