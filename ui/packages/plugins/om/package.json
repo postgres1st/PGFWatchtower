@@ -34,7 +34,7 @@
     "notistack": "^3.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router-dom": "^7.14.0",
+    "react-router-dom": "^6.30.6",
     "typescript": "~6.0.3",
     "vitest": "^4.0.0"
   },
@@ -48,6 +48,6 @@
     "material-react-table": "^3.2.1",
     "notistack": "^3.0.0",
     "react": "^19.0.0",
-    "react-router-dom": "^7.14.0"
+    "react-router-dom": "^6.30.6"
   }
 }
