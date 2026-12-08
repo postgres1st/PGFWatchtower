@@ -77,10 +77,10 @@ services:
       PFW_AGENT_SETUP_FORCE: 1
       PFW_AGENT_SIDECAR: 1
       PFW_AGENT_PRERUN_SCRIPT: |
-        pmm-admin status --wait=10s
-        pmm-admin add mysql --cluster=dev-cluster --environment=dev --custom-labels='app=test-app' --username=root --password=secret --query-source=perfschema mysql-dev ps:3306
-        pmm-admin add postgresql --username=postgres --password=secret postgres-dev postgres:5432 || true
-        pmm-admin add mongodb --username=mongo --password=secret mongo-dev mongo:27017 || true
+        pfw-admin status --wait=10s
+        pfw-admin add mysql --cluster=dev-cluster --environment=dev --custom-labels='app=test-app' --username=root --password=secret --query-source=perfschema mysql-dev ps:3306
+        pfw-admin add postgresql --username=postgres --password=secret postgres-dev postgres:5432 || true
+        pfw-admin add mongodb --username=mongo --password=secret mongo-dev mongo:27017 || true
 
   ps:
     profiles:

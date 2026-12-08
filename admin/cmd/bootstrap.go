@@ -174,7 +174,7 @@ func finishBootstrap(globalFlags *flags.GlobalFlags) {
 
 	agentlocal.SetTransport(globalFlags.EnableDebug || globalFlags.EnableTrace, globalFlags.PMMAgentListenPort)
 
-	// pmm-admin status command don't connect to PMM Server.
+	// pfw-admin status command don't connect to PMM Server.
 	if commands.SetupClientsEnabled {
 		base.SetupClients(globalFlags)
 	}

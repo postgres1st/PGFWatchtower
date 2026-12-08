@@ -1,5 +1,5 @@
-pmm-agent /opt/postgres1st/watchtower/bin/
-pmm-admin /opt/postgres1st/watchtower/bin/
+pfw-agent /opt/postgres1st/watchtower/bin/
+pfw-admin /opt/postgres1st/watchtower/bin/
 pt-summary /opt/postgres1st/watchtower/tools/
 pt-pg-summary /opt/postgres1st/watchtower/tools/
 nomad /opt/postgres1st/watchtower/tools/

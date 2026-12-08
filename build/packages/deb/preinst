@@ -1,12 +1,12 @@
 #!/bin/sh
-# preinst script for pmm-agent
+# preinst script for pfw-agent
 #
 # see: dh_installdeb(1)
 
 # create group and user
 
-if ! getent passwd pmm-agent >/dev/null 2>&1; then
-  adduser --system --home /opt/postgres1st --group pmm-agent
+if ! getent passwd pfw-agent >/dev/null 2>&1; then
+  adduser --system --home /opt/postgres1st --group pfw-agent
 fi
 
 #DEBHELPER#
