@@ -135,18 +135,6 @@ func getDefaultKongOptions(appName string) []kong.Option {
 		defaultMachineID = nodeinfo.MachineID
 	}
 
-	mysqlQuerySources := []string{
-		management.MysqlQuerySourceSlowLog,
-		management.MysqlQuerySourcePerfSchema,
-		management.MysqlQuerySourceNone,
-	}
-
-	mongoDBQuerySources := []string{
-		management.MongodbQuerySourceProfiler,
-		management.MongodbQuerySourceMongolog,
-		management.MongodbQuerySourceNone,
-	}
-
 	return []kong.Option{
 		kong.Name(appName),
 		kong.Description("Version " + version.Version),
@@ -165,10 +153,6 @@ func getDefaultKongOptions(appName string) []kong.Option {
 			"defaultMachineID":             defaultMachineID,
 			"distro":                       nodeinfo.Distro,
 			"metricsModesEnum":             strings.Join(management.MetricsModes, ", "),
-			"mysqlQuerySourcesEnum":        strings.Join(mysqlQuerySources, ", "),
-			"mysqlQuerySourceDefault":      mysqlQuerySources[0],
-			"mongoDbQuerySourcesEnum":      strings.Join(mongoDBQuerySources, ", "),
-			"mongoDbQuerySourceDefault":    mongoDBQuerySources[0],
 			"externalDefaultServiceName":   management.DefaultServiceNameSuffix,
 			"externalDefaultGroupExporter": management.DefaultGroupExternalExporter,
 		},
