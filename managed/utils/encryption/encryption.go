@@ -18,7 +18,9 @@ package encryption
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -109,37 +111,7 @@ func isTest() bool {
 
 // New creates an encryption; if key on path doesn't exist, it will be generated.
 func New() *Encryption {
-	e := &Encryption{}
-	customKeyPath := os.Getenv(CustomEncryptionKeyPathEnvVar)
-	if customKeyPath != "" {
-		e.Path = customKeyPath
-	} else {
-		if isTest() {
-			e.Path = "./encryption.key"
-		} else {
-			e.Path = DefaultEncryptionKeyPath
-			// Adopt the pre-rebrand key rather than generate a new one over the top of
-			// a host that already has data encrypted with it.
-			if _, err := os.Stat(e.Path); os.IsNotExist(err) {
-				switch _, lerr := os.Stat(LegacyEncryptionKeyPath); {
-				case lerr == nil:
-					logrus.Warnf("Encryption: using the pre-rebrand key at %s. "+
-						"Stop the server and rename it to %s when convenient.",
-						LegacyEncryptionKeyPath, DefaultEncryptionKeyPath)
-					e.Path = LegacyEncryptionKeyPath
-				case !os.IsNotExist(lerr):
-					// Cannot tell whether the pre-rebrand key exists. Falling through
-					// would GENERATE one, re-keying a host whose data may be encrypted
-					// with a key sitting right there unreadable -- and nothing would
-					// fail until someone read that data. Refuse instead: an operator
-					// can fix a permission error, but not a silent re-key.
-					logrus.Panicf("Encryption: cannot determine whether %s exists (%v); "+
-						"refusing to generate a new key, which would make any data "+
-						"encrypted with it unrecoverable", LegacyEncryptionKeyPath, lerr)
-				}
-			}
-		}
-	}
+	e := &Encryption{Path: KeyPath()}
 
 	bytes, err := os.ReadFile(e.Path)
 	switch {
@@ -179,7 +151,7 @@ func RotateEncryptionKey() error {
 
 // RestoreOldEncryptionKey is a wrapper around DefaultEncryption.RestoreOldEncryptionKey.
 func RestoreOldEncryptionKey() error {
-	err := os.Rename(strings.TrimSuffix(encryptionKeyPath(), ".key")+"_old.key", encryptionKeyPath())
+	err := os.Rename(strings.TrimSuffix(KeyPath(), ".key")+"_old.key", KeyPath())
 	if err != nil {
 		return fmt.Errorf("could not restore old encryption key: %w", err)
 	}
@@ -188,7 +160,7 @@ func RestoreOldEncryptionKey() error {
 }
 
 func backupOldEncryptionKey() error {
-	err := os.Rename(encryptionKeyPath(), strings.TrimSuffix(encryptionKeyPath(), ".key")+"_old.key")
+	err := os.Rename(KeyPath(), strings.TrimSuffix(KeyPath(), ".key")+"_old.key")
 	if err != nil {
 		return fmt.Errorf("failed to backup old encryption key: %w", err)
 	}
@@ -212,6 +184,29 @@ func (e *Encryption) GenerateKey() (string, error) {
 	return base64.StdEncoding.EncodeToString(buff.Bytes()), nil
 }
 
+// Fingerprint is a wrapper around DefaultEncryption.Fingerprint.
+func Fingerprint() (string, error) {
+	return getDefaultEncryption().Fingerprint()
+}
+
+// Fingerprint returns a stable identifier of the encryption key: a digest, so it cannot be used
+// to reconstruct the key. It is recorded next to the encrypted data so that a node can tell
+// whether it holds the right key without having an encrypted row to test against.
+func (e *Encryption) Fingerprint() (string, error) {
+	if e == nil || e.Key == "" {
+		return "", ErrEncryptionNotInitialized
+	}
+
+	serializedKeyset, err := base64.StdEncoding.DecodeString(e.Key)
+	if err != nil {
+		return "", fmt.Errorf("failed to decode keyset: %w", err)
+	}
+
+	sum := sha256.Sum256(serializedKeyset)
+
+	return hex.EncodeToString(sum[:]), nil
+}
+
 func (e *Encryption) generateAndPersistKey() error {
 	key, err := e.GenerateKey()
 	if err != nil {
@@ -231,16 +226,18 @@ func Encrypt(secret string) (string, error) {
 }
 
 // Encrypt returns input string encrypted.
+// On failure it returns an empty string rather than the plaintext, so that a caller which
+// ignores the error cannot persist an unencrypted secret.
 func (e *Encryption) Encrypt(secret string) (string, error) {
 	if e == nil || e.Primitive == nil {
-		return secret, ErrEncryptionNotInitialized
+		return "", ErrEncryptionNotInitialized
 	}
 	if secret == "" {
 		return secret, nil
 	}
 	cipherText, err := e.Primitive.Encrypt([]byte(secret), []byte(""))
 	if err != nil {
-		return secret, fmt.Errorf("encryption: %w", err)
+		return "", fmt.Errorf("encryption: %w", err)
 	}
 
 	return base64.StdEncoding.EncodeToString(cipherText), nil
@@ -296,20 +293,22 @@ func Decrypt(cipherText string) (string, error) {
 }
 
 // Decrypt returns input string decrypted.
+// On failure it returns an empty string rather than the input ciphertext, so that a caller which
+// ignores the error cannot pass ciphertext on as if it were the decrypted value.
 func (e *Encryption) Decrypt(cipherText string) (string, error) {
 	if e == nil || e.Primitive == nil {
-		return cipherText, ErrEncryptionNotInitialized
+		return "", ErrEncryptionNotInitialized
 	}
 	if cipherText == "" {
 		return cipherText, nil
 	}
 	decoded, err := base64.StdEncoding.DecodeString(cipherText)
 	if err != nil {
-		return cipherText, fmt.Errorf("decryption: %w, %s", err, cipherText)
+		return "", fmt.Errorf("decryption: %w", err)
 	}
 	secret, err := e.Primitive.Decrypt(decoded, []byte(""))
 	if err != nil {
-		return cipherText, fmt.Errorf("decryption: %w", err)
+		return "", fmt.Errorf("decryption: %w", err)
 	}
 
 	return string(secret), nil

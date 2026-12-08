@@ -222,16 +222,16 @@ type ScheduleBackupBody struct {
 	// Delay between each retry. Should have a suffix in JSON: 1s, 1m, 1h.
 	RetryInterval string `json:"retry_interval,omitempty"`
 
-	// BackupMode specifies backup mode.
-	// Enum: ["BACKUP_MODE_UNSPECIFIED","BACKUP_MODE_SNAPSHOT","BACKUP_MODE_INCREMENTAL","BACKUP_MODE_PITR"]
-	Mode *string `json:"mode,omitempty"`
+	// How many artifacts keep. 0 - unlimited.
+	Retention int64 `json:"retention,omitempty"`
 
 	// DataModel is a model used for performing a backup.
 	// Enum: ["DATA_MODEL_UNSPECIFIED","DATA_MODEL_PHYSICAL","DATA_MODEL_LOGICAL"]
 	DataModel *string `json:"data_model,omitempty"`
 
-	// How many artifacts keep. 0 - unlimited.
-	Retention int64 `json:"retention,omitempty"`
+	// BackupMode specifies backup mode.
+	// Enum: ["BACKUP_MODE_UNSPECIFIED","BACKUP_MODE_SNAPSHOT","BACKUP_MODE_INCREMENTAL","BACKUP_MODE_PITR"]
+	Mode *string `json:"mode,omitempty"`
 }
 
 // Validate validates this schedule backup body
@@ -242,11 +242,11 @@ func (o *ScheduleBackupBody) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
-	if err := o.validateMode(formats); err != nil {
+	if err := o.validateDataModel(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateDataModel(formats); err != nil {
+	if err := o.validateMode(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -262,6 +262,51 @@ func (o *ScheduleBackupBody) validateStartTime(formats strfmt.Registry) error {
 	}
 
 	if err := validate.FormatOf("body"+"."+"start_time", "body", "date-time", o.StartTime.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var scheduleBackupBodyTypeDataModelPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["DATA_MODEL_UNSPECIFIED","DATA_MODEL_PHYSICAL","DATA_MODEL_LOGICAL"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		scheduleBackupBodyTypeDataModelPropEnum = append(scheduleBackupBodyTypeDataModelPropEnum, v)
+	}
+}
+
+const (
+
+	// ScheduleBackupBodyDataModelDATAMODELUNSPECIFIED captures enum value "DATA_MODEL_UNSPECIFIED"
+	ScheduleBackupBodyDataModelDATAMODELUNSPECIFIED string = "DATA_MODEL_UNSPECIFIED"
+
+	// ScheduleBackupBodyDataModelDATAMODELPHYSICAL captures enum value "DATA_MODEL_PHYSICAL"
+	ScheduleBackupBodyDataModelDATAMODELPHYSICAL string = "DATA_MODEL_PHYSICAL"
+
+	// ScheduleBackupBodyDataModelDATAMODELLOGICAL captures enum value "DATA_MODEL_LOGICAL"
+	ScheduleBackupBodyDataModelDATAMODELLOGICAL string = "DATA_MODEL_LOGICAL"
+)
+
+// prop value enum
+func (o *ScheduleBackupBody) validateDataModelEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, scheduleBackupBodyTypeDataModelPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *ScheduleBackupBody) validateDataModel(formats strfmt.Registry) error {
+	if swag.IsZero(o.DataModel) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateDataModelEnum("body"+"."+"data_model", "body", *o.DataModel); err != nil {
 		return err
 	}
 
@@ -310,51 +355,6 @@ func (o *ScheduleBackupBody) validateMode(formats strfmt.Registry) error {
 
 	// value enum
 	if err := o.validateModeEnum("body"+"."+"mode", "body", *o.Mode); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-var scheduleBackupBodyTypeDataModelPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["DATA_MODEL_UNSPECIFIED","DATA_MODEL_PHYSICAL","DATA_MODEL_LOGICAL"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		scheduleBackupBodyTypeDataModelPropEnum = append(scheduleBackupBodyTypeDataModelPropEnum, v)
-	}
-}
-
-const (
-
-	// ScheduleBackupBodyDataModelDATAMODELUNSPECIFIED captures enum value "DATA_MODEL_UNSPECIFIED"
-	ScheduleBackupBodyDataModelDATAMODELUNSPECIFIED string = "DATA_MODEL_UNSPECIFIED"
-
-	// ScheduleBackupBodyDataModelDATAMODELPHYSICAL captures enum value "DATA_MODEL_PHYSICAL"
-	ScheduleBackupBodyDataModelDATAMODELPHYSICAL string = "DATA_MODEL_PHYSICAL"
-
-	// ScheduleBackupBodyDataModelDATAMODELLOGICAL captures enum value "DATA_MODEL_LOGICAL"
-	ScheduleBackupBodyDataModelDATAMODELLOGICAL string = "DATA_MODEL_LOGICAL"
-)
-
-// prop value enum
-func (o *ScheduleBackupBody) validateDataModelEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, scheduleBackupBodyTypeDataModelPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *ScheduleBackupBody) validateDataModel(formats strfmt.Registry) error {
-	if swag.IsZero(o.DataModel) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateDataModelEnum("body"+"."+"data_model", "body", *o.DataModel); err != nil {
 		return err
 	}
 
@@ -509,8 +509,8 @@ type ScheduleBackupDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// schedule backup default body details items0
-	ScheduleBackupDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// schedule backup default body details items0 additional properties
+	ScheduleBackupDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -545,7 +545,7 @@ func (o *ScheduleBackupDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) erro
 			}
 			result[k] = toadd
 		}
-		o.ScheduleBackupDefaultBodyDetailsItems0 = result
+		o.ScheduleBackupDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -566,12 +566,12 @@ func (o ScheduleBackupDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ScheduleBackupDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ScheduleBackupDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ScheduleBackupDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ScheduleBackupDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}

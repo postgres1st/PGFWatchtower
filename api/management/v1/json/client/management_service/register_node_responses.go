@@ -190,10 +190,6 @@ RegisterNodeBody register node body
 swagger:model RegisterNodeBody
 */
 type RegisterNodeBody struct {
-	// NodeType describes supported Node types.
-	// Enum: ["NODE_TYPE_UNSPECIFIED","NODE_TYPE_GENERIC_NODE","NODE_TYPE_CONTAINER_NODE","NODE_TYPE_REMOTE_NODE","NODE_TYPE_REMOTE_RDS_NODE","NODE_TYPE_REMOTE_AZURE_DATABASE_NODE"]
-	NodeType *string `json:"node_type,omitempty"`
-
 	// A user-defined name unique across all Nodes.
 	NodeName string `json:"node_name,omitempty"`
 
@@ -227,13 +223,6 @@ type RegisterNodeBody struct {
 	// If true, and Node with that name already exist, it will be removed with all dependent Services and Agents.
 	Reregister bool `json:"reregister,omitempty"`
 
-	// MetricsMode defines desired metrics mode for agent,
-	// it can be pull, push or auto mode chosen by server.
-	//
-	//  - METRICS_MODE_UNSPECIFIED: Auto
-	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
-	MetricsMode *string `json:"metrics_mode,omitempty"`
-
 	// List of collector names to disable in this exporter.
 	DisableCollectors []string `json:"disable_collectors"`
 
@@ -245,23 +234,79 @@ type RegisterNodeBody struct {
 
 	// AWS instance ID.
 	InstanceID string `json:"instance_id,omitempty"`
+
+	// MetricsMode defines desired metrics mode for agent,
+	// it can be pull, push or auto mode chosen by server.
+	//
+	//  - METRICS_MODE_UNSPECIFIED: Auto
+	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
+	MetricsMode *string `json:"metrics_mode,omitempty"`
+
+	// NodeType describes supported Node types.
+	// Enum: ["NODE_TYPE_UNSPECIFIED","NODE_TYPE_GENERIC_NODE","NODE_TYPE_CONTAINER_NODE","NODE_TYPE_REMOTE_NODE","NODE_TYPE_REMOTE_RDS_NODE","NODE_TYPE_REMOTE_AZURE_DATABASE_NODE"]
+	NodeType *string `json:"node_type,omitempty"`
 }
 
 // Validate validates this register node body
 func (o *RegisterNodeBody) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateNodeType(formats); err != nil {
+	if err := o.validateMetricsMode(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateMetricsMode(formats); err != nil {
+	if err := o.validateNodeType(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+var registerNodeBodyTypeMetricsModePropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		registerNodeBodyTypeMetricsModePropEnum = append(registerNodeBodyTypeMetricsModePropEnum, v)
+	}
+}
+
+const (
+
+	// RegisterNodeBodyMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
+	RegisterNodeBodyMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
+
+	// RegisterNodeBodyMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
+	RegisterNodeBodyMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
+
+	// RegisterNodeBodyMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
+	RegisterNodeBodyMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
+)
+
+// prop value enum
+func (o *RegisterNodeBody) validateMetricsModeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, registerNodeBodyTypeMetricsModePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *RegisterNodeBody) validateMetricsMode(formats strfmt.Registry) error {
+	if swag.IsZero(o.MetricsMode) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateMetricsModeEnum("body"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -313,51 +358,6 @@ func (o *RegisterNodeBody) validateNodeType(formats strfmt.Registry) error {
 
 	// value enum
 	if err := o.validateNodeTypeEnum("body"+"."+"node_type", "body", *o.NodeType); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-var registerNodeBodyTypeMetricsModePropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		registerNodeBodyTypeMetricsModePropEnum = append(registerNodeBodyTypeMetricsModePropEnum, v)
-	}
-}
-
-const (
-
-	// RegisterNodeBodyMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
-	RegisterNodeBodyMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
-
-	// RegisterNodeBodyMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
-	RegisterNodeBodyMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
-
-	// RegisterNodeBodyMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
-	RegisterNodeBodyMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
-)
-
-// prop value enum
-func (o *RegisterNodeBody) validateMetricsModeEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, registerNodeBodyTypeMetricsModePropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *RegisterNodeBody) validateMetricsMode(formats strfmt.Registry) error {
-	if swag.IsZero(o.MetricsMode) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateMetricsModeEnum("body"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
 		return err
 	}
 
@@ -512,8 +512,8 @@ type RegisterNodeDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// register node default body details items0
-	RegisterNodeDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// register node default body details items0 additional properties
+	RegisterNodeDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -548,7 +548,7 @@ func (o *RegisterNodeDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error 
 			}
 			result[k] = toadd
 		}
-		o.RegisterNodeDefaultBodyDetailsItems0 = result
+		o.RegisterNodeDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -569,12 +569,12 @@ func (o RegisterNodeDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.RegisterNodeDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.RegisterNodeDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.RegisterNodeDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.RegisterNodeDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}

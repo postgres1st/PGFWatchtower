@@ -3,16 +3,6 @@ digraph packages {
 	"/agentlocal" -> "/tailog";
 	"/agentlocal.test" -> "/agentlocal";
 	"/agents/cache.test" -> "/agents/cache";
-	"/agents/mysql/perfschema" -> "/agents";
-	"/agents/mysql/perfschema" -> "/agents/cache";
-	"/agents/mysql/perfschema" -> "/queryparser";
-	"/agents/mysql/perfschema" -> "/tlshelpers";
-	"/agents/mysql/perfschema.test" -> "/agents/mysql/perfschema";
-	"/agents/mysql/slowlog" -> "/agents";
-	"/agents/mysql/slowlog" -> "/agents/mysql/slowlog/parser";
-	"/agents/mysql/slowlog" -> "/queryparser";
-	"/agents/mysql/slowlog" -> "/tlshelpers";
-	"/agents/mysql/slowlog.test" -> "/agents/mysql/slowlog";
 	"/agents/noop" -> "/agents";
 	"/agents/noop.test" -> "/agents/noop";
 	"/agents/postgres/pgstatmonitor" -> "/agents";
@@ -25,11 +15,6 @@ digraph packages {
 	"/agents/postgres/pgstatstatements.test" -> "/agents/postgres/pgstatstatements";
 	"/agents/process.test" -> "/agents/process";
 	"/agents/supervisor" -> "/agents";
-	"/agents/supervisor" -> "/agents/mongodb/mongolog";
-	"/agents/supervisor" -> "/agents/mongodb/profiler";
-	"/agents/supervisor" -> "/agents/mongodb/realtimeanalytics";
-	"/agents/supervisor" -> "/agents/mysql/perfschema";
-	"/agents/supervisor" -> "/agents/mysql/slowlog";
 	"/agents/supervisor" -> "/agents/noop";
 	"/agents/supervisor" -> "/agents/postgres/pgstatmonitor";
 	"/agents/supervisor" -> "/agents/postgres/pgstatstatements";
@@ -42,7 +27,6 @@ digraph packages {
 	"/client" -> "/connectionuptime";
 	"/client" -> "/runner";
 	"/client" -> "/runner/actions";
-	"/client" -> "/runner/jobs";
 	"/client" -> "/tailog";
 	"/client" -> "/versioner";
 	"/client.test" -> "/client";
@@ -56,6 +40,7 @@ digraph packages {
 	"/commands" -> "/serviceinfobroker";
 	"/commands" -> "/tailog";
 	"/commands" -> "/versioner";
+	"/commands.test" -> "/commands";
 	"/connectionchecker" -> "/config";
 	"/connectionchecker" -> "/tlshelpers";
 	"/connectionchecker.test" -> "/connectionchecker";

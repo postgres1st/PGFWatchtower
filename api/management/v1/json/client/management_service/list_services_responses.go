@@ -310,8 +310,8 @@ type ListServicesDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list services default body details items0
-	ListServicesDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list services default body details items0 additional properties
+	ListServicesDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListServicesDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error 
 			}
 			result[k] = toadd
 		}
-		o.ListServicesDefaultBodyDetailsItems0 = result
+		o.ListServicesDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListServicesDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ListServicesDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListServicesDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListServicesDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListServicesDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -585,6 +585,9 @@ type ListServicesOKBodyServicesItems0 struct {
 	// List of agents related to this service.
 	Agents []*ListServicesOKBodyServicesItems0AgentsItems0 `json:"agents"`
 
+	// The service/database version.
+	Version string `json:"version,omitempty"`
+
 	// Service status.
 	//
 	//  - STATUS_UNSPECIFIED: In case we don't support the db vendor yet.
@@ -593,9 +596,6 @@ type ListServicesOKBodyServicesItems0 struct {
 	//  - STATUS_UNKNOWN: The service's status cannot be known (e.g. there are no metrics yet).
 	// Enum: ["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]
 	Status *string `json:"status,omitempty"`
-
-	// The service/database version.
-	Version string `json:"version,omitempty"`
 }
 
 // Validate validates this list services OK body services items0
@@ -820,12 +820,6 @@ type ListServicesOKBodyServicesItems0AgentsItems0 struct {
 	// Listen port for scraping metrics.
 	ListenPort int64 `json:"listen_port,omitempty"`
 
-	// Log level for exporters
-	//
-	// - LOG_LEVEL_UNSPECIFIED: Auto
-	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
-	LogLevel *string `json:"log_level,omitempty"`
-
 	// Limit query length in QAN.
 	MaxQueryLength int32 `json:"max_query_length,omitempty"`
 
@@ -904,14 +898,20 @@ type ListServicesOKBodyServicesItems0AgentsItems0 struct {
 	// True if an exporter agent is exposed on all host addresses.
 	ExposeExporter bool `json:"expose_exporter,omitempty"`
 
-	// valkey options
-	ValkeyOptions any `json:"valkey_options,omitempty"`
-
 	// Connection timeout for exporter (if set).
 	ConnectionTimeout string `json:"connection_timeout,omitempty"`
 
+	// AWS IAM role ARN assumed using the pmm-agent's ambient credentials.
+	AWSRoleArn string `json:"aws_role_arn,omitempty"`
+
 	// azure options
 	AzureOptions *ListServicesOKBodyServicesItems0AgentsItems0AzureOptions `json:"azure_options,omitempty"`
+
+	// Log level for exporters
+	//
+	// - LOG_LEVEL_UNSPECIFIED: Auto
+	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
+	LogLevel *string `json:"log_level,omitempty"`
 
 	// mongo db options
 	MongoDBOptions *ListServicesOKBodyServicesItems0AgentsItems0MongoDBOptions `json:"mongo_db_options,omitempty"`
@@ -924,6 +924,9 @@ type ListServicesOKBodyServicesItems0AgentsItems0 struct {
 
 	// rta options
 	RtaOptions *ListServicesOKBodyServicesItems0AgentsItems0RtaOptions `json:"rta_options,omitempty"`
+
+	// valkey options
+	ValkeyOptions any `json:"valkey_options,omitempty"`
 }
 
 // Validate validates this list services OK body services items0 agents items0
@@ -934,15 +937,15 @@ func (o *ListServicesOKBodyServicesItems0AgentsItems0) Validate(formats strfmt.R
 		res = append(res, err)
 	}
 
-	if err := o.validateLogLevel(formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := o.validateUpdatedAt(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if err := o.validateAzureOptions(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateLogLevel(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -975,6 +978,41 @@ func (o *ListServicesOKBodyServicesItems0AgentsItems0) validateCreatedAt(formats
 
 	if err := validate.FormatOf("created_at", "body", "date-time", o.CreatedAt.String(), formats); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (o *ListServicesOKBodyServicesItems0AgentsItems0) validateUpdatedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.UpdatedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *ListServicesOKBodyServicesItems0AgentsItems0) validateAzureOptions(formats strfmt.Registry) error {
+	if swag.IsZero(o.AzureOptions) { // not required
+		return nil
+	}
+
+	if o.AzureOptions != nil {
+		if err := o.AzureOptions.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("azure_options")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("azure_options")
+			}
+
+			return err
+		}
 	}
 
 	return nil
@@ -1029,41 +1067,6 @@ func (o *ListServicesOKBodyServicesItems0AgentsItems0) validateLogLevel(formats 
 	// value enum
 	if err := o.validateLogLevelEnum("log_level", "body", *o.LogLevel); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *ListServicesOKBodyServicesItems0AgentsItems0) validateUpdatedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.UpdatedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListServicesOKBodyServicesItems0AgentsItems0) validateAzureOptions(formats strfmt.Registry) error {
-	if swag.IsZero(o.AzureOptions) { // not required
-		return nil
-	}
-
-	if o.AzureOptions != nil {
-		if err := o.AzureOptions.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("azure_options")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("azure_options")
-			}
-
-			return err
-		}
 	}
 
 	return nil

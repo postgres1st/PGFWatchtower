@@ -310,8 +310,8 @@ type ListRestoresDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list restores default body details items0
-	ListRestoresDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list restores default body details items0 additional properties
+	ListRestoresDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListRestoresDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error 
 			}
 			result[k] = toadd
 		}
-		o.ListRestoresDefaultBodyDetailsItems0 = result
+		o.ListRestoresDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListRestoresDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ListRestoresDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListRestoresDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListRestoresDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListRestoresDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -553,14 +553,6 @@ type ListRestoresOKBodyItemsItems0 struct {
 	// Service name.
 	ServiceName string `json:"service_name,omitempty"`
 
-	// DataModel is a model used for performing a backup.
-	// Enum: ["DATA_MODEL_UNSPECIFIED","DATA_MODEL_PHYSICAL","DATA_MODEL_LOGICAL"]
-	DataModel *string `json:"data_model,omitempty"`
-
-	// RestoreStatus shows the current status of execution of restore.
-	// Enum: ["RESTORE_STATUS_UNSPECIFIED","RESTORE_STATUS_IN_PROGRESS","RESTORE_STATUS_SUCCESS","RESTORE_STATUS_ERROR"]
-	Status *string `json:"status,omitempty"`
-
 	// Restore start time.
 	// Format: date-time
 	StartedAt strfmt.DateTime `json:"started_at,omitempty"`
@@ -572,19 +564,19 @@ type ListRestoresOKBodyItemsItems0 struct {
 	// PITR timestamp is filled for PITR restores, empty otherwise.
 	// Format: date-time
 	PitrTimestamp strfmt.DateTime `json:"pitr_timestamp,omitempty"`
+
+	// DataModel is a model used for performing a backup.
+	// Enum: ["DATA_MODEL_UNSPECIFIED","DATA_MODEL_PHYSICAL","DATA_MODEL_LOGICAL"]
+	DataModel *string `json:"data_model,omitempty"`
+
+	// RestoreStatus shows the current status of execution of restore.
+	// Enum: ["RESTORE_STATUS_UNSPECIFIED","RESTORE_STATUS_IN_PROGRESS","RESTORE_STATUS_SUCCESS","RESTORE_STATUS_ERROR"]
+	Status *string `json:"status,omitempty"`
 }
 
 // Validate validates this list restores OK body items items0
 func (o *ListRestoresOKBodyItemsItems0) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateDataModel(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateStatus(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateStartedAt(formats); err != nil {
 		res = append(res, err)
@@ -598,9 +590,53 @@ func (o *ListRestoresOKBodyItemsItems0) Validate(formats strfmt.Registry) error 
 		res = append(res, err)
 	}
 
+	if err := o.validateDataModel(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateStatus(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *ListRestoresOKBodyItemsItems0) validateStartedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.StartedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("started_at", "body", "date-time", o.StartedAt.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *ListRestoresOKBodyItemsItems0) validateFinishedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.FinishedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("finished_at", "body", "date-time", o.FinishedAt.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *ListRestoresOKBodyItemsItems0) validatePitrTimestamp(formats strfmt.Registry) error {
+	if swag.IsZero(o.PitrTimestamp) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("pitr_timestamp", "body", "date-time", o.PitrTimestamp.String(), formats); err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -691,42 +727,6 @@ func (o *ListRestoresOKBodyItemsItems0) validateStatus(formats strfmt.Registry) 
 
 	// value enum
 	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListRestoresOKBodyItemsItems0) validateStartedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.StartedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("started_at", "body", "date-time", o.StartedAt.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListRestoresOKBodyItemsItems0) validateFinishedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.FinishedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("finished_at", "body", "date-time", o.FinishedAt.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListRestoresOKBodyItemsItems0) validatePitrTimestamp(formats strfmt.Registry) error {
-	if swag.IsZero(o.PitrTimestamp) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("pitr_timestamp", "body", "date-time", o.PitrTimestamp.String(), formats); err != nil {
 		return err
 	}
 

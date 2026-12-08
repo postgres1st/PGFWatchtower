@@ -356,8 +356,8 @@ type DiscoverAzureDatabaseDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// discover azure database default body details items0
-	DiscoverAzureDatabaseDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// discover azure database default body details items0 additional properties
+	DiscoverAzureDatabaseDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -392,7 +392,7 @@ func (o *DiscoverAzureDatabaseDefaultBodyDetailsItems0) UnmarshalJSON(data []byt
 			}
 			result[k] = toadd
 		}
-		o.DiscoverAzureDatabaseDefaultBodyDetailsItems0 = result
+		o.DiscoverAzureDatabaseDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -413,12 +413,12 @@ func (o DiscoverAzureDatabaseDefaultBodyDetailsItems0) MarshalJSON() ([]byte, er
 		return nil, err
 	}
 
-	if len(o.DiscoverAzureDatabaseDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.DiscoverAzureDatabaseDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.DiscoverAzureDatabaseDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.DiscoverAzureDatabaseDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -596,19 +596,19 @@ type DiscoverAzureDatabaseOKBodyAzureDatabaseInstanceItems0 struct {
 	// Environment tag.
 	Environment string `json:"environment,omitempty"`
 
-	// DiscoverAzureDatabaseType describes supported Azure Database instance engines.
-	//
-	//  - DISCOVER_AZURE_DATABASE_TYPE_MYSQL: MySQL type: microsoft.dbformysql or MariaDB type: microsoft.dbformariadb
-	//  - DISCOVER_AZURE_DATABASE_TYPE_POSTGRESQL: PostgreSQL type: microsoft.dbformysql
-	// Enum: ["DISCOVER_AZURE_DATABASE_TYPE_UNSPECIFIED","DISCOVER_AZURE_DATABASE_TYPE_MYSQL","DISCOVER_AZURE_DATABASE_TYPE_POSTGRESQL"]
-	Type *string `json:"type,omitempty"`
-
 	// Azure database availability zone.
 	Az string `json:"az,omitempty"`
 
 	// Represents a purchasable Stock Keeping Unit (SKU) under a product.
 	// https://docs.microsoft.com/en-us/partner-center/develop/product-resources#sku.
 	NodeModel string `json:"node_model,omitempty"`
+
+	// DiscoverAzureDatabaseType describes supported Azure Database instance engines.
+	//
+	//  - DISCOVER_AZURE_DATABASE_TYPE_MYSQL: MySQL type: microsoft.dbformysql or MariaDB type: microsoft.dbformariadb
+	//  - DISCOVER_AZURE_DATABASE_TYPE_POSTGRESQL: PostgreSQL type: microsoft.dbformysql
+	// Enum: ["DISCOVER_AZURE_DATABASE_TYPE_UNSPECIFIED","DISCOVER_AZURE_DATABASE_TYPE_MYSQL","DISCOVER_AZURE_DATABASE_TYPE_POSTGRESQL"]
+	Type *string `json:"type,omitempty"`
 }
 
 // Validate validates this discover azure database OK body azure database instance items0

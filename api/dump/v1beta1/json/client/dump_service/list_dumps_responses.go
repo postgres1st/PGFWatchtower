@@ -310,8 +310,8 @@ type ListDumpsDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list dumps default body details items0
-	ListDumpsDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list dumps default body details items0 additional properties
+	ListDumpsDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListDumpsDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error {
 			}
 			result[k] = toadd
 		}
-		o.ListDumpsDefaultBodyDetailsItems0 = result
+		o.ListDumpsDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListDumpsDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ListDumpsDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListDumpsDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListDumpsDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListDumpsDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -532,10 +532,6 @@ type ListDumpsOKBodyDumpsItems0 struct {
 	// dump id
 	DumpID string `json:"dump_id,omitempty"`
 
-	// status
-	// Enum: ["DUMP_STATUS_UNSPECIFIED","DUMP_STATUS_IN_PROGRESS","DUMP_STATUS_SUCCESS","DUMP_STATUS_ERROR"]
-	Status *string `json:"status,omitempty"`
-
 	// service names
 	ServiceNames []string `json:"service_names"`
 
@@ -553,15 +549,15 @@ type ListDumpsOKBodyDumpsItems0 struct {
 
 	// This field is set to true if the dump was created with encryption enabled, and false otherwise.
 	Encrypted bool `json:"encrypted,omitempty"`
+
+	// status
+	// Enum: ["DUMP_STATUS_UNSPECIFIED","DUMP_STATUS_IN_PROGRESS","DUMP_STATUS_SUCCESS","DUMP_STATUS_ERROR"]
+	Status *string `json:"status,omitempty"`
 }
 
 // Validate validates this list dumps OK body dumps items0
 func (o *ListDumpsOKBodyDumpsItems0) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateStatus(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateStartTime(formats); err != nil {
 		res = append(res, err)
@@ -575,9 +571,49 @@ func (o *ListDumpsOKBodyDumpsItems0) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := o.validateStatus(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *ListDumpsOKBodyDumpsItems0) validateStartTime(formats strfmt.Registry) error {
+	if swag.IsZero(o.StartTime) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("start_time", "body", "date-time", o.StartTime.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *ListDumpsOKBodyDumpsItems0) validateEndTime(formats strfmt.Registry) error {
+	if swag.IsZero(o.EndTime) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("end_time", "body", "date-time", o.EndTime.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *ListDumpsOKBodyDumpsItems0) validateCreatedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.CreatedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("created_at", "body", "date-time", o.CreatedAt.String(), formats); err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -623,42 +659,6 @@ func (o *ListDumpsOKBodyDumpsItems0) validateStatus(formats strfmt.Registry) err
 
 	// value enum
 	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListDumpsOKBodyDumpsItems0) validateStartTime(formats strfmt.Registry) error {
-	if swag.IsZero(o.StartTime) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("start_time", "body", "date-time", o.StartTime.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListDumpsOKBodyDumpsItems0) validateEndTime(formats strfmt.Registry) error {
-	if swag.IsZero(o.EndTime) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("end_time", "body", "date-time", o.EndTime.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListDumpsOKBodyDumpsItems0) validateCreatedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.CreatedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("created_at", "body", "date-time", o.CreatedAt.String(), formats); err != nil {
 		return err
 	}
 

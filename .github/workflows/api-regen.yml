@@ -1,0 +1,73 @@
+---
+name: Regenerate API and generated code
+
+# One-shot helper for upstream syncs. A merge from percona/pmm leaves the generated files
+# (*.pb.go, swagger clients, reform models, mocks) in a mixed state that has to be rebuilt
+# from the merged .proto and model definitions, and that needs the buf and swagger tools
+# fetched over the network. Run it on a sync/* branch: it regenerates, re-applies the
+# prune, and pushes one commit if anything changed.
+#
+# Pushes made with the built-in token do not start other workflows. The commit it pushes
+# therefore needs an empty follow-up commit (or PFW_SYNC_TOKEN, as upstream-sync uses)
+# before the required checks run on the pull request.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'sync/**'
+      - 'regen/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: api-regen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regen:
+    name: regenerate
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Not for the bot's own commits.
+    if: ${{ github.actor != 'github-actions[bot]' }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.PFW_SYNC_TOKEN || github.token }}
+
+      - name: Set up Go release
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: ${{ github.workspace }}/go.mod
+
+      - name: Regenerate
+        run: |
+          # buf breaking compares against the committed descriptor, which is itself
+          # one of the files being rebuilt here.
+          sed -i '/buf breaking/d' api/Makefile
+          # The merge combined go.mod from both sides; tidy fills in go.sum and drops
+          # what nothing imports, and the generators below are built from it.
+          go mod tidy
+          make gen
+          make -C api descriptors
+          git checkout -- api/Makefile
+          go mod tidy
+          bash scripts/prune-non-postgres.sh
+
+      - name: Commit and push
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nothing to regenerate."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -s -m 'Regenerate generated code after upstream sync' \
+            -m 'Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>' \
+            -m 'Claude-Session: https://claude.ai/code/session_015U8Ts6qg2NVxeJqcvh1Ejb'
+          git push origin "HEAD:${GITHUB_REF_NAME}"

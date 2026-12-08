@@ -9,14 +9,20 @@ import { useUser } from 'contexts/user';
 import { UPDATES_ENABLED } from 'lib/constants';
 
 export const UpdatesProvider: FC<PropsWithChildren> = ({ children }) => {
-  const { settings } = useSettings();
+  const { settings, isLoading: isLoadingSettings } = useSettings();
   const [status, setStatus] = useState(UpdateStatus.Pending);
   const { user } = useUser();
   const { isLoading, data, error, isRefetching, refetch } = useCheckUpdates({
+    // wait for settings to settle, otherwise a full check can fire before we
+    // know whether this deployment allows one. Gate on loading rather than on
+    // success: if settings fail there is no retry, and blocking on that would
+    // cost us the version in the footer for the rest of the session.
     enabled:
       UPDATES_ENABLED &&
+      !isLoadingSettings &&
       !settings?.frontend?.anonymousEnabled &&
       !!user?.isPMMAdmin,
+    onlyInstalledVersion: settings?.updatesEnabled === false,
   });
   const { data: clients } = useAgentVersions({
     enabled:

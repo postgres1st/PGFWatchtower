@@ -2,7 +2,7 @@
 
 %global repo            VictoriaMetrics
 %global provider        github.com/VictoriaMetrics/%{repo}
-%global commit          pmm-6401-v1.149.0
+%global commit          pmm-6401-v1.147.0
 
 Name:           pfw-victoriametrics
 Version:        1.147.0
