@@ -9,16 +9,15 @@
 # os-dependencies.txt), uploaded as a workflow artifact. A human downloads them and
 # runs `build-pfw-airgap bundle` on the machine that holds the key.
 #
-# NOT WIRED TO RELEASE TAGS YET. build-pfw-airgap needs >=16GB RAM / >=30GB disk
-# (mainly the Grafana webpack build) — default GitHub-hosted runners don't meet
-# that, and larger runners bill per-minute. Picking a runner (bigger hosted vs.
-# self-hosted) is a cost/infra decision for whoever owns that budget, not something
-# decided in this file. Until that's made, this only runs on workflow_dispatch —
-# it costs nothing and changes nothing until someone deliberately triggers it.
+# RUNNERS. build-pfw-airgap wants >=16 GB RAM and >=30 GB free disk (the Grafana webpack
+# stage is the long pole). The free GitHub-hosted runners for public repositories
+# (ubuntu-latest, ubuntu-24.04-arm) have ~16 GB RAM and less free disk than that, so the
+# job below frees disk and adds swap before building. If a run still fails with an
+# out-of-memory kill or "no space left on device", move that arch to a larger hosted
+# runner or a self-hosted one -- that is the only change needed (`runs-on`).
 #
-# Once that decision is made: uncomment the `push: tags:` trigger below, matching
-# the release tag convention (pfw-v<version>, e.g. pfw-v3.9.0-beta2), and adjust
-# `runs-on` per matrix arch accordingly.
+# Manual trigger only for now. Once one run has produced a good artifact, uncomment the
+# `push: tags:` trigger below (release tag convention: pfw-v<version>, e.g. pfw-v3.9.1).
 name: Release build (unsigned)
 
 on:
@@ -41,18 +40,34 @@ jobs:
       fail-fast: false
       matrix:
         arch: [x86_64, aarch64]
-    # TODO(stakeholder): runner sizing not yet decided — see the workflow's own
-    # header comment. ubuntu-latest is almost certainly insufficient; this will
-    # fail (most likely an OOM in the Grafana webpack stage) until it's addressed.
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
 
+      # Preinstalled SDKs and caches take ~30 GB the build needs. Nothing here is used.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune --all --force || true
+          df -h /
+
+      # The Grafana frontend build OOMs below ~12 GB. Swap turns a hard kill into a slow run.
+      - name: Add swap
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 16G /mnt/pfw-swap
+          sudo chmod 600 /mnt/pfw-swap
+          sudo mkswap /mnt/pfw-swap
+          sudo swapon /mnt/pfw-swap
+          free -h
+
       - name: Build components, RPMs, and resolve dependency closure
         env:
           PFW_ARCH: ${{ matrix.arch }}
+          PFW_OUT: ${{ github.workspace }}/out
         run: |
           build/scripts/build-pfw-airgap grafana-fe grafana-be pfw-bin \
             exporters rpms closure os-deps
@@ -64,8 +79,8 @@ jobs:
         with:
           name: pfw-prebundle-${{ matrix.arch }}
           path: |
-            work/seed
-            work/closure
-            os-dependencies.txt
+            out/work/seed
+            out/work/closure
+            out/os-dependencies.txt
           retention-days: 14
           if-no-files-found: error
