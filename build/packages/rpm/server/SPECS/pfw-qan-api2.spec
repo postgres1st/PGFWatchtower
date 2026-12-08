@@ -25,12 +25,12 @@ Summary:        Query Analytics API v2 for Postgres1st WatchTower
 License:        AGPLv3
 # %{provider} stays github.com/percona/pmm: it is the Go import path this
 # source unpacks under, not a homepage. The URL is ours.
-URL:            https://github.com/postgres1st/pfm
+URL:            https://github.com/postgres1st/PGFWatchtower
 Source0:        https://%{provider}/archive/%{commit}/%{repo}-%{shortcommit}.tar.gz
 
 %description
 Query Analytics (QAN) API v2 is part of Postgres1st WatchTower.
-See https://github.com/postgres1st/pfm for more information.
+See https://github.com/postgres1st/PGFWatchtower for more information.
 
 
 %prep

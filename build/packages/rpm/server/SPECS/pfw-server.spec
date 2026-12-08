@@ -52,7 +52,7 @@ Release:        %{rpm_release}
 Summary:        Native systemd assembly of the Postgres1st WatchTower monitoring stack
 
 License:        AGPLv3
-URL:            https://github.com/postgres1st/pfm
+URL:            https://github.com/postgres1st/PGFWatchtower
 Source0:        %{repo}-%{shortcommit}.tar.gz
 BuildArch:      noarch
 

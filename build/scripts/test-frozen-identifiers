@@ -229,8 +229,9 @@ no_abandoned_pgf
 #
 # The exemptions are documents that must SAY "pfm" to be accurate: beta1 shipped under
 # that prefix, so its release notes, the handoff, the map and the comments explaining the
-# chain all name it deliberately. Note the repo itself is still github.com/postgres1st/pfm,
-# so URLs naming it are correct, not stale.
+# chain all name it deliberately. The product repo is now github.com/postgres1st/PGFWatchtower;
+# URLs naming github.com/postgres1st/pfm are historical (beta releases, old issues and PRs)
+# and stay exempt.
 no_abandoned_pfm() {
     local hits
     hits=$(git grep -n -I -E -- '\bpfm[-_.]|\bpfm[A-Z]|full_pfm_version' -- . \

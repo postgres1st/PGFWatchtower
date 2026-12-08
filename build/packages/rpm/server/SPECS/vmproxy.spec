@@ -18,7 +18,7 @@ Release:	%{rpm_release}
 Summary:	Postgres1st WatchTower VMProxy, a stateless reverse proxy for VictoriaMetrics
 
 License:	AGPLv3
-URL:		https://github.com/postgres1st/pfm
+URL:		https://github.com/postgres1st/PGFWatchtower
 Source0:	https://%{provider}/archive/%{commit}/%{repo}-%{shortcommit}.tar.gz
 
 %description
