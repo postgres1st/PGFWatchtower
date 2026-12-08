@@ -8,6 +8,15 @@
     enabled: yes
     gpgkey: file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
 
+- name: Add PostgreSQL 18 YUM repository
+  yum_repository:
+    name: percona-ppg-18
+    description: PostgreSQL 18 YUM repository
+    baseurl: http://repo.percona.com/ppg-18/yum/release/$releasever/RPMS/$basearch/
+    gpgcheck: yes
+    enabled: yes
+    gpgkey: file:///etc/pki/rpm-gpg/PERCONA-PACKAGING-KEY
+
 - name: Install Postgres
   dnf:
     name:
@@ -69,20 +78,21 @@
   environment:
     PGPASSWORD: "{{ lookup('file', '/srv/.postgres_password') }}"
 
-- name: Create pmm-managed database
-  postgresql_db:
+- name: Create pmm-managed user
+  postgresql_user:
     name: pmm-managed
+    password: pmm-managed
+    expires: infinity
     state: present
   environment:
     PGPASSWORD: "{{ lookup('file', '/srv/.postgres_password') }}"
 
-- name: Create pmm-managed user
-  postgresql_user:
-    db: pmm-managed
+# Since PostgreSQL 15 the public schema belongs to pg_database_owner, so owning the
+# database is what lets the user create tables in it.
+- name: Create pmm-managed database
+  postgresql_db:
     name: pmm-managed
-    password: pmm-managed
-    priv: "ALL"
-    expires: infinity
+    owner: pmm-managed
     state: present
   environment:
     PGPASSWORD: "{{ lookup('file', '/srv/.postgres_password') }}"
@@ -95,19 +105,10 @@
   environment:
     PGPASSWORD: "{{ lookup('file', '/srv/.postgres_password') }}"
 
-- name: Create grafana database in postgres
-  postgresql_db:
-    name: grafana
-    state: present
-  environment:
-    PGPASSWORD: "{{ lookup('file', '/srv/.postgres_password') }}"
-
 - name: Create grafana user in postgres
   postgresql_user:
-    db: grafana
     name: grafana
     password: grafana
-    priv: 'ALL'
     expires: infinity
     state: present
   environment:

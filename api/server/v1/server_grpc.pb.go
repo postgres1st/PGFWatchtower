@@ -25,6 +25,7 @@ const (
 	ServerService_LeaderHealthCheck_FullMethodName   = "/server.v1.ServerService/LeaderHealthCheck"
 	ServerService_CheckUpdates_FullMethodName        = "/server.v1.ServerService/CheckUpdates"
 	ServerService_ListChangeLogs_FullMethodName      = "/server.v1.ServerService/ListChangeLogs"
+	ServerService_UpdateStatus_FullMethodName        = "/server.v1.ServerService/UpdateStatus"
 	ServerService_GetSettings_FullMethodName         = "/server.v1.ServerService/GetSettings"
 	ServerService_GetReadOnlySettings_FullMethodName = "/server.v1.ServerService/GetReadOnlySettings"
 	ServerService_ChangeSettings_FullMethodName      = "/server.v1.ServerService/ChangeSettings"
@@ -34,24 +35,29 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// Server service provides generic Postgres1st WatchTower Server public APIs.
+// Server service provides generic PMM Server public APIs.
 type ServerServiceClient interface {
-	// Version returns Postgres1st WatchTower Server versions.
+	// Version returns PMM Server versions.
 	Version(ctx context.Context, in *VersionRequest, opts ...grpc.CallOption) (*VersionResponse, error)
 	// Readiness returns an error when Server components being restarted are not ready yet.
 	// Use this API for checking the health of Docker containers and for probing Kubernetes readiness.
 	Readiness(ctx context.Context, in *ReadinessRequest, opts ...grpc.CallOption) (*ReadinessResponse, error)
 	// LeaderHealthCheck checks if the instance is the leader in a cluster.
 	LeaderHealthCheck(ctx context.Context, in *LeaderHealthCheckRequest, opts ...grpc.CallOption) (*LeaderHealthCheckResponse, error)
-	// CheckUpdates checks for available Postgres1st WatchTower Server updates.
+	// CheckUpdates checks for available PMM Server updates.
 	CheckUpdates(ctx context.Context, in *CheckUpdatesRequest, opts ...grpc.CallOption) (*CheckUpdatesResponse, error)
 	// ListChangeLogs delivers the changelog.
 	ListChangeLogs(ctx context.Context, in *ListChangeLogsRequest, opts ...grpc.CallOption) (*ListChangeLogsResponse, error)
-	// GetSettings returns current Postgres1st WatchTower Server settings.
+	// UpdateStatus returns PMM Server initialization status.
+	//
+	// It exists for pre-3.9 clients, which poll it after triggering an update to learn when the
+	// freshly started PMM Server has finished initializing. Only the "done" field is meaningful.
+	UpdateStatus(ctx context.Context, in *UpdateStatusRequest, opts ...grpc.CallOption) (*UpdateStatusResponse, error)
+	// GetSettings returns current PMM Server settings.
 	GetSettings(ctx context.Context, in *GetSettingsRequest, opts ...grpc.CallOption) (*GetSettingsResponse, error)
 	// GetReadOnlySettings returns a limited number of PMM settings that is opened to authenticated users of all roles.
 	GetReadOnlySettings(ctx context.Context, in *GetReadOnlySettingsRequest, opts ...grpc.CallOption) (*GetReadOnlySettingsResponse, error)
-	// ChangeSettings changes Postgres1st WatchTower Server settings.
+	// ChangeSettings changes PMM Server settings.
 	ChangeSettings(ctx context.Context, in *ChangeSettingsRequest, opts ...grpc.CallOption) (*ChangeSettingsResponse, error)
 }
 
@@ -113,6 +119,16 @@ func (c *serverServiceClient) ListChangeLogs(ctx context.Context, in *ListChange
 	return out, nil
 }
 
+func (c *serverServiceClient) UpdateStatus(ctx context.Context, in *UpdateStatusRequest, opts ...grpc.CallOption) (*UpdateStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateStatusResponse)
+	err := c.cc.Invoke(ctx, ServerService_UpdateStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *serverServiceClient) GetSettings(ctx context.Context, in *GetSettingsRequest, opts ...grpc.CallOption) (*GetSettingsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetSettingsResponse)
@@ -147,24 +163,29 @@ func (c *serverServiceClient) ChangeSettings(ctx context.Context, in *ChangeSett
 // All implementations must embed UnimplementedServerServiceServer
 // for forward compatibility.
 //
-// Server service provides generic Postgres1st WatchTower Server public APIs.
+// Server service provides generic PMM Server public APIs.
 type ServerServiceServer interface {
-	// Version returns Postgres1st WatchTower Server versions.
+	// Version returns PMM Server versions.
 	Version(context.Context, *VersionRequest) (*VersionResponse, error)
 	// Readiness returns an error when Server components being restarted are not ready yet.
 	// Use this API for checking the health of Docker containers and for probing Kubernetes readiness.
 	Readiness(context.Context, *ReadinessRequest) (*ReadinessResponse, error)
 	// LeaderHealthCheck checks if the instance is the leader in a cluster.
 	LeaderHealthCheck(context.Context, *LeaderHealthCheckRequest) (*LeaderHealthCheckResponse, error)
-	// CheckUpdates checks for available Postgres1st WatchTower Server updates.
+	// CheckUpdates checks for available PMM Server updates.
 	CheckUpdates(context.Context, *CheckUpdatesRequest) (*CheckUpdatesResponse, error)
 	// ListChangeLogs delivers the changelog.
 	ListChangeLogs(context.Context, *ListChangeLogsRequest) (*ListChangeLogsResponse, error)
-	// GetSettings returns current Postgres1st WatchTower Server settings.
+	// UpdateStatus returns PMM Server initialization status.
+	//
+	// It exists for pre-3.9 clients, which poll it after triggering an update to learn when the
+	// freshly started PMM Server has finished initializing. Only the "done" field is meaningful.
+	UpdateStatus(context.Context, *UpdateStatusRequest) (*UpdateStatusResponse, error)
+	// GetSettings returns current PMM Server settings.
 	GetSettings(context.Context, *GetSettingsRequest) (*GetSettingsResponse, error)
 	// GetReadOnlySettings returns a limited number of PMM settings that is opened to authenticated users of all roles.
 	GetReadOnlySettings(context.Context, *GetReadOnlySettingsRequest) (*GetReadOnlySettingsResponse, error)
-	// ChangeSettings changes Postgres1st WatchTower Server settings.
+	// ChangeSettings changes PMM Server settings.
 	ChangeSettings(context.Context, *ChangeSettingsRequest) (*ChangeSettingsResponse, error)
 	mustEmbedUnimplementedServerServiceServer()
 }
@@ -194,6 +215,10 @@ func (UnimplementedServerServiceServer) CheckUpdates(context.Context, *CheckUpda
 
 func (UnimplementedServerServiceServer) ListChangeLogs(context.Context, *ListChangeLogsRequest) (*ListChangeLogsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListChangeLogs not implemented")
+}
+
+func (UnimplementedServerServiceServer) UpdateStatus(context.Context, *UpdateStatusRequest) (*UpdateStatusResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateStatus not implemented")
 }
 
 func (UnimplementedServerServiceServer) GetSettings(context.Context, *GetSettingsRequest) (*GetSettingsResponse, error) {
@@ -318,6 +343,24 @@ func _ServerService_ListChangeLogs_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ServerService_UpdateStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ServerServiceServer).UpdateStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ServerService_UpdateStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ServerServiceServer).UpdateStatus(ctx, req.(*UpdateStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ServerService_GetSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetSettingsRequest)
 	if err := dec(in); err != nil {
@@ -398,6 +441,10 @@ var ServerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListChangeLogs",
 			Handler:    _ServerService_ListChangeLogs_Handler,
+		},
+		{
+			MethodName: "UpdateStatus",
+			Handler:    _ServerService_UpdateStatus_Handler,
 		},
 		{
 			MethodName: "GetSettings",

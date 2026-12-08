@@ -3,12 +3,13 @@ syntax = "proto3";
 package server.v1;
 
 import "common/common.proto";
+import "extensions/v1/redact.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "protoc-gen-openapiv2/options/annotations.proto";
 
-// DistributionMethod defines Postgres1st WatchTower Server distribution method: Docker image, OVF/OVA, or AMI.
+// DistributionMethod defines PMM Server distribution method: Docker image, OVF/OVA, or AMI.
 enum DistributionMethod {
   DISTRIBUTION_METHOD_UNSPECIFIED = 0;
   DISTRIBUTION_METHOD_DOCKER = 1;
@@ -18,7 +19,7 @@ enum DistributionMethod {
   DISTRIBUTION_METHOD_DO = 5;
 }
 
-// VersionInfo describes component version, or Postgres1st WatchTower Server as a whole.
+// VersionInfo describes component version, or PMM Server as a whole.
 message VersionInfo {
   // User-visible version.
   string version = 1;
@@ -34,15 +35,15 @@ message VersionRequest {
 }
 
 message VersionResponse {
-  // Postgres1st WatchTower Server version.
+  // PMM Server version.
   string version = 1;
-  // Detailed Postgres1st WatchTower Server version information.
+  // Detailed PMM Server version information.
   VersionInfo server = 2;
   // pmm-managed version information for debugging.
   VersionInfo managed = 3;
-  // Postgres1st WatchTower Server distribution method.
+  // PMM Server distribution method.
   DistributionMethod distribution_method = 4;
-  // TODO Versions and statuses of Grafana, Prometheus, PostgreSQL, qan-api2, ClickHouse, pfw-agent, etc.
+  // TODO Versions and statuses of Grafana, Prometheus, PostgreSQL, qan-api2, ClickHouse, pmm-agent, etc.
 }
 
 message ReadinessRequest {}
@@ -78,13 +79,13 @@ message DockerVersionInfo {
 }
 
 message CheckUpdatesResponse {
-  // Currently installed Postgres1st WatchTower Server version.
+  // Currently installed PMM Server version.
   VersionInfo installed = 1;
-  // Latest available Postgres1st WatchTower Server version.
+  // Latest available PMM Server version.
   DockerVersionInfo latest = 2;
-  // True if there is a Postgres1st WatchTower Server update available.
+  // True if there is a PMM Server update available.
   bool update_available = 3;
-  // Latest available Postgres1st WatchTower Server release announcement URL.
+  // Latest available PMM Server release announcement URL.
   string latest_news_url = 4;
   // Last check time.
   google.protobuf.Timestamp last_check = 5;
@@ -98,6 +99,25 @@ message ListChangeLogsResponse {
 
   // Last check time.
   google.protobuf.Timestamp last_check = 2;
+}
+
+message UpdateStatusRequest {
+  // Authentication token. Accepted from pre-3.9 clients.
+  string auth_token = 1 [
+    deprecated = true,
+    (extensions.v1.sensitive) = REDACT_TYPE_FULL
+  ];
+  // Progress log offset. Accepted from pre-3.9 clients but ignored.
+  uint32 log_offset = 2 [deprecated = true];
+}
+
+message UpdateStatusResponse {
+  // Progress log lines. Always empty, kept so pre-3.9 clients can parse the response.
+  repeated string log_lines = 1 [deprecated = true];
+  // Progress log offset for the next request. Always zero, kept so pre-3.9 clients can parse the response.
+  uint32 log_offset = 2 [deprecated = true];
+  // True once PMM Server has finished initializing.
+  bool done = 3;
 }
 
 // MetricsResolutions represents Prometheus exporters metrics resolutions.
@@ -120,7 +140,7 @@ message AdvisorRunIntervals {
   google.protobuf.Duration frequent_interval = 3;
 }
 
-// Settings represents Postgres1st WatchTower Server settings.
+// Settings represents PMM Server settings.
 message Settings {
   // True if updates are enabled.
   bool updates_enabled = 1;
@@ -135,7 +155,7 @@ message Settings {
   string platform_email = 8 [deprecated = true];
   // True if Alerting is enabled.
   bool alerting_enabled = 10;
-  // Postgres1st WatchTower Server public address.
+  // PMM Server public address.
   string pmm_public_address = 11;
   // Intervals between Advisor runs.
   AdvisorRunIntervals advisor_run_intervals = 12;
@@ -156,12 +176,14 @@ message Settings {
   // Field 20 (update_snooze_duration) was removed when GUI-triggered upgrades were deprecated.
   reserved 20;
   reserved "update_snooze_duration";
-  // Database service types this deployment accepts, as lowercase model identifiers
-  // (e.g. "postgresql"). Clients use it to hide unsupported types.
-  repeated string supported_service_types = 21;
+  // True if PMM Extensions is enabled. Read-only: it reports how this PMM
+  // Server process was started, and cannot be changed through ChangeSettings.
+  bool extensions_enabled = 21;
+  // True if OpenManager is enabled.
+  bool om_enabled = 22;
 }
 
-// ReadOnlySettings represents a stripped-down version of Postgres1st WatchTower Server settings that can be accessed by users of all roles.
+// ReadOnlySettings represents a stripped-down version of PMM Server settings that can be accessed by users of all roles.
 message ReadOnlySettings {
   // True if updates are enabled.
   bool updates_enabled = 1;
@@ -171,7 +193,7 @@ message ReadOnlySettings {
   bool advisor_enabled = 3;
   // True if Alerting is enabled.
   bool alerting_enabled = 4;
-  // Postgres1st WatchTower Server public address.
+  // PMM Server public address.
   string pmm_public_address = 5;
   // True if Backup Management is enabled.
   bool backup_management_enabled = 6;
@@ -179,9 +201,10 @@ message ReadOnlySettings {
   bool azurediscover_enabled = 7;
   // True if Access Control is enabled.
   bool enable_access_control = 8;
-  // Database service types this deployment accepts, as lowercase model identifiers
-  // (e.g. "postgresql"). Clients use it to hide unsupported types.
-  repeated string supported_service_types = 9;
+  // True if PMM Extensions is enabled.
+  bool extensions_enabled = 9;
+  // True if OpenManager is enabled.
+  bool om_enabled = 10;
 }
 
 message GetSettingsRequest {}
@@ -208,7 +231,7 @@ message ChangeSettingsRequest {
   optional bool enable_advisor = 7;
   // Enable Alerting.
   optional bool enable_alerting = 8;
-  // Postgres1st WatchTower Server public address.
+  // PMM Server public address.
   optional string pmm_public_address = 9;
   // Intervals between Advisor runs.
   AdvisorRunIntervals advisor_run_intervals = 10;
@@ -223,20 +246,22 @@ message ChangeSettingsRequest {
   // Field 15 (update_snooze_duration) was removed when GUI-triggered upgrades were deprecated.
   reserved 15;
   reserved "update_snooze_duration";
+  // Enable OpenManager.
+  optional bool enable_om = 16;
 }
 
 message ChangeSettingsResponse {
   Settings settings = 1;
 }
 
-// Server service provides generic Postgres1st WatchTower Server public APIs.
+// Server service provides generic PMM Server public APIs.
 service ServerService {
-  // Version returns Postgres1st WatchTower Server versions.
+  // Version returns PMM Server versions.
   rpc Version(VersionRequest) returns (VersionResponse) {
     option (google.api.http) = {get: "/v1/server/version"};
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
       summary: "Version"
-      description: "Returns Postgres1st WatchTower Server versions."
+      description: "Returns PMM Server versions."
     };
   }
   // Readiness returns an error when Server components being restarted are not ready yet.
@@ -256,12 +281,12 @@ service ServerService {
       description: "Checks if the instance is the leader in a cluster. Returns an error if the instance isn't the leader."
     };
   }
-  // CheckUpdates checks for available Postgres1st WatchTower Server updates.
+  // CheckUpdates checks for available PMM Server updates.
   rpc CheckUpdates(CheckUpdatesRequest) returns (CheckUpdatesResponse) {
     option (google.api.http) = {get: "/v1/server/updates"};
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
       summary: "Check updates"
-      description: "Checks for available Postgres1st WatchTower Server updates."
+      description: "Checks for available PMM Server updates."
     };
   }
   // ListChangeLogs delivers the changelog.
@@ -272,12 +297,26 @@ service ServerService {
       description: "Display a changelog comparing the installed version to the latest available version."
     };
   }
-  // GetSettings returns current Postgres1st WatchTower Server settings.
+  // UpdateStatus returns PMM Server initialization status.
+  //
+  // It exists for pre-3.9 clients, which poll it after triggering an update to learn when the
+  // freshly started PMM Server has finished initializing. Only the "done" field is meaningful.
+  rpc UpdateStatus(UpdateStatusRequest) returns (UpdateStatusResponse) {
+    option (google.api.http) = {
+      post: "/v1/server/updates:getStatus"
+      body: "*"
+    };
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Update status"
+      description: "Returns PMM Server initialization status."
+    };
+  }
+  // GetSettings returns current PMM Server settings.
   rpc GetSettings(GetSettingsRequest) returns (GetSettingsResponse) {
     option (google.api.http) = {get: "/v1/server/settings"};
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
       summary: "Get settings"
-      description: "Returns current Postgres1st WatchTower Server settings."
+      description: "Returns current PMM Server settings."
     };
   }
   // GetReadOnlySettings returns a limited number of PMM settings that is opened to authenticated users of all roles.
@@ -285,10 +324,10 @@ service ServerService {
     option (google.api.http) = {get: "/v1/server/settings/readonly"};
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
       summary: "Get read-only settings"
-      description: "Returns a stripped version of Postgres1st WatchTower Server settings."
+      description: "Returns a stripped version of PMM Server settings."
     };
   }
-  // ChangeSettings changes Postgres1st WatchTower Server settings.
+  // ChangeSettings changes PMM Server settings.
   rpc ChangeSettings(ChangeSettingsRequest) returns (ChangeSettingsResponse) {
     option (google.api.http) = {
       put: "/v1/server/settings"
@@ -296,7 +335,7 @@ service ServerService {
     };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
       summary: "Change settings"
-      description: "Changes Postgres1st WatchTower Server settings."
+      description: "Changes PMM Server settings."
     };
   }
 }

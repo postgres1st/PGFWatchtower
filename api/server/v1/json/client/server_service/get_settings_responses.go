@@ -680,7 +680,7 @@ func (o *GetSettingsOKBody) UnmarshalBinary(b []byte) error {
 }
 
 /*
-GetSettingsOKBodySettings Settings represents Postgres1st WatchTower Server settings.
+GetSettingsOKBodySettings Settings represents PMM Server settings.
 swagger:model GetSettingsOKBodySettings
 */
 type GetSettingsOKBodySettings struct {
@@ -708,7 +708,7 @@ type GetSettingsOKBodySettings struct {
 	// True if Alerting is enabled.
 	AlertingEnabled bool `json:"alerting_enabled,omitempty"`
 
-	// Postgres1st WatchTower Server public address.
+	// PMM Server public address.
 	PMMPublicAddress string `json:"pmm_public_address,omitempty"`
 
 	// True if Backup Management is enabled.
@@ -732,9 +732,12 @@ type GetSettingsOKBodySettings struct {
 	// True if Query Analytics for PMM's internal PG database is enabled.
 	EnableInternalPgQAN bool `json:"enable_internal_pg_qan,omitempty"`
 
-	// Database service types this deployment accepts, as lowercase model identifiers
-	// (e.g. "postgresql"). Clients use it to hide unsupported types.
-	SupportedServiceTypes []string `json:"supported_service_types"`
+	// True if PMM Extensions is enabled. Read-only: it reports how this PMM
+	// Server process was started, and cannot be changed through ChangeSettings.
+	ExtensionsEnabled bool `json:"extensions_enabled,omitempty"`
+
+	// True if OpenManager is enabled.
+	OMEnabled bool `json:"om_enabled,omitempty"`
 
 	// advisor run intervals
 	AdvisorRunIntervals *GetSettingsOKBodySettingsAdvisorRunIntervals `json:"advisor_run_intervals,omitempty"`

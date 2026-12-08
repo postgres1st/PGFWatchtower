@@ -8,6 +8,7 @@
 .github/workflows/vmproxy-tests.yml
 .github/workflows/agent-tests.yml
 .github/workflows/pg-integration.yml
+.github/workflows/api-regen.yml
 .github/workflows/release-build.yml
 .github/workflows/release-test.yml
 

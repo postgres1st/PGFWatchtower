@@ -13,7 +13,11 @@ jest.mock('@grafana/runtime', () => ({
   getTemplateSrv: () => ({ replace: (url: string) => url }),
 }));
 
-import { cleanupVariables, getLinkWithVariables, shouldIncludeVars } from './variables';
+import {
+  cleanupVariables,
+  getLinkWithVariables,
+  shouldIncludeVars,
+} from './variables';
 
 const prefixes = {
   grafana: '/graph',
@@ -91,7 +95,8 @@ describe('shouldIncludeVars', () => {
 
 describe('cleanupVariables', () => {
   it("should return the same url if it doesn't have variables", () => {
-    const url = 'https://postgresfirst.com/d/postgresql-instance-overview/postgresql-instances-overview';
+    const url =
+      'https://postgresfirst.com/d/postgresql-instance-overview/postgresql-instances-overview';
     const result = cleanupVariables(url);
     expect(result).toBe(url);
   });

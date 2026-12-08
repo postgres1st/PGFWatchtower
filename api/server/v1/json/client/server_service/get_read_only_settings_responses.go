@@ -680,7 +680,7 @@ func (o *GetReadOnlySettingsOKBody) UnmarshalBinary(b []byte) error {
 }
 
 /*
-GetReadOnlySettingsOKBodySettings ReadOnlySettings represents a stripped-down version of Postgres1st WatchTower Server settings that can be accessed by users of all roles.
+GetReadOnlySettingsOKBodySettings ReadOnlySettings represents a stripped-down version of PMM Server settings that can be accessed by users of all roles.
 swagger:model GetReadOnlySettingsOKBodySettings
 */
 type GetReadOnlySettingsOKBodySettings struct {
@@ -696,7 +696,7 @@ type GetReadOnlySettingsOKBodySettings struct {
 	// True if Alerting is enabled.
 	AlertingEnabled bool `json:"alerting_enabled,omitempty"`
 
-	// Postgres1st WatchTower Server public address.
+	// PMM Server public address.
 	PMMPublicAddress string `json:"pmm_public_address,omitempty"`
 
 	// True if Backup Management is enabled.
@@ -708,9 +708,11 @@ type GetReadOnlySettingsOKBodySettings struct {
 	// True if Access Control is enabled.
 	EnableAccessControl bool `json:"enable_access_control,omitempty"`
 
-	// Database service types this deployment accepts, as lowercase model identifiers
-	// (e.g. "postgresql"). Clients use it to hide unsupported types.
-	SupportedServiceTypes []string `json:"supported_service_types"`
+	// True if PMM Extensions is enabled.
+	ExtensionsEnabled bool `json:"extensions_enabled,omitempty"`
+
+	// True if OpenManager is enabled.
+	OMEnabled bool `json:"om_enabled,omitempty"`
 }
 
 // Validate validates this get read only settings OK body settings

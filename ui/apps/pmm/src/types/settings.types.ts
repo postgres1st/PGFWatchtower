@@ -10,6 +10,8 @@ export interface ReadonlySettings {
   // Lowercase model identifiers (e.g. "postgresql") this deployment accepts.
   // Optional: absent until settings load, or on servers predating the field.
   supportedServiceTypes?: string[];
+  extensionsEnabled: boolean;
+  omEnabled: boolean;
 }
 
 export interface MetricsResolutions {
@@ -56,7 +58,7 @@ export interface UpdateSettingsPayload {
   enableAccessControl?: boolean;
   enableInternalPgQan?: boolean;
   awsPartitions?: string[];
-  updateSnoozeDuration?: string;
+  enableOm?: boolean;
 }
 
 export interface FrontendSettings extends GetFrontendSettingsResponse {}
