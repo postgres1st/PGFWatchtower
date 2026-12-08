@@ -34,8 +34,8 @@ import (
 	"gopkg.in/reform.v1/dialects/postgresql"
 
 	"github.com/percona/pmm/managed/models"
+	"github.com/percona/pmm/managed/services"
 	"github.com/percona/pmm/managed/utils/env"
-	"github.com/percona/pmm/managed/utils/envvars"
 	"github.com/percona/pmm/managed/utils/testdb"
 	"github.com/percona/pmm/managed/utils/tests"
 	"github.com/percona/pmm/version"
@@ -277,33 +277,20 @@ func TestUpdater(t *testing.T) {
 	})
 
 	t.Run("TestLatest", func(t *testing.T) {
-		// Asks the Percona Platform what the latest release is. The airgapped test
-		// host has no route off-box by design, so without this the test fails for
-		// want of a network rather than for anything about the updater.
-		tests.SkipIfHostUnreachable(t, "check-dev.percona.com:443", "Percona Platform")
+		// No address configured means no update feed: the updater must report updates as
+		// disabled and must not fall back to any default host.
+		t.Run("NoFeedConfigured", func(t *testing.T) {
+			t.Setenv(env.PFWPlatformAddress, "")
+			t.Setenv(env.PlatformAddress, "")
 
-		version.Version = "2.41.0"
-		u := NewUpdater(db)
+			version.Version = "2.41.0"
+			u := NewUpdater(db)
 
-		t.Run("LatestFromProduction", func(t *testing.T) {
-			_, latest, err := u.latest(t.Context())
-			require.NoError(t, err)
-			if latest != nil {
-				assert.True(t, strings.HasPrefix(latest.Version.String(), "3."),
-					"latest version of PMM should start with a '3.' prefix")
-			}
-		})
-		t.Run("LatestFromStaging", func(t *testing.T) {
-			versionServiceURL, err := envvars.GetPlatformAddress() // defaults to production
-			require.NoError(t, err)
-			defer func() {
-				t.Setenv(env.PlatformAddress, versionServiceURL)
-			}()
-			t.Setenv(env.PlatformAddress, "https://check-dev.percona.com")
-			_, latest, err := u.latest(t.Context())
-			require.NoError(t, err)
-			assert.True(t, strings.HasPrefix(latest.Version.String(), "3."),
-				"latest version of PMM should start with a '3.' prefix")
+			_, _, err := u.latestAvailableFromVersionService(t.Context())
+			require.ErrorIs(t, err, services.ErrPMMUpdatesDisabled)
+
+			_, err = u.getReleaseNotesText(t.Context(), version.Parsed{})
+			require.ErrorIs(t, err, services.ErrPMMUpdatesDisabled)
 		})
 	})
 

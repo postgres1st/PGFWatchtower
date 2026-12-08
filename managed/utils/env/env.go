@@ -38,6 +38,9 @@ const (
 	// PlatformAddress is the environment variable name used to store the URL for Percona Platform.
 	PlatformAddress = "PMM_PERCONA_PLATFORM_ADDRESS"
 
+	// PFWPlatformAddress is the Postgres1st name for the same setting; it wins when both are set.
+	PFWPlatformAddress = "PFW_PLATFORM_ADDRESS"
+
 	// EnableInternalPgQAN is used to enable Query Analytics for PMM's internal PostgreSQL.
 	EnableInternalPgQAN = "PMM_ENABLE_INTERNAL_PG_QAN"
 

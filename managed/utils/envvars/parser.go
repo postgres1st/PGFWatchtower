@@ -31,7 +31,6 @@ import (
 )
 
 const (
-	defaultPlatformAddress    = "https://check-dev.percona.com"
 	defaultPlatformAPITimeout = 30 * time.Second
 	// EnvVMAgentPrefix is the prefix for environment variables related to the VMAgent.
 	EnvVMAgentPrefix = "VMAGENT_"
@@ -237,7 +236,7 @@ func ParseEnvVars(envs []string) (*models.ChangeSettingsParams, []error, []strin
 			// This variable is not part of the settings and is parsed separately.
 			continue
 
-		case pkgenv.PlatformAddress:
+		case pkgenv.PlatformAddress, pkgenv.PFWPlatformAddress:
 			// This variable is not part of the settings and is parsed separately.
 			continue
 
@@ -354,21 +353,27 @@ func GetPlatformAPITimeout(l *logrus.Entry) time.Duration {
 	return duration
 }
 
-// GetPlatformAddress returns Percona Platform address env variable value if it's present and valid.
-// Otherwise returns default Percona Platform address.
+// GetPlatformAddress returns the address of the optional update and release-notes service.
+//
+// PFW_PLATFORM_ADDRESS wins over PMM_PERCONA_PLATFORM_ADDRESS. There is deliberately no
+// default: an empty result means the feature is off, and callers must not contact anything.
+// The planned Postgres1st feed is https://update.postgresfirst.com; it is not set here until
+// it is live and serves the metadata and release-notes endpoints the updater expects.
 func GetPlatformAddress() (string, error) {
-	address := os.Getenv(pkgenv.PlatformAddress)
+	address := os.Getenv(pkgenv.PFWPlatformAddress)
 	if address == "" {
-		logrus.Infof("Using default Percona Platform address: %s.", defaultPlatformAddress)
-		return defaultPlatformAddress, nil
+		address = os.Getenv(pkgenv.PlatformAddress)
+	}
+	if address == "" {
+		return "", nil
 	}
 
 	_, err := url.Parse(address)
 	if err != nil {
-		return "", fmt.Errorf("invalid Percona Platform address: %w", err)
+		return "", fmt.Errorf("invalid platform address: %w", err)
 	}
 
-	logrus.Infof("Using Percona Platform address: %s.", address)
+	logrus.Infof("Using platform address: %s.", address)
 	return address, nil
 }
 

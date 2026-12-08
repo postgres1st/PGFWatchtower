@@ -90,7 +90,7 @@ func getLogger() *logrus.Entry {
 func NewService(db *reform.DB, portalClient *platform.Client, pmmVersion string,
 	dus distributionUtilService, config ServiceConfig,
 ) (*Service, error) {
-	if config.SaasHostname == "" {
+	if config.SaasHostname == "" && config.Reporting.Send {
 		return nil, errors.New("empty host")
 	}
 

@@ -196,6 +196,9 @@ func (up *Updater) latestAvailableFromVersionService(ctx context.Context) ([]*ve
 		up.l.WithError(err).Error("Failed to get version service address")
 		return nil, nil, fmt.Errorf("failed to get version service address: %w", err)
 	}
+	if versionServiceURL == "" {
+		return nil, nil, services.ErrPMMUpdatesDisabled
+	}
 	u := versionServiceURL + "/metadata/v2/pmm-server"
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
@@ -369,6 +372,9 @@ func (up *Updater) getReleaseNotesText(ctx context.Context, version version.Pars
 	if err != nil {
 		up.l.WithError(err).Error("Failed to get version service address")
 		return "", fmt.Errorf("failed to get version service address: %w", err)
+	}
+	if versionServiceURL == "" {
+		return "", services.ErrPMMUpdatesDisabled
 	}
 	u := versionServiceURL + "/release-notes/v1/pmm/" + versionString
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
