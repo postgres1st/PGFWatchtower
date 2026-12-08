@@ -211,6 +211,12 @@ func (c *ServiceConfig) Init(l *logrus.Entry) error {
 		c.l.Debugf("[%s] is not set", envDisableSend)
 	}
 
+	if c.SaasHostname == "" {
+		c.l.Info("No platform address configured; telemetry reporting is off.")
+		c.Reporting.Send = false
+		c.Reporting.SendOnStart = false
+	}
+
 	disableOnStartSendStr, ok := os.LookupEnv(envDisableStartDelay)
 	if ok {
 		disableOnStartSend, err := strconv.ParseBool(disableOnStartSendStr)
