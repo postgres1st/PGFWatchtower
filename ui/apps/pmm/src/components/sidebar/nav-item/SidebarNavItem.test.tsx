@@ -36,7 +36,7 @@ const TEST_NAV_TREE: NavTreeItem = {
 
 const TEST_ALWAYS_VISIBLE_BADGE_ITEM: NavTreeItem = {
   id: 'always-badge',
-  icon: 'pmm-rounded',
+  icon: 'pfw-rounded',
   text: 'always-badge',
   badge: <PreviewChip level="tech" />,
   badgeAlwaysVisible: true,

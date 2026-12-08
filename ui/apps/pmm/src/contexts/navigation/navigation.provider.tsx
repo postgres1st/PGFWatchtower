@@ -80,14 +80,7 @@ export const NavigationProvider: FC<PropsWithChildren> = ({ children }) => {
 
     items.push(NAV_DIVIDERS.home);
 
-    // Served by pmm-managed, so it is not gated with the PMM Extensions group --
-    // gated on the settings flag alone.
-    const mongoExtras =
-      user?.isPMMAdmin && settings?.omEnabled ? [addOm()] : [];
-
-    items.push(
-      ...addDashboardItems(currentServiceTypes, folders, user, mongoExtras)
-    );
+    items.push(...addDashboardItems(currentServiceTypes, folders, user));
 
     items.push(NAV_QAN);
 

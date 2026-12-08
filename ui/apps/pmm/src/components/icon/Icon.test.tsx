@@ -8,7 +8,7 @@ vi.mock('./Icon.constants', async (importOriginal) => {
     ...actual,
     DYNAMIC_ICON_IMPORT_MAP: {
       ...actual.DYNAMIC_ICON_IMPORT_MAP,
-      'pmm-rounded': () => Promise.reject(new Error('chunk is gone')),
+      'pfw-rounded': () => Promise.reject(new Error('chunk is gone')),
     },
   };
 });
@@ -26,7 +26,7 @@ describe('Icon', () => {
     render(
       <div>
         <span data-testid="sibling">still here</span>
-        <Icon name="pmm-rounded" />
+        <Icon name="pfw-rounded" />
       </div>
     );
 

@@ -10,20 +10,6 @@ import Providers from 'Providers';
 import { PMM_NEW_NAV_PATH, UPDATES_ENABLED } from 'lib/constants';
 import { Redirect, SettingsRedirect } from 'components/redirect';
 import { AlertsPage } from 'pages/alerting/status';
-import { AtwApp } from '@pmm-extensions/plugins-atw';
-import { OmApp } from '@pmm/plugins-om';
-import { OmPage } from 'om/OmPage';
-import { SchemaDrivenPlugin } from '@pmm-extensions/framework';
-import {
-  getMysqlBackupsTaskExecuteActions,
-  isMysqlRestorePluginName,
-} from './extensions/mysql-backups/restoreExecuteConfirm';
-import { ExtensionsPage } from './extensions/ExtensionsPage';
-
-// Route paths below are relative to the `PMM_NEW_NAV_PATH` parent, while the
-// shared PMM Extensions constants are absolute (the nav and each plugin's `routeBase` need
-// them that way), so drop the parent prefix and its separator.
-const relativeToNav = (path: string) => path.slice(PMM_NEW_NAV_PATH.length + 1);
 
 const router = createBrowserRouter(
   [
