@@ -1,12 +1,12 @@
 import type { PaletteMode, ThemeOptions } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { deepmerge } from '@mui/utils';
-import { pmmThemeOptions } from '@percona/percona-ui';
+import { pmmThemeOptions } from '@percona/peak-ui';
 
 /**
  * Postgres1st brand theme.
  *
- * Layers a Postgres1st brand on top of the `@percona/percona-ui` design system
+ * Layers a Postgres1st brand on top of the `@percona/peak-ui` design system
  * (no fork): we take `pmmThemeOptions(mode)` and deep-merge our overrides so the
  * base's component styles survive.
  *

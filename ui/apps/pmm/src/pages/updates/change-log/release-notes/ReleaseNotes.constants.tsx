@@ -6,7 +6,9 @@ import ArrowDownward from '@mui/icons-material/ArrowDownwardOutlined';
 import MoreVert from '@mui/icons-material/MoreVertOutlined';
 import AddCircle from '@mui/icons-material/AddCircleOutlineOutlined';
 import MoreHoriz from '@mui/icons-material/MoreHorizOutlined';
+import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
 import { Icon } from 'components/icon';
+import { Graph6Icon, NetworkIntelligenceIcon } from '@percona/peak-ui';
 
 export const IconMap: Record<string, JSX.Element> = {
   danger: <Dangerous htmlColor="#ff1744" />,
@@ -17,9 +19,9 @@ export const IconMap: Record<string, JSX.Element> = {
   arrowdown: <ArrowDownward />,
   ellipsisv: <MoreVert />,
   settings: <Settings />,
-  checks: <Icon name="check" />,
-  dashboards: <Icon name="dashboards" />,
-  node: <Icon name="graph-6" />,
+  checks: <NetworkIntelligenceIcon />,
+  dashboards: <DashboardOutlined />,
+  node: <Graph6Icon />,
   addinstance: <AddCircle />,
   bouncingellipsis: <MoreHoriz />,
 };

@@ -5,7 +5,7 @@ import { NavItemProps } from './SidebarNavItem.types';
 import { NavItem as NavTreeItem } from 'types/navigation.types';
 import { collapseClasses } from '@mui/material/Collapse';
 import { MemoryRouterProps } from 'react-router-dom';
-import { ThemeContextProvider } from '@percona/percona-ui';
+import { ThemeContextProvider } from '@percona/peak-ui';
 import { postgres1stThemeOptions } from 'lib/theme';
 
 const TEST_NAV_TREE: NavTreeItem = {
@@ -151,7 +151,7 @@ describe('SidebarNavItem', () => {
   it('shows dot on root if children has a badge and is hidden', async () => {
     const item: NavTreeItem = {
       id: 'with-badge',
-      icon: 'home',
+      icon: 'pfw-rounded',
       url: '/root',
       children: [
         {

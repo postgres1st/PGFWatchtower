@@ -4,10 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router-dom';
 import router from './router';
 import { SnackbarProvider, CustomContentProps } from 'notistack';
-import {
-  ThemeContextProvider,
-  NotistackMuiSnackbar,
-} from '@percona/percona-ui';
+import { ThemeContextProvider, NotistackMuiSnackbar } from '@percona/peak-ui';
 import { ThemeClass } from 'components/theme-class';
 import { postgres1stThemeOptions } from 'lib/theme';
 import { useEffect } from 'react';
