@@ -477,7 +477,7 @@ build/.pfw-airgap-aarch64/pfw-repo/                          15 RPMs, signed
 To iterate after a code change, skip the Grafana stages:
 
 ```bash
-build/scripts/build-pfw-airgap pmm-bin rpms closure bundle
+build/scripts/build-pfw-airgap pfw-bin rpms closure bundle
 ```
 
 ---

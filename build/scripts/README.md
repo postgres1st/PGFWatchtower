@@ -17,7 +17,7 @@ build/scripts/build-pfw-airgap [stage ...]     # no args = every stage, in order
 Stages are resumable so a failure does not repeat the expensive ones
 (`grafana-fe` is the long pole):
 
-`grafana-fe` → `grafana-be` → `pmm-bin` → `exporters` → `s3` → `rpms` → `closure` → `bundle`
+`grafana-fe` → `grafana-be` → `pfw-bin` → `exporters` → `s3` → `rpms` → `closure` → `bundle`
 
 Output lands in `build/.pfw-airgap-<arch>/` (gitignored): a `pfw-repo/` yum repo, an
 `INSTALL.md`, and a tarball plus `.sha256`.

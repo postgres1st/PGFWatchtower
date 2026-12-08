@@ -101,7 +101,7 @@ PFW_ARCH=${PFW_ARCH:-$(uname -m)}
 
 # --- target architecture inputs ------------------------------------------------
 # Nothing is fetched prebuilt any more: every server component is built from source
-# (see stage_exporters and stage_pmm_bin). Percona's S3 build cache used to supply
+# (see stage_exporters and stage_pfw_bin). Percona's S3 build cache used to supply
 # percona-victoriametrics, qan-api2, vmproxy and pmm-dump, and was dropped because it
 # publishes x86_64 only -- verified 2026-09-02, 228 keys under RELEASE/, none aarch64 --
 # rotates its keys, so every pin had expired, and shipped Percona-branded RPMs that made
