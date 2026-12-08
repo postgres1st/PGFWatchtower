@@ -111,7 +111,7 @@ func TestManagementGlobalFlags(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.testName, func(t *testing.T) {
-			cmd := &AddMongoDBCommand{
+			cmd := &AddPostgreSQLCommand{
 				ServiceName: test.nameArg,
 				Address:     test.addressArg,
 				Socket:      test.socketFlag,
