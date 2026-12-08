@@ -265,3 +265,40 @@ func TestEnvVarValidator(t *testing.T) {
 		assert.Nil(t, gotWarns)
 	})
 }
+
+func TestGetPlatformAddress(t *testing.T) { //nolint:paralleltest // uses t.Setenv
+	t.Run("unset means off, never a default host", func(t *testing.T) {
+		t.Setenv("PFW_PLATFORM_ADDRESS", "")
+		t.Setenv("PMM_PERCONA_PLATFORM_ADDRESS", "")
+
+		got, err := GetPlatformAddress()
+		assert.NoError(t, err)
+		assert.Empty(t, got)
+	})
+
+	t.Run("PMM name is still honoured", func(t *testing.T) {
+		t.Setenv("PFW_PLATFORM_ADDRESS", "")
+		t.Setenv("PMM_PERCONA_PLATFORM_ADDRESS", "https://old.example.test")
+
+		got, err := GetPlatformAddress()
+		assert.NoError(t, err)
+		assert.Equal(t, "https://old.example.test", got)
+	})
+
+	t.Run("PFW name wins when both are set", func(t *testing.T) {
+		t.Setenv("PFW_PLATFORM_ADDRESS", "https://update.example.test")
+		t.Setenv("PMM_PERCONA_PLATFORM_ADDRESS", "https://old.example.test")
+
+		got, err := GetPlatformAddress()
+		assert.NoError(t, err)
+		assert.Equal(t, "https://update.example.test", got)
+	})
+
+	t.Run("invalid address is an error", func(t *testing.T) {
+		t.Setenv("PFW_PLATFORM_ADDRESS", "http://[::1")
+		t.Setenv("PMM_PERCONA_PLATFORM_ADDRESS", "")
+
+		_, err := GetPlatformAddress()
+		assert.Error(t, err)
+	})
+}

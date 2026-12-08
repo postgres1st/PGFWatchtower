@@ -90,7 +90,7 @@ func getLogger() *logrus.Entry {
 func NewService(db *reform.DB, portalClient *platform.Client, pmmVersion string,
 	dus distributionUtilService, config ServiceConfig,
 ) (*Service, error) {
-	if config.SaasHostname == "" {
+	if config.SaasHostname == "" && config.Reporting.Send {
 		return nil, errors.New("empty host")
 	}
 
@@ -369,6 +369,10 @@ func (s *Service) makeMetric(ctx context.Context) (*telemetryv1.GenericReport, e
 }
 
 func (s *Service) send(ctx context.Context, report *telemetryv1.ReportRequest) error {
+	if s.config.SaasHostname == "" {
+		return errors.New("telemetry endpoint is not configured")
+	}
+
 	var err error
 	var attempt int
 	for {
