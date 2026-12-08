@@ -7,8 +7,8 @@ site_description: Documentation
 site_author: Postgres1st
 site_url: ""
 use_directory_urls: false
-repo_name: postgres1st/pfm
-repo_url: https://github.com/postgres1st/pfm/
+repo_name: postgres1st/PGFWatchtower
+repo_url: https://github.com/postgres1st/PGFWatchtower/
 edit_uri: edit/main/documentation/docs/
 
 theme:

@@ -25,7 +25,7 @@ Source0:	https://%{provider}/archive/%{commit}/%{repo}-%{shortcommit}.tar.gz
 %description
 pfw-managed manages configuration of Postgres1st WatchTower server components (VictoriaMetrics,
 Grafana, etc.) and exposes an API for that. Those APIs are used by the pfw-admin tool.
-See https://github.com/postgres1st/pfm for more information.
+See https://github.com/postgres1st/PGFWatchtower for more information.
 
 
 %prep
