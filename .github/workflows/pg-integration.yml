@@ -1,0 +1,82 @@
+---
+name: 'pg-integration'
+
+# Builds the air-gapped server bundle from source and runs the acceptance suite and its
+# negative control against it in a systemd container with no route off-host.
+#
+# Not a per-PR check: the Grafana frontend build alone needs ~12 GB RAM and the whole
+# build ~30 GB disk and one to two hours. It runs on demand and weekly, and only where a
+# runner can hold it:
+#   - a public repository (standard Linux runners then have 4 cores / 16 GB), or
+#   - any repository that sets the Actions variable PFW_BUILD_RUNNER to a larger or
+#     self-hosted runner label.
+# Elsewhere the job is skipped, not failed.
+#
+# The bundle is signed with a throwaway key generated here so the signing and gpgcheck
+# paths run. The release key never touches CI; see build-pfw-airgap's header.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pg-integration
+  cancel-in-progress: false
+
+jobs:
+  airgap:
+    name: air-gapped bundle build and acceptance
+    if: ${{ vars.PFW_BUILD_RUNNER != '' || github.event.repository.private == false }}
+    runs-on: ${{ vars.PFW_BUILD_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 300
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force >/dev/null
+          df -h /
+
+      - name: Show resources
+        run: |
+          nproc
+          free -g
+          docker version --format '{{.Server.Version}}'
+
+      - name: Create a throwaway signing key
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -p "$GNUPGHOME" && chmod 700 "$GNUPGHOME"
+          gpg --batch --pinentry-mode loopback --passphrase '' \
+            --quick-generate-key 'pfw-ci <pfw-ci@example.invalid>' rsa3072 sign never
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+
+      - name: Build the bundle
+        env:
+          PFW_SIGN_KEY: pfw-ci@example.invalid
+        run: build/scripts/build-pfw-airgap
+
+      - name: Acceptance suite
+        env:
+          PFW_TEST_KEEP: '0'
+        run: build/scripts/test-pfw-airgap
+
+      - name: Negative control
+        env:
+          PFW_TEST_KEEP: '0'
+        run: build/scripts/test-pfw-negative-control airgap
+
+      - name: Collect logs on failure
+        if: ${{ failure() }}
+        run: |
+          docker ps -a || true
+          docker logs pfw-airgap-test 2>&1 | tail -200 || true
+          docker exec pfw-airgap-test journalctl -u 'pfw-*' --no-pager -n 200 2>&1 | tail -200 || true
