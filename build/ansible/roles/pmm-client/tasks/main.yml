@@ -35,5 +35,5 @@
     dest: /usr/sbin/{{ item }}
     state: link
   loop:
-    - pmm-admin
-    - pmm-agent
+    - pfw-admin
+    - pfw-agent

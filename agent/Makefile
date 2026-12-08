@@ -76,10 +76,10 @@ gen-init:
 	mkdir tmp-mysql
 	go tool reform-db -db-driver=mysql -db-source='root:root-password@tcp(127.0.0.1:3306)/performance_schema' init tmp-mysql
 
-install:                        ## Install pmm-admin binary
+install:                        ## Install pfw-admin binary
 	go build -v -ldflags "$(VERSION_FLAGS)" -o $(GOBIN)/pmm-agent
 
-install-race:                   ## Install pmm-admin binary with race detector
+install-race:                   ## Install pfw-admin binary with race detector
 	go build -v -ldflags "$(VERSION_FLAGS)" -race -o $(GOBIN)/pmm-agent
 
 # TODO https://jira.percona.com/browse/PMM-4681
