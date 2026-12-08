@@ -1,4 +1,14 @@
 ---
+# Security updates only.
+#
+# `open-pull-requests-limit: 0` switches off Dependabot *version* updates for an
+# ecosystem and leaves *security* updates alone (GitHub: "Customizing Dependabot
+# security PRs"). The entries stay so the ignore rules and ecosystem list remain
+# in force. Security updates only run when "Dependabot alerts" and "Dependabot
+# security updates" are enabled in the repository's Code security settings, and
+# they target the default branch whatever `target-branch` says.
+#
+# Routine upgrades happen by hand, or through the upstream sync from percona/pmm.
 version: 2
 updates:
 # main branch
@@ -7,6 +17,7 @@ updates:
     target-branch: "main"
     schedule:
       interval: "daily"
+    open-pull-requests-limit: 0
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-patch"]
@@ -23,27 +34,32 @@ updates:
     target-branch: "main"
     schedule:
       interval: "daily"
+    open-pull-requests-limit: 0
 
   - package-ecosystem: "docker"
     directory: "/build/docker/client"
     target-branch: "main"
     schedule:
       interval: "daily"
+    open-pull-requests-limit: 0
 
   - package-ecosystem: "docker"
     directory: "/build/docker/rpmbuild"
     target-branch: "main"
     schedule:
       interval: "daily"
+    open-pull-requests-limit: 0
 
   - package-ecosystem: "docker"
     directory: "/build/docker/server"
     target-branch: "main"
     schedule:
       interval: "daily"
+    open-pull-requests-limit: 0
 
   - package-ecosystem: "github-actions"
     directory: "/"
     target-branch: "main"
     schedule:
       interval: "daily"
+    open-pull-requests-limit: 0
