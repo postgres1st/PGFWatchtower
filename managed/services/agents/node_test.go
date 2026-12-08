@@ -385,7 +385,7 @@ func TestNodeExporterConfig(t *testing.T) {
 			"--no-collector.xfs",
 			"--no-collector.zfs",
 			"--web.disable-exporter-metrics",
-			"--web.listen-address=0.0.0.0:{{ .listen_port }}",
+			"--web.listen-address=127.0.0.1:{{ .listen_port }}",
 			"--web.config.file={{ .TextFiles.webConfig }}",
 		}
 
@@ -480,7 +480,7 @@ func TestNodeExporterConfig(t *testing.T) {
 			"--no-collector.xfs",
 			"--no-collector.zfs",
 			"--web.disable-exporter-metrics",
-			"--web.listen-address=0.0.0.0:{{ .listen_port }}",
+			"--web.listen-address=127.0.0.1:{{ .listen_port }}",
 			"--web.config.file={{ .TextFiles.webConfig }}",
 		}
 
@@ -539,7 +539,7 @@ func TestNodeExporterConfig(t *testing.T) {
 			"--collector.textfile.directory.lr=" + pathsBase(agentVersion, "{{", "}}") + "/collectors/textfile-collector/low-resolution",
 			"--collector.textfile.directory.mr=" + pathsBase(agentVersion, "{{", "}}") + "/collectors/textfile-collector/medium-resolution",
 			"--web.disable-exporter-metrics",
-			"--web.listen-address=0.0.0.0:{{ .listen_port }}",
+			"--web.listen-address=127.0.0.1:{{ .listen_port }}",
 			"--web.config.file={{ .TextFiles.webConfig }}",
 		}
 

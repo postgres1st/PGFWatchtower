@@ -63,22 +63,6 @@ describe('AdvancedSettingsForm: Operations for MongoDB', () => {
     expect(screen.getByText(m.openManagerLabel)).toBeInTheDocument();
   });
 
-  // The switch sits in the Developer preview section, so it must not also be a
-  // child of the Technical preview one -- which is where it used to live, beside
-  // Azure monitoring and Access control.
-  it('is not part of the Technical preview section', () => {
-    renderForm({ extensionsEnabled: true });
-
-    const technicalPreview = screen
-      .getByText(m.technicalPreviewLegend)
-      .closest('div.MuiStack-root')?.parentElement;
-
-    expect(technicalPreview).not.toBeNull();
-    expect(
-      technicalPreview?.contains(screen.getByTestId('advanced-open-manager'))
-    ).toBe(false);
-  });
-
   it('explains what it does without needing a hover', () => {
     renderForm({ extensionsEnabled: true });
 

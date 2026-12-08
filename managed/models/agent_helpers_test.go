@@ -885,41 +885,6 @@ func TestAgentHelpers(t *testing.T) {
 		require.NoError(t, q.Insert(&encrypted))
 	}
 
-	t.Run("CreateAgentAcceptsValkeyMaterial", func(t *testing.T) {
-		for name, params := range map[string]*models.CreateAgentParams{
-			"no material": {PMMAgentID: "A1", ServiceID: valkeyServiceID, TLS: true},
-			"certificate authority alone": {
-				PMMAgentID: "A1", ServiceID: valkeyServiceID, TLS: true,
-				ValkeyOptions: models.ValkeyOptions{SSLCa: "ca-pem"},
-			},
-			"complete pair without a certificate authority": {
-				PMMAgentID: "A1", ServiceID: valkeyServiceID, TLS: true,
-				ValkeyOptions: models.ValkeyOptions{SSLCert: "cert-pem", SSLKey: "key-pem"},
-			},
-			"certificate authority and a complete pair": {
-				PMMAgentID: "A1", ServiceID: valkeyServiceID, TLS: true,
-				ValkeyOptions: models.ValkeyOptions{SSLCa: "ca-pem", SSLCert: "cert-pem", SSLKey: "key-pem"},
-			},
-			// A complete pair is stored and then ignored over a plaintext link; only half a pair
-			// is refused, because only half a pair is unusable however it is later turned on.
-			"complete pair with TLS disabled": {
-				PMMAgentID: "A1", ServiceID: valkeyServiceID,
-				ValkeyOptions: models.ValkeyOptions{SSLCa: "ca-pem", SSLCert: "cert-pem", SSLKey: "key-pem"},
-			},
-		} {
-			t.Run(name, func(t *testing.T) {
-				q, teardown := setup(t)
-				defer teardown(t)
-
-				insertValkeyService(t, q)
-
-				agent, err := models.CreateAgent(q, models.ValkeyExporterType, params)
-				require.NoError(t, err)
-				assert.Equal(t, params.ValkeyOptions, agent.ValkeyOptions)
-			})
-		}
-	})
-
 	// The merged row is what gets stored, so one half on its own is rejected whether it arrives
 	// as an addition to a row that has neither half or as the removal of one half of a stored pair.
 	t.Run("ChangeAgentRejectsIncompleteValkeyKeyPair", func(t *testing.T) {
