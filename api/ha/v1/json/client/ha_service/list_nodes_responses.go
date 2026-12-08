@@ -310,8 +310,8 @@ type ListNodesDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list nodes default body details items0
-	ListNodesDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list nodes default body details items0 additional properties
+	ListNodesDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListNodesDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error {
 			}
 			result[k] = toadd
 		}
-		o.ListNodesDefaultBodyDetailsItems0 = result
+		o.ListNodesDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListNodesDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ListNodesDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListNodesDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListNodesDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListNodesDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -535,12 +535,12 @@ type ListNodesOKBodyNodesItems0 struct {
 	// Human-readable name of the node.
 	NodeName string `json:"node_name,omitempty"`
 
+	// Current status of the node from MemberList.
+	Status string `json:"status,omitempty"`
+
 	// NodeRole represents the role of a node in the HA cluster.
 	// Enum: ["NODE_ROLE_UNSPECIFIED","NODE_ROLE_LEADER","NODE_ROLE_FOLLOWER"]
 	Role *string `json:"role,omitempty"`
-
-	// Current status of the node from MemberList.
-	Status string `json:"status,omitempty"`
 }
 
 // Validate validates this list nodes OK body nodes items0

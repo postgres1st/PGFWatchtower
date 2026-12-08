@@ -263,18 +263,18 @@ type AddAzureDatabaseBody struct {
 	// Use negative value to disable them.
 	TablestatsGroupTableLimit int32 `json:"tablestats_group_table_limit,omitempty"`
 
+	// Connection timeout for exporter (if set).
+	ConnectionTimeout string `json:"connection_timeout,omitempty"`
+
+	// The pmm-agent identifier which should run agents. Defaults to the PMM Server's own pmm-agent.
+	PMMAgentID string `json:"pmm_agent_id,omitempty"`
+
 	// DiscoverAzureDatabaseType describes supported Azure Database instance engines.
 	//
 	//  - DISCOVER_AZURE_DATABASE_TYPE_MYSQL: MySQL type: microsoft.dbformysql or MariaDB type: microsoft.dbformariadb
 	//  - DISCOVER_AZURE_DATABASE_TYPE_POSTGRESQL: PostgreSQL type: microsoft.dbformysql
 	// Enum: ["DISCOVER_AZURE_DATABASE_TYPE_UNSPECIFIED","DISCOVER_AZURE_DATABASE_TYPE_MYSQL","DISCOVER_AZURE_DATABASE_TYPE_POSTGRESQL"]
 	Type *string `json:"type,omitempty"`
-
-	// Connection timeout for exporter (if set).
-	ConnectionTimeout string `json:"connection_timeout,omitempty"`
-
-	// The pmm-agent identifier which should run agents. Defaults to the PMM Server's own pmm-agent.
-	PMMAgentID string `json:"pmm_agent_id,omitempty"`
 }
 
 // Validate validates this add azure database body
@@ -484,8 +484,8 @@ type AddAzureDatabaseDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// add azure database default body details items0
-	AddAzureDatabaseDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// add azure database default body details items0 additional properties
+	AddAzureDatabaseDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -520,7 +520,7 @@ func (o *AddAzureDatabaseDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) er
 			}
 			result[k] = toadd
 		}
-		o.AddAzureDatabaseDefaultBodyDetailsItems0 = result
+		o.AddAzureDatabaseDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -541,12 +541,12 @@ func (o AddAzureDatabaseDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) 
 		return nil, err
 	}
 
-	if len(o.AddAzureDatabaseDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.AddAzureDatabaseDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.AddAzureDatabaseDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.AddAzureDatabaseDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}

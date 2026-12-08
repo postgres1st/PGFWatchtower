@@ -420,8 +420,8 @@ type GetSettingsDefaultBodyDetailsItems0 struct {
 	// used with implementation specific semantics.
 	AtType string `json:"@type,omitempty"`
 
-	// get settings default body details items0
-	GetSettingsDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// get settings default body details items0 additional properties
+	GetSettingsDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -483,7 +483,7 @@ func (o *GetSettingsDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error {
 			}
 			result[k] = toadd
 		}
-		o.GetSettingsDefaultBodyDetailsItems0 = result
+		o.GetSettingsDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -531,12 +531,12 @@ func (o GetSettingsDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.GetSettingsDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.GetSettingsDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.GetSettingsDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.GetSettingsDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -680,7 +680,7 @@ func (o *GetSettingsOKBody) UnmarshalBinary(b []byte) error {
 }
 
 /*
-GetSettingsOKBodySettings Settings represents PMM Server settings.
+GetSettingsOKBodySettings Settings represents Postgres1st WatchTower Server settings.
 swagger:model GetSettingsOKBodySettings
 */
 type GetSettingsOKBodySettings struct {
@@ -708,7 +708,7 @@ type GetSettingsOKBodySettings struct {
 	// True if Alerting is enabled.
 	AlertingEnabled bool `json:"alerting_enabled,omitempty"`
 
-	// PMM Server public address.
+	// Postgres1st WatchTower Server public address.
 	PMMPublicAddress string `json:"pmm_public_address,omitempty"`
 
 	// True if Backup Management is enabled.
@@ -738,6 +738,10 @@ type GetSettingsOKBodySettings struct {
 
 	// True if OpenManager is enabled.
 	OMEnabled bool `json:"om_enabled,omitempty"`
+
+	// Database service types this deployment accepts, as lowercase model identifiers
+	// (e.g. "postgresql"). Clients use it to hide unsupported types.
+	SupportedServiceTypes []string `json:"supported_service_types"`
 
 	// advisor run intervals
 	AdvisorRunIntervals *GetSettingsOKBodySettingsAdvisorRunIntervals `json:"advisor_run_intervals,omitempty"`

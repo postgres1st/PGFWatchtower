@@ -207,7 +207,7 @@ type ChangeSettingsBody struct {
 	// Enable Alerting.
 	EnableAlerting *bool `json:"enable_alerting,omitempty"`
 
-	// PMM Server public address.
+	// Postgres1st WatchTower Server public address.
 	PMMPublicAddress *string `json:"pmm_public_address,omitempty"`
 
 	// Enable Azure Discover.
@@ -674,8 +674,8 @@ type ChangeSettingsDefaultBodyDetailsItems0 struct {
 	// used with implementation specific semantics.
 	AtType string `json:"@type,omitempty"`
 
-	// change settings default body details items0
-	ChangeSettingsDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// change settings default body details items0 additional properties
+	ChangeSettingsDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -737,7 +737,7 @@ func (o *ChangeSettingsDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) erro
 			}
 			result[k] = toadd
 		}
-		o.ChangeSettingsDefaultBodyDetailsItems0 = result
+		o.ChangeSettingsDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -785,12 +785,12 @@ func (o ChangeSettingsDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ChangeSettingsDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ChangeSettingsDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ChangeSettingsDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ChangeSettingsDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -934,7 +934,7 @@ func (o *ChangeSettingsOKBody) UnmarshalBinary(b []byte) error {
 }
 
 /*
-ChangeSettingsOKBodySettings Settings represents PMM Server settings.
+ChangeSettingsOKBodySettings Settings represents Postgres1st WatchTower Server settings.
 swagger:model ChangeSettingsOKBodySettings
 */
 type ChangeSettingsOKBodySettings struct {
@@ -962,7 +962,7 @@ type ChangeSettingsOKBodySettings struct {
 	// True if Alerting is enabled.
 	AlertingEnabled bool `json:"alerting_enabled,omitempty"`
 
-	// PMM Server public address.
+	// Postgres1st WatchTower Server public address.
 	PMMPublicAddress string `json:"pmm_public_address,omitempty"`
 
 	// True if Backup Management is enabled.
@@ -992,6 +992,10 @@ type ChangeSettingsOKBodySettings struct {
 
 	// True if OpenManager is enabled.
 	OMEnabled bool `json:"om_enabled,omitempty"`
+
+	// Database service types this deployment accepts, as lowercase model identifiers
+	// (e.g. "postgresql"). Clients use it to hide unsupported types.
+	SupportedServiceTypes []string `json:"supported_service_types"`
 
 	// advisor run intervals
 	AdvisorRunIntervals *ChangeSettingsOKBodySettingsAdvisorRunIntervals `json:"advisor_run_intervals,omitempty"`

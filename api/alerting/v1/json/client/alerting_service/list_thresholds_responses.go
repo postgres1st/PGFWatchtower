@@ -310,8 +310,8 @@ type ListThresholdsDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list thresholds default body details items0
-	ListThresholdsDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list thresholds default body details items0 additional properties
+	ListThresholdsDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListThresholdsDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) erro
 			}
 			result[k] = toadd
 		}
-		o.ListThresholdsDefaultBodyDetailsItems0 = result
+		o.ListThresholdsDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListThresholdsDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ListThresholdsDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListThresholdsDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListThresholdsDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListThresholdsDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -541,14 +541,6 @@ type ListThresholdsOKBodyThresholdsItems0 struct {
 	// Short human-readable parameter summary, as it was when the rule was created.
 	Summary string `json:"summary,omitempty"`
 
-	// ParamUnit represents template parameter unit.
-	//
-	//  - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.
-	//  - PARAM_UNIT_PERCENTAGE: %
-	//  - PARAM_UNIT_SECONDS: s
-	// Enum: ["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]
-	Unit *string `json:"unit,omitempty"`
-
 	// Value the rule falls back to when no override applies.
 	DefaultValue float64 `json:"default_value,omitempty"`
 
@@ -557,6 +549,9 @@ type ListThresholdsOKBodyThresholdsItems0 struct {
 
 	// Whether effective_value comes from an override rather than the default.
 	IsOverridden bool `json:"is_overridden,omitempty"`
+
+	// Target the effective override was set on. Empty when not overridden.
+	Target string `json:"target,omitempty"`
 
 	// ThresholdScope says what a threshold override's target refers to.
 	//
@@ -570,70 +565,30 @@ type ListThresholdsOKBodyThresholdsItems0 struct {
 	// Enum: ["THRESHOLD_SCOPE_UNSPECIFIED","THRESHOLD_SCOPE_NODE","THRESHOLD_SCOPE_SERVICE","THRESHOLD_SCOPE_CLUSTER"]
 	Scope *string `json:"scope,omitempty"`
 
-	// Target the effective override was set on. Empty when not overridden.
-	Target string `json:"target,omitempty"`
+	// ParamUnit represents template parameter unit.
+	//
+	//  - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.
+	//  - PARAM_UNIT_PERCENTAGE: %
+	//  - PARAM_UNIT_SECONDS: s
+	// Enum: ["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]
+	Unit *string `json:"unit,omitempty"`
 }
 
 // Validate validates this list thresholds OK body thresholds items0
 func (o *ListThresholdsOKBodyThresholdsItems0) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateUnit(formats); err != nil {
+	if err := o.validateScope(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateScope(formats); err != nil {
+	if err := o.validateUnit(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var listThresholdsOkBodyThresholdsItems0TypeUnitPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		listThresholdsOkBodyThresholdsItems0TypeUnitPropEnum = append(listThresholdsOkBodyThresholdsItems0TypeUnitPropEnum, v)
-	}
-}
-
-const (
-
-	// ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITUNSPECIFIED captures enum value "PARAM_UNIT_UNSPECIFIED"
-	ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITUNSPECIFIED string = "PARAM_UNIT_UNSPECIFIED"
-
-	// ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITPERCENTAGE captures enum value "PARAM_UNIT_PERCENTAGE"
-	ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITPERCENTAGE string = "PARAM_UNIT_PERCENTAGE"
-
-	// ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITSECONDS captures enum value "PARAM_UNIT_SECONDS"
-	ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITSECONDS string = "PARAM_UNIT_SECONDS"
-)
-
-// prop value enum
-func (o *ListThresholdsOKBodyThresholdsItems0) validateUnitEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, listThresholdsOkBodyThresholdsItems0TypeUnitPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *ListThresholdsOKBodyThresholdsItems0) validateUnit(formats strfmt.Registry) error {
-	if swag.IsZero(o.Unit) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateUnitEnum("unit", "body", *o.Unit); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -679,6 +634,51 @@ func (o *ListThresholdsOKBodyThresholdsItems0) validateScope(formats strfmt.Regi
 
 	// value enum
 	if err := o.validateScopeEnum("scope", "body", *o.Scope); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var listThresholdsOkBodyThresholdsItems0TypeUnitPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		listThresholdsOkBodyThresholdsItems0TypeUnitPropEnum = append(listThresholdsOkBodyThresholdsItems0TypeUnitPropEnum, v)
+	}
+}
+
+const (
+
+	// ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITUNSPECIFIED captures enum value "PARAM_UNIT_UNSPECIFIED"
+	ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITUNSPECIFIED string = "PARAM_UNIT_UNSPECIFIED"
+
+	// ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITPERCENTAGE captures enum value "PARAM_UNIT_PERCENTAGE"
+	ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITPERCENTAGE string = "PARAM_UNIT_PERCENTAGE"
+
+	// ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITSECONDS captures enum value "PARAM_UNIT_SECONDS"
+	ListThresholdsOKBodyThresholdsItems0UnitPARAMUNITSECONDS string = "PARAM_UNIT_SECONDS"
+)
+
+// prop value enum
+func (o *ListThresholdsOKBodyThresholdsItems0) validateUnitEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, listThresholdsOkBodyThresholdsItems0TypeUnitPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *ListThresholdsOKBodyThresholdsItems0) validateUnit(formats strfmt.Registry) error {
+	if swag.IsZero(o.Unit) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateUnitEnum("unit", "body", *o.Unit); err != nil {
 		return err
 	}
 

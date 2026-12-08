@@ -64,7 +64,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -108,6 +108,88 @@
                   "type": "string",
                   "x-order": 2
                 },
+                "agents_info": {
+                  "type": "array",
+                  "items": {
+                    "description": "AgentInfo contains information about Agent managed by pfw-agent.",
+                    "type": "object",
+                    "properties": {
+                      "agent_id": {
+                        "type": "string",
+                        "x-order": 0
+                      },
+                      "listen_port": {
+                        "description": "The current listen port of this Agent (exporter or vmagent).\nZero for other Agent types, or if unknown or not yet supported.",
+                        "type": "integer",
+                        "format": "int64",
+                        "x-order": 3
+                      },
+                      "process_exec_path": {
+                        "type": "string",
+                        "x-order": 4
+                      },
+                      "agent_type": {
+                        "description": "AgentType describes supported Agent types.",
+                        "type": "string",
+                        "default": "AGENT_TYPE_UNSPECIFIED",
+                        "enum": [
+                          "AGENT_TYPE_UNSPECIFIED",
+                          "AGENT_TYPE_PMM_AGENT",
+                          "AGENT_TYPE_VM_AGENT",
+                          "AGENT_TYPE_NODE_EXPORTER",
+                          "AGENT_TYPE_MYSQLD_EXPORTER",
+                          "AGENT_TYPE_MONGODB_EXPORTER",
+                          "AGENT_TYPE_POSTGRES_EXPORTER",
+                          "AGENT_TYPE_PROXYSQL_EXPORTER",
+                          "AGENT_TYPE_VALKEY_EXPORTER",
+                          "AGENT_TYPE_QAN_MYSQL_PERFSCHEMA_AGENT",
+                          "AGENT_TYPE_QAN_MYSQL_SLOWLOG_AGENT",
+                          "AGENT_TYPE_QAN_MONGODB_PROFILER_AGENT",
+                          "AGENT_TYPE_QAN_MONGODB_MONGOLOG_AGENT",
+                          "AGENT_TYPE_QAN_POSTGRESQL_PGSTATEMENTS_AGENT",
+                          "AGENT_TYPE_QAN_POSTGRESQL_PGSTATMONITOR_AGENT",
+                          "AGENT_TYPE_EXTERNAL_EXPORTER",
+                          "AGENT_TYPE_RDS_EXPORTER",
+                          "AGENT_TYPE_AZURE_DATABASE_EXPORTER",
+                          "AGENT_TYPE_NOMAD_AGENT",
+                          "AGENT_TYPE_RTA_MONGODB_AGENT"
+                        ]
+                      },
+                      "status": {
+                        "description": "AgentStatus represents actual Agent status.\n\n - AGENT_STATUS_STARTING: Agent is starting.\n - AGENT_STATUS_INITIALIZATION_ERROR: Agent encountered error when starting.\n - AGENT_STATUS_RUNNING: Agent is running.\n - AGENT_STATUS_WAITING: Agent encountered error and will be restarted automatically soon.\n - AGENT_STATUS_STOPPING: Agent is stopping.\n - AGENT_STATUS_DONE: Agent has been stopped or disabled.\n - AGENT_STATUS_UNKNOWN: Agent is not connected, we don't know anything about it's state.",
+                        "type": "string",
+                        "default": "AGENT_STATUS_UNSPECIFIED",
+                        "enum": [
+                          "AGENT_STATUS_UNSPECIFIED",
+                          "AGENT_STATUS_STARTING",
+                          "AGENT_STATUS_INITIALIZATION_ERROR",
+                          "AGENT_STATUS_RUNNING",
+                          "AGENT_STATUS_WAITING",
+                          "AGENT_STATUS_STOPPING",
+                          "AGENT_STATUS_DONE",
+                          "AGENT_STATUS_UNKNOWN"
+                        ]
+                      }
+                    }
+                  },
+                  "x-order": 4
+                },
+                "config_filepath": {
+                  "description": "Config file path if pfw-agent was started with one.",
+                  "type": "string",
+                  "x-order": 5
+                },
+                "agent_version": {
+                  "description": "Postgres1st WatchTower Agent version.",
+                  "type": "string",
+                  "x-order": 6
+                },
+                "connection_uptime": {
+                  "type": "number",
+                  "format": "float",
+                  "title": "Shows connection uptime in percentage between agent and server",
+                  "x-order": 7
+                },
                 "server_info": {
                   "description": "ServerInfo contains information about the Postgres1st WatchTower Server.",
                   "type": "object",
@@ -142,92 +224,7 @@
                       "type": "string",
                       "x-order": 5
                     }
-                  },
-                  "x-order": 3
-                },
-                "agents_info": {
-                  "type": "array",
-                  "items": {
-                    "description": "AgentInfo contains information about Agent managed by pfw-agent.",
-                    "type": "object",
-                    "properties": {
-                      "agent_id": {
-                        "type": "string",
-                        "x-order": 0
-                      },
-                      "agent_type": {
-                        "description": "AgentType describes supported Agent types.",
-                        "type": "string",
-                        "default": "AGENT_TYPE_UNSPECIFIED",
-                        "enum": [
-                          "AGENT_TYPE_UNSPECIFIED",
-                          "AGENT_TYPE_PMM_AGENT",
-                          "AGENT_TYPE_VM_AGENT",
-                          "AGENT_TYPE_NODE_EXPORTER",
-                          "AGENT_TYPE_MYSQLD_EXPORTER",
-                          "AGENT_TYPE_MONGODB_EXPORTER",
-                          "AGENT_TYPE_POSTGRES_EXPORTER",
-                          "AGENT_TYPE_PROXYSQL_EXPORTER",
-                          "AGENT_TYPE_VALKEY_EXPORTER",
-                          "AGENT_TYPE_QAN_MYSQL_PERFSCHEMA_AGENT",
-                          "AGENT_TYPE_QAN_MYSQL_SLOWLOG_AGENT",
-                          "AGENT_TYPE_QAN_MONGODB_PROFILER_AGENT",
-                          "AGENT_TYPE_QAN_MONGODB_MONGOLOG_AGENT",
-                          "AGENT_TYPE_QAN_POSTGRESQL_PGSTATEMENTS_AGENT",
-                          "AGENT_TYPE_QAN_POSTGRESQL_PGSTATMONITOR_AGENT",
-                          "AGENT_TYPE_EXTERNAL_EXPORTER",
-                          "AGENT_TYPE_RDS_EXPORTER",
-                          "AGENT_TYPE_AZURE_DATABASE_EXPORTER",
-                          "AGENT_TYPE_NOMAD_AGENT",
-                          "AGENT_TYPE_RTA_MONGODB_AGENT"
-                        ],
-                        "x-order": 1
-                      },
-                      "status": {
-                        "description": "AgentStatus represents actual Agent status.\n\n - AGENT_STATUS_STARTING: Agent is starting.\n - AGENT_STATUS_INITIALIZATION_ERROR: Agent encountered error when starting.\n - AGENT_STATUS_RUNNING: Agent is running.\n - AGENT_STATUS_WAITING: Agent encountered error and will be restarted automatically soon.\n - AGENT_STATUS_STOPPING: Agent is stopping.\n - AGENT_STATUS_DONE: Agent has been stopped or disabled.\n - AGENT_STATUS_UNKNOWN: Agent is not connected, we don't know anything about it's state.",
-                        "type": "string",
-                        "default": "AGENT_STATUS_UNSPECIFIED",
-                        "enum": [
-                          "AGENT_STATUS_UNSPECIFIED",
-                          "AGENT_STATUS_STARTING",
-                          "AGENT_STATUS_INITIALIZATION_ERROR",
-                          "AGENT_STATUS_RUNNING",
-                          "AGENT_STATUS_WAITING",
-                          "AGENT_STATUS_STOPPING",
-                          "AGENT_STATUS_DONE",
-                          "AGENT_STATUS_UNKNOWN"
-                        ],
-                        "x-order": 2
-                      },
-                      "listen_port": {
-                        "description": "The current listen port of this Agent (exporter or vmagent).\nZero for other Agent types, or if unknown or not yet supported.",
-                        "type": "integer",
-                        "format": "int64",
-                        "x-order": 3
-                      },
-                      "process_exec_path": {
-                        "type": "string",
-                        "x-order": 4
-                      }
-                    }
-                  },
-                  "x-order": 4
-                },
-                "config_filepath": {
-                  "description": "Config file path if pfw-agent was started with one.",
-                  "type": "string",
-                  "x-order": 5
-                },
-                "agent_version": {
-                  "description": "Postgres1st WatchTower Agent version.",
-                  "type": "string",
-                  "x-order": 6
-                },
-                "connection_uptime": {
-                  "type": "number",
-                  "format": "float",
-                  "title": "Shows connection uptime in percentage between agent and server",
-                  "x-order": 7
+                  }
                 }
               }
             }
@@ -256,7 +253,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -307,6 +304,88 @@
                   "type": "string",
                   "x-order": 2
                 },
+                "agents_info": {
+                  "type": "array",
+                  "items": {
+                    "description": "AgentInfo contains information about Agent managed by pfw-agent.",
+                    "type": "object",
+                    "properties": {
+                      "agent_id": {
+                        "type": "string",
+                        "x-order": 0
+                      },
+                      "listen_port": {
+                        "description": "The current listen port of this Agent (exporter or vmagent).\nZero for other Agent types, or if unknown or not yet supported.",
+                        "type": "integer",
+                        "format": "int64",
+                        "x-order": 3
+                      },
+                      "process_exec_path": {
+                        "type": "string",
+                        "x-order": 4
+                      },
+                      "agent_type": {
+                        "description": "AgentType describes supported Agent types.",
+                        "type": "string",
+                        "default": "AGENT_TYPE_UNSPECIFIED",
+                        "enum": [
+                          "AGENT_TYPE_UNSPECIFIED",
+                          "AGENT_TYPE_PMM_AGENT",
+                          "AGENT_TYPE_VM_AGENT",
+                          "AGENT_TYPE_NODE_EXPORTER",
+                          "AGENT_TYPE_MYSQLD_EXPORTER",
+                          "AGENT_TYPE_MONGODB_EXPORTER",
+                          "AGENT_TYPE_POSTGRES_EXPORTER",
+                          "AGENT_TYPE_PROXYSQL_EXPORTER",
+                          "AGENT_TYPE_VALKEY_EXPORTER",
+                          "AGENT_TYPE_QAN_MYSQL_PERFSCHEMA_AGENT",
+                          "AGENT_TYPE_QAN_MYSQL_SLOWLOG_AGENT",
+                          "AGENT_TYPE_QAN_MONGODB_PROFILER_AGENT",
+                          "AGENT_TYPE_QAN_MONGODB_MONGOLOG_AGENT",
+                          "AGENT_TYPE_QAN_POSTGRESQL_PGSTATEMENTS_AGENT",
+                          "AGENT_TYPE_QAN_POSTGRESQL_PGSTATMONITOR_AGENT",
+                          "AGENT_TYPE_EXTERNAL_EXPORTER",
+                          "AGENT_TYPE_RDS_EXPORTER",
+                          "AGENT_TYPE_AZURE_DATABASE_EXPORTER",
+                          "AGENT_TYPE_NOMAD_AGENT",
+                          "AGENT_TYPE_RTA_MONGODB_AGENT"
+                        ]
+                      },
+                      "status": {
+                        "description": "AgentStatus represents actual Agent status.\n\n - AGENT_STATUS_STARTING: Agent is starting.\n - AGENT_STATUS_INITIALIZATION_ERROR: Agent encountered error when starting.\n - AGENT_STATUS_RUNNING: Agent is running.\n - AGENT_STATUS_WAITING: Agent encountered error and will be restarted automatically soon.\n - AGENT_STATUS_STOPPING: Agent is stopping.\n - AGENT_STATUS_DONE: Agent has been stopped or disabled.\n - AGENT_STATUS_UNKNOWN: Agent is not connected, we don't know anything about it's state.",
+                        "type": "string",
+                        "default": "AGENT_STATUS_UNSPECIFIED",
+                        "enum": [
+                          "AGENT_STATUS_UNSPECIFIED",
+                          "AGENT_STATUS_STARTING",
+                          "AGENT_STATUS_INITIALIZATION_ERROR",
+                          "AGENT_STATUS_RUNNING",
+                          "AGENT_STATUS_WAITING",
+                          "AGENT_STATUS_STOPPING",
+                          "AGENT_STATUS_DONE",
+                          "AGENT_STATUS_UNKNOWN"
+                        ]
+                      }
+                    }
+                  },
+                  "x-order": 4
+                },
+                "config_filepath": {
+                  "description": "Config file path if pfw-agent was started with one.",
+                  "type": "string",
+                  "x-order": 5
+                },
+                "agent_version": {
+                  "description": "Postgres1st WatchTower Agent version.",
+                  "type": "string",
+                  "x-order": 6
+                },
+                "connection_uptime": {
+                  "type": "number",
+                  "format": "float",
+                  "title": "Shows connection uptime in percentage between agent and server",
+                  "x-order": 7
+                },
                 "server_info": {
                   "description": "ServerInfo contains information about the Postgres1st WatchTower Server.",
                   "type": "object",
@@ -341,92 +420,7 @@
                       "type": "string",
                       "x-order": 5
                     }
-                  },
-                  "x-order": 3
-                },
-                "agents_info": {
-                  "type": "array",
-                  "items": {
-                    "description": "AgentInfo contains information about Agent managed by pfw-agent.",
-                    "type": "object",
-                    "properties": {
-                      "agent_id": {
-                        "type": "string",
-                        "x-order": 0
-                      },
-                      "agent_type": {
-                        "description": "AgentType describes supported Agent types.",
-                        "type": "string",
-                        "default": "AGENT_TYPE_UNSPECIFIED",
-                        "enum": [
-                          "AGENT_TYPE_UNSPECIFIED",
-                          "AGENT_TYPE_PMM_AGENT",
-                          "AGENT_TYPE_VM_AGENT",
-                          "AGENT_TYPE_NODE_EXPORTER",
-                          "AGENT_TYPE_MYSQLD_EXPORTER",
-                          "AGENT_TYPE_MONGODB_EXPORTER",
-                          "AGENT_TYPE_POSTGRES_EXPORTER",
-                          "AGENT_TYPE_PROXYSQL_EXPORTER",
-                          "AGENT_TYPE_VALKEY_EXPORTER",
-                          "AGENT_TYPE_QAN_MYSQL_PERFSCHEMA_AGENT",
-                          "AGENT_TYPE_QAN_MYSQL_SLOWLOG_AGENT",
-                          "AGENT_TYPE_QAN_MONGODB_PROFILER_AGENT",
-                          "AGENT_TYPE_QAN_MONGODB_MONGOLOG_AGENT",
-                          "AGENT_TYPE_QAN_POSTGRESQL_PGSTATEMENTS_AGENT",
-                          "AGENT_TYPE_QAN_POSTGRESQL_PGSTATMONITOR_AGENT",
-                          "AGENT_TYPE_EXTERNAL_EXPORTER",
-                          "AGENT_TYPE_RDS_EXPORTER",
-                          "AGENT_TYPE_AZURE_DATABASE_EXPORTER",
-                          "AGENT_TYPE_NOMAD_AGENT",
-                          "AGENT_TYPE_RTA_MONGODB_AGENT"
-                        ],
-                        "x-order": 1
-                      },
-                      "status": {
-                        "description": "AgentStatus represents actual Agent status.\n\n - AGENT_STATUS_STARTING: Agent is starting.\n - AGENT_STATUS_INITIALIZATION_ERROR: Agent encountered error when starting.\n - AGENT_STATUS_RUNNING: Agent is running.\n - AGENT_STATUS_WAITING: Agent encountered error and will be restarted automatically soon.\n - AGENT_STATUS_STOPPING: Agent is stopping.\n - AGENT_STATUS_DONE: Agent has been stopped or disabled.\n - AGENT_STATUS_UNKNOWN: Agent is not connected, we don't know anything about it's state.",
-                        "type": "string",
-                        "default": "AGENT_STATUS_UNSPECIFIED",
-                        "enum": [
-                          "AGENT_STATUS_UNSPECIFIED",
-                          "AGENT_STATUS_STARTING",
-                          "AGENT_STATUS_INITIALIZATION_ERROR",
-                          "AGENT_STATUS_RUNNING",
-                          "AGENT_STATUS_WAITING",
-                          "AGENT_STATUS_STOPPING",
-                          "AGENT_STATUS_DONE",
-                          "AGENT_STATUS_UNKNOWN"
-                        ],
-                        "x-order": 2
-                      },
-                      "listen_port": {
-                        "description": "The current listen port of this Agent (exporter or vmagent).\nZero for other Agent types, or if unknown or not yet supported.",
-                        "type": "integer",
-                        "format": "int64",
-                        "x-order": 3
-                      },
-                      "process_exec_path": {
-                        "type": "string",
-                        "x-order": 4
-                      }
-                    }
-                  },
-                  "x-order": 4
-                },
-                "config_filepath": {
-                  "description": "Config file path if pfw-agent was started with one.",
-                  "type": "string",
-                  "x-order": 5
-                },
-                "agent_version": {
-                  "description": "Postgres1st WatchTower Agent version.",
-                  "type": "string",
-                  "x-order": 6
-                },
-                "connection_uptime": {
-                  "type": "number",
-                  "format": "float",
-                  "title": "Shows connection uptime in percentage between agent and server",
-                  "x-order": 7
+                  }
                 }
               }
             }
@@ -455,7 +449,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }

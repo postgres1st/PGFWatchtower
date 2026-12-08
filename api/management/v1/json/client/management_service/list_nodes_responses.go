@@ -310,8 +310,8 @@ type ListNodesDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list nodes default body details items0
-	ListNodesDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list nodes default body details items0 additional properties
+	ListNodesDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListNodesDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error {
 			}
 			result[k] = toadd
 		}
-		o.ListNodesDefaultBodyDetailsItems0 = result
+		o.ListNodesDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListNodesDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ListNodesDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListNodesDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListNodesDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListNodesDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -573,15 +573,6 @@ type ListNodesOKBodyNodesItems0 struct {
 	// Format: date-time
 	UpdatedAt strfmt.DateTime `json:"updated_at,omitempty"`
 
-	// Node status.
-	//
-	//  - STATUS_UNSPECIFIED: Invalid status.
-	//  - STATUS_UP: The node is up.
-	//  - STATUS_DOWN: The node is down.
-	//  - STATUS_UNKNOWN: The node's status cannot be known (e.g. there are no metrics yet).
-	// Enum: ["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]
-	Status *string `json:"status,omitempty"`
-
 	// List of agents related to this node.
 	Agents []*ListNodesOKBodyNodesItems0AgentsItems0 `json:"agents"`
 
@@ -597,6 +588,15 @@ type ListNodesOKBodyNodesItems0 struct {
 	// True if this node belongs to the internal infrastructure of a PMM deployment
 	// (e.g. the HA persistence layer) and must not host user monitoring workloads.
 	IsPMMInternalNode bool `json:"is_pmm_internal_node,omitempty"`
+
+	// Node status.
+	//
+	//  - STATUS_UNSPECIFIED: Invalid status.
+	//  - STATUS_UP: The node is up.
+	//  - STATUS_DOWN: The node is down.
+	//  - STATUS_UNKNOWN: The node's status cannot be known (e.g. there are no metrics yet).
+	// Enum: ["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]
+	Status *string `json:"status,omitempty"`
 }
 
 // Validate validates this list nodes OK body nodes items0
@@ -611,15 +611,15 @@ func (o *ListNodesOKBodyNodesItems0) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
-	if err := o.validateStatus(formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := o.validateAgents(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if err := o.validateServices(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateStatus(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -647,54 +647,6 @@ func (o *ListNodesOKBodyNodesItems0) validateUpdatedAt(formats strfmt.Registry) 
 	}
 
 	if err := validate.FormatOf("updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-var listNodesOkBodyNodesItems0TypeStatusPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		listNodesOkBodyNodesItems0TypeStatusPropEnum = append(listNodesOkBodyNodesItems0TypeStatusPropEnum, v)
-	}
-}
-
-const (
-
-	// ListNodesOKBodyNodesItems0StatusSTATUSUNSPECIFIED captures enum value "STATUS_UNSPECIFIED"
-	ListNodesOKBodyNodesItems0StatusSTATUSUNSPECIFIED string = "STATUS_UNSPECIFIED"
-
-	// ListNodesOKBodyNodesItems0StatusSTATUSUP captures enum value "STATUS_UP"
-	ListNodesOKBodyNodesItems0StatusSTATUSUP string = "STATUS_UP"
-
-	// ListNodesOKBodyNodesItems0StatusSTATUSDOWN captures enum value "STATUS_DOWN"
-	ListNodesOKBodyNodesItems0StatusSTATUSDOWN string = "STATUS_DOWN"
-
-	// ListNodesOKBodyNodesItems0StatusSTATUSUNKNOWN captures enum value "STATUS_UNKNOWN"
-	ListNodesOKBodyNodesItems0StatusSTATUSUNKNOWN string = "STATUS_UNKNOWN"
-)
-
-// prop value enum
-func (o *ListNodesOKBodyNodesItems0) validateStatusEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, listNodesOkBodyNodesItems0TypeStatusPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *ListNodesOKBodyNodesItems0) validateStatus(formats strfmt.Registry) error {
-	if swag.IsZero(o.Status) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
 		return err
 	}
 
@@ -756,6 +708,54 @@ func (o *ListNodesOKBodyNodesItems0) validateServices(formats strfmt.Registry) e
 			}
 		}
 
+	}
+
+	return nil
+}
+
+var listNodesOkBodyNodesItems0TypeStatusPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		listNodesOkBodyNodesItems0TypeStatusPropEnum = append(listNodesOkBodyNodesItems0TypeStatusPropEnum, v)
+	}
+}
+
+const (
+
+	// ListNodesOKBodyNodesItems0StatusSTATUSUNSPECIFIED captures enum value "STATUS_UNSPECIFIED"
+	ListNodesOKBodyNodesItems0StatusSTATUSUNSPECIFIED string = "STATUS_UNSPECIFIED"
+
+	// ListNodesOKBodyNodesItems0StatusSTATUSUP captures enum value "STATUS_UP"
+	ListNodesOKBodyNodesItems0StatusSTATUSUP string = "STATUS_UP"
+
+	// ListNodesOKBodyNodesItems0StatusSTATUSDOWN captures enum value "STATUS_DOWN"
+	ListNodesOKBodyNodesItems0StatusSTATUSDOWN string = "STATUS_DOWN"
+
+	// ListNodesOKBodyNodesItems0StatusSTATUSUNKNOWN captures enum value "STATUS_UNKNOWN"
+	ListNodesOKBodyNodesItems0StatusSTATUSUNKNOWN string = "STATUS_UNKNOWN"
+)
+
+// prop value enum
+func (o *ListNodesOKBodyNodesItems0) validateStatusEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, listNodesOkBodyNodesItems0TypeStatusPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *ListNodesOKBodyNodesItems0) validateStatus(formats strfmt.Registry) error {
+	if swag.IsZero(o.Status) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
+		return err
 	}
 
 	return nil

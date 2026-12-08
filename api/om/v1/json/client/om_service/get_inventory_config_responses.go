@@ -310,8 +310,8 @@ type GetInventoryConfigDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// get inventory config default body details items0
-	GetInventoryConfigDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// get inventory config default body details items0 additional properties
+	GetInventoryConfigDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *GetInventoryConfigDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) 
 			}
 			result[k] = toadd
 		}
-		o.GetInventoryConfigDefaultBodyDetailsItems0 = result
+		o.GetInventoryConfigDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o GetInventoryConfigDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error
 		return nil, err
 	}
 
-	if len(o.GetInventoryConfigDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.GetInventoryConfigDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.GetInventoryConfigDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.GetInventoryConfigDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -542,6 +542,16 @@ type GetInventoryConfigOKBodySettingsItems0 struct {
 	// names it, so this contract does not get to enumerate the possibilities.
 	Type string `json:"type,omitempty"`
 
+	// Whether an override is in effect, which is how "why is it set to this" is
+	// answerable without also reading the deployment's configuration file.
+	HasOverride bool `json:"has_override,omitempty"`
+
+	// Whether to hide it behind an "advanced" disclosure.
+	IsAdvanced bool `json:"is_advanced,omitempty"`
+
+	// The field's documentation, where it has any.
+	Description *string `json:"description,omitempty"`
+
 	// SettingReload is how a configuration field may be overridden, if at all.
 	//
 	// Mirrors the app's own three-valued classification rather than collapsing it to
@@ -558,16 +568,6 @@ type GetInventoryConfigOKBodySettingsItems0 struct {
 	//  - SETTING_RELOAD_NOT_OVERRIDABLE: Not overridable at all: YAML and environment variables remain the only sources.
 	// Enum: ["SETTING_RELOAD_UNSPECIFIED","SETTING_RELOAD_HOT","SETTING_RELOAD_NESTED_ONLY","SETTING_RELOAD_NOT_OVERRIDABLE"]
 	Reload *string `json:"reload,omitempty"`
-
-	// Whether an override is in effect, which is how "why is it set to this" is
-	// answerable without also reading the deployment's configuration file.
-	HasOverride bool `json:"has_override,omitempty"`
-
-	// Whether to hide it behind an "advanced" disclosure.
-	IsAdvanced bool `json:"is_advanced,omitempty"`
-
-	// The field's documentation, where it has any.
-	Description *string `json:"description,omitempty"`
 }
 
 // Validate validates this get inventory config OK body settings items0

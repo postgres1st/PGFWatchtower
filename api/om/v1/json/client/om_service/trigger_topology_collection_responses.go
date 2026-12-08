@@ -310,8 +310,8 @@ type TriggerTopologyCollectionDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// trigger topology collection default body details items0
-	TriggerTopologyCollectionDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// trigger topology collection default body details items0 additional properties
+	TriggerTopologyCollectionDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *TriggerTopologyCollectionDefaultBodyDetailsItems0) UnmarshalJSON(data [
 			}
 			result[k] = toadd
 		}
-		o.TriggerTopologyCollectionDefaultBodyDetailsItems0 = result
+		o.TriggerTopologyCollectionDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o TriggerTopologyCollectionDefaultBodyDetailsItems0) MarshalJSON() ([]byte
 		return nil, err
 	}
 
-	if len(o.TriggerTopologyCollectionDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.TriggerTopologyCollectionDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.TriggerTopologyCollectionDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.TriggerTopologyCollectionDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -421,6 +421,10 @@ type TriggerTopologyCollectionOKBody struct {
 	// The run's ID.
 	RunID string `json:"run_id,omitempty"`
 
+	// When the run began.
+	// Format: date-time
+	StartTime strfmt.DateTime `json:"start_time,omitempty"`
+
 	// RunStatus is how a run ended, for both kinds of run.
 	//
 	// Shared by the topology collection pass and the inventory refresh deliberately: the two
@@ -443,27 +447,35 @@ type TriggerTopologyCollectionOKBody struct {
 	// recorded, so this status never applies to it.
 	// Enum: ["RUN_STATUS_UNSPECIFIED","RUN_STATUS_RUNNING","RUN_STATUS_SUCCESS","RUN_STATUS_PARTIAL","RUN_STATUS_FAILED","RUN_STATUS_SKIPPED"]
 	Status *string `json:"status,omitempty"`
-
-	// When the run began.
-	// Format: date-time
-	StartTime strfmt.DateTime `json:"start_time,omitempty"`
 }
 
 // Validate validates this trigger topology collection OK body
 func (o *TriggerTopologyCollectionOKBody) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateStatus(formats); err != nil {
+	if err := o.validateStartTime(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateStartTime(formats); err != nil {
+	if err := o.validateStatus(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *TriggerTopologyCollectionOKBody) validateStartTime(formats strfmt.Registry) error {
+	if swag.IsZero(o.StartTime) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("triggerTopologyCollectionOk"+"."+"start_time", "body", "date-time", o.StartTime.String(), formats); err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -515,18 +527,6 @@ func (o *TriggerTopologyCollectionOKBody) validateStatus(formats strfmt.Registry
 
 	// value enum
 	if err := o.validateStatusEnum("triggerTopologyCollectionOk"+"."+"status", "body", *o.Status); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *TriggerTopologyCollectionOKBody) validateStartTime(formats strfmt.Registry) error {
-	if swag.IsZero(o.StartTime) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("triggerTopologyCollectionOk"+"."+"start_time", "body", "date-time", o.StartTime.String(), formats); err != nil {
 		return err
 	}
 

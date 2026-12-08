@@ -208,10 +208,6 @@ type CreateRuleBody struct {
 	// Rule duration. Should be set.
 	For string `json:"for,omitempty"`
 
-	// Severity represents severity level of the check result or alert.
-	// Enum: ["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]
-	Severity *string `json:"severity,omitempty"`
-
 	// All custom labels to add or remove (with empty values) to default labels from template.
 	CustomLabels map[string]string `json:"custom_labels,omitempty"`
 
@@ -220,6 +216,10 @@ type CreateRuleBody struct {
 
 	// Evaluation Interval
 	Interval string `json:"interval,omitempty"`
+
+	// Severity represents severity level of the check result or alert.
+	// Enum: ["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]
+	Severity *string `json:"severity,omitempty"`
 }
 
 // Validate validates this create rule body
@@ -230,11 +230,11 @@ func (o *CreateRuleBody) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
-	if err := o.validateSeverity(formats); err != nil {
+	if err := o.validateFilters(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateFilters(formats); err != nil {
+	if err := o.validateSeverity(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -263,6 +263,36 @@ func (o *CreateRuleBody) validateParams(formats strfmt.Registry) error {
 				ce := new(errors.CompositeError)
 				if stderrors.As(err, &ce) {
 					return ce.ValidateName("body" + "." + "params" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
+func (o *CreateRuleBody) validateFilters(formats strfmt.Registry) error {
+	if swag.IsZero(o.Filters) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(o.Filters); i++ {
+		if swag.IsZero(o.Filters[i]) { // not required
+			continue
+		}
+
+		if o.Filters[i] != nil {
+			if err := o.Filters[i].Validate(formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("body" + "." + "filters" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("body" + "." + "filters" + "." + strconv.Itoa(i))
 				}
 
 				return err
@@ -332,36 +362,6 @@ func (o *CreateRuleBody) validateSeverity(formats strfmt.Registry) error {
 	// value enum
 	if err := o.validateSeverityEnum("body"+"."+"severity", "body", *o.Severity); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *CreateRuleBody) validateFilters(formats strfmt.Registry) error {
-	if swag.IsZero(o.Filters) { // not required
-		return nil
-	}
-
-	for i := 0; i < len(o.Filters); i++ {
-		if swag.IsZero(o.Filters[i]) { // not required
-			continue
-		}
-
-		if o.Filters[i] != nil {
-			if err := o.Filters[i].Validate(formats); err != nil {
-				ve := new(errors.Validation)
-				if stderrors.As(err, &ve) {
-					return ve.ValidateName("body" + "." + "filters" + "." + strconv.Itoa(i))
-				}
-				ce := new(errors.CompositeError)
-				if stderrors.As(err, &ce) {
-					return ce.ValidateName("body" + "." + "filters" + "." + strconv.Itoa(i))
-				}
-
-				return err
-			}
-		}
-
 	}
 
 	return nil
@@ -580,8 +580,8 @@ type CreateRuleDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// create rule default body details items0
-	CreateRuleDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// create rule default body details items0 additional properties
+	CreateRuleDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -616,7 +616,7 @@ func (o *CreateRuleDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error {
 			}
 			result[k] = toadd
 		}
-		o.CreateRuleDefaultBodyDetailsItems0 = result
+		o.CreateRuleDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -637,12 +637,12 @@ func (o CreateRuleDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.CreateRuleDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.CreateRuleDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.CreateRuleDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.CreateRuleDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -728,15 +728,15 @@ CreateRuleParamsBodyFiltersItems0 Filter represents a single filter condition.
 swagger:model CreateRuleParamsBodyFiltersItems0
 */
 type CreateRuleParamsBodyFiltersItems0 struct {
-	// FilterType represents filter matching type.
-	// Enum: ["FILTER_TYPE_UNSPECIFIED","FILTER_TYPE_MATCH","FILTER_TYPE_MISMATCH"]
-	Type *string `json:"type,omitempty"`
-
 	// label
 	Label string `json:"label,omitempty"`
 
 	// regexp
 	Regexp string `json:"regexp,omitempty"`
+
+	// FilterType represents filter matching type.
+	// Enum: ["FILTER_TYPE_UNSPECIFIED","FILTER_TYPE_MATCH","FILTER_TYPE_MISMATCH"]
+	Type *string `json:"type,omitempty"`
 }
 
 // Validate validates this create rule params body filters items0
@@ -829,10 +829,6 @@ type CreateRuleParamsBodyParamsItems0 struct {
 	// Machine-readable name (ID) that is used in expression.
 	Name string `json:"name,omitempty"`
 
-	// ParamType represents template parameter type.
-	// Enum: ["PARAM_TYPE_UNSPECIFIED","PARAM_TYPE_BOOL","PARAM_TYPE_FLOAT","PARAM_TYPE_STRING"]
-	Type *string `json:"type,omitempty"`
-
 	// Bool value.
 	Bool bool `json:"bool,omitempty"`
 
@@ -841,6 +837,10 @@ type CreateRuleParamsBodyParamsItems0 struct {
 
 	// String value.
 	String string `json:"string,omitempty"`
+
+	// ParamType represents template parameter type.
+	// Enum: ["PARAM_TYPE_UNSPECIFIED","PARAM_TYPE_BOOL","PARAM_TYPE_FLOAT","PARAM_TYPE_STRING"]
+	Type *string `json:"type,omitempty"`
 }
 
 // Validate validates this create rule params body params items0

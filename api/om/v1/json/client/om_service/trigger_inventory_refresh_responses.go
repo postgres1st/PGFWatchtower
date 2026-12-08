@@ -356,8 +356,8 @@ type TriggerInventoryRefreshDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// trigger inventory refresh default body details items0
-	TriggerInventoryRefreshDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// trigger inventory refresh default body details items0 additional properties
+	TriggerInventoryRefreshDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -392,7 +392,7 @@ func (o *TriggerInventoryRefreshDefaultBodyDetailsItems0) UnmarshalJSON(data []b
 			}
 			result[k] = toadd
 		}
-		o.TriggerInventoryRefreshDefaultBodyDetailsItems0 = result
+		o.TriggerInventoryRefreshDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -413,12 +413,12 @@ func (o TriggerInventoryRefreshDefaultBodyDetailsItems0) MarshalJSON() ([]byte, 
 		return nil, err
 	}
 
-	if len(o.TriggerInventoryRefreshDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.TriggerInventoryRefreshDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.TriggerInventoryRefreshDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.TriggerInventoryRefreshDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -471,6 +471,13 @@ type TriggerInventoryRefreshOKBody struct {
 	// The run's ID, to follow with GetInventoryRun.
 	RunID string `json:"run_id,omitempty"`
 
+	// When it began.
+	// Format: date-time
+	StartTime strfmt.DateTime `json:"start_time,omitempty"`
+
+	// The hosts it will refresh. Empty means the whole estate.
+	Scope []string `json:"scope"`
+
 	// RunStatus is how a run ended, for both kinds of run.
 	//
 	// Shared by the topology collection pass and the inventory refresh deliberately: the two
@@ -493,30 +500,35 @@ type TriggerInventoryRefreshOKBody struct {
 	// recorded, so this status never applies to it.
 	// Enum: ["RUN_STATUS_UNSPECIFIED","RUN_STATUS_RUNNING","RUN_STATUS_SUCCESS","RUN_STATUS_PARTIAL","RUN_STATUS_FAILED","RUN_STATUS_SKIPPED"]
 	Status *string `json:"status,omitempty"`
-
-	// When it began.
-	// Format: date-time
-	StartTime strfmt.DateTime `json:"start_time,omitempty"`
-
-	// The hosts it will refresh. Empty means the whole estate.
-	Scope []string `json:"scope"`
 }
 
 // Validate validates this trigger inventory refresh OK body
 func (o *TriggerInventoryRefreshOKBody) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateStatus(formats); err != nil {
+	if err := o.validateStartTime(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateStartTime(formats); err != nil {
+	if err := o.validateStatus(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *TriggerInventoryRefreshOKBody) validateStartTime(formats strfmt.Registry) error {
+	if swag.IsZero(o.StartTime) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("triggerInventoryRefreshOk"+"."+"start_time", "body", "date-time", o.StartTime.String(), formats); err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -568,18 +580,6 @@ func (o *TriggerInventoryRefreshOKBody) validateStatus(formats strfmt.Registry) 
 
 	// value enum
 	if err := o.validateStatusEnum("triggerInventoryRefreshOk"+"."+"status", "body", *o.Status); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *TriggerInventoryRefreshOKBody) validateStartTime(formats strfmt.Registry) error {
-	if swag.IsZero(o.StartTime) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("triggerInventoryRefreshOk"+"."+"start_time", "body", "date-time", o.StartTime.String(), formats); err != nil {
 		return err
 	}
 

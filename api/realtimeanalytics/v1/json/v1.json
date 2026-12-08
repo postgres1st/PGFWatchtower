@@ -151,8 +151,7 @@
                             "type": "string",
                             "x-order": 7
                           }
-                        },
-                        "x-order": 8
+                        }
                       }
                     }
                   },
@@ -185,7 +184,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -324,7 +323,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -399,8 +398,7 @@
                           "SESSION_STATUS_ERROR",
                           "SESSION_STATUS_RUNNING",
                           "SESSION_STATUS_DOWN"
-                        ],
-                        "x-order": 5
+                        ]
                       }
                     }
                   },
@@ -433,7 +431,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -516,11 +514,9 @@
                         "SESSION_STATUS_ERROR",
                         "SESSION_STATUS_RUNNING",
                         "SESSION_STATUS_DOWN"
-                      ],
-                      "x-order": 5
+                      ]
                     }
-                  },
-                  "x-order": 0
+                  }
                 }
               }
             }
@@ -549,7 +545,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -618,7 +614,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }

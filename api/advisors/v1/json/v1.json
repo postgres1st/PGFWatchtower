@@ -86,6 +86,16 @@
                               "type": "string",
                               "x-order": 3
                             },
+                            "family": {
+                              "type": "string",
+                              "default": "ADVISOR_CHECK_FAMILY_UNSPECIFIED",
+                              "enum": [
+                                "ADVISOR_CHECK_FAMILY_UNSPECIFIED",
+                                "ADVISOR_CHECK_FAMILY_MYSQL",
+                                "ADVISOR_CHECK_FAMILY_POSTGRESQL",
+                                "ADVISOR_CHECK_FAMILY_MONGODB"
+                              ]
+                            },
                             "interval": {
                               "description": "AdvisorCheckInterval represents possible execution interval values for checks.",
                               "type": "string",
@@ -95,19 +105,7 @@
                                 "ADVISOR_CHECK_INTERVAL_STANDARD",
                                 "ADVISOR_CHECK_INTERVAL_FREQUENT",
                                 "ADVISOR_CHECK_INTERVAL_RARE"
-                              ],
-                              "x-order": 4
-                            },
-                            "family": {
-                              "type": "string",
-                              "default": "ADVISOR_CHECK_FAMILY_UNSPECIFIED",
-                              "enum": [
-                                "ADVISOR_CHECK_FAMILY_UNSPECIFIED",
-                                "ADVISOR_CHECK_FAMILY_MYSQL",
-                                "ADVISOR_CHECK_FAMILY_POSTGRESQL",
-                                "ADVISOR_CHECK_FAMILY_MONGODB"
-                              ],
-                              "x-order": 5
+                              ]
                             }
                           }
                         },
@@ -144,7 +142,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -194,6 +192,16 @@
                         "type": "string",
                         "x-order": 3
                       },
+                      "family": {
+                        "type": "string",
+                        "default": "ADVISOR_CHECK_FAMILY_UNSPECIFIED",
+                        "enum": [
+                          "ADVISOR_CHECK_FAMILY_UNSPECIFIED",
+                          "ADVISOR_CHECK_FAMILY_MYSQL",
+                          "ADVISOR_CHECK_FAMILY_POSTGRESQL",
+                          "ADVISOR_CHECK_FAMILY_MONGODB"
+                        ]
+                      },
                       "interval": {
                         "description": "AdvisorCheckInterval represents possible execution interval values for checks.",
                         "type": "string",
@@ -203,19 +211,7 @@
                           "ADVISOR_CHECK_INTERVAL_STANDARD",
                           "ADVISOR_CHECK_INTERVAL_FREQUENT",
                           "ADVISOR_CHECK_INTERVAL_RARE"
-                        ],
-                        "x-order": 4
-                      },
-                      "family": {
-                        "type": "string",
-                        "default": "ADVISOR_CHECK_FAMILY_UNSPECIFIED",
-                        "enum": [
-                          "ADVISOR_CHECK_FAMILY_UNSPECIFIED",
-                          "ADVISOR_CHECK_FAMILY_MYSQL",
-                          "ADVISOR_CHECK_FAMILY_POSTGRESQL",
-                          "ADVISOR_CHECK_FAMILY_MONGODB"
-                        ],
-                        "x-order": 5
+                        ]
                       }
                     }
                   },
@@ -248,7 +244,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -321,23 +317,6 @@
                         "type": "string",
                         "x-order": 1
                       },
-                      "severity": {
-                        "description": "Severity represents severity level of the check result or alert.",
-                        "type": "string",
-                        "default": "SEVERITY_UNSPECIFIED",
-                        "enum": [
-                          "SEVERITY_UNSPECIFIED",
-                          "SEVERITY_EMERGENCY",
-                          "SEVERITY_ALERT",
-                          "SEVERITY_CRITICAL",
-                          "SEVERITY_ERROR",
-                          "SEVERITY_WARNING",
-                          "SEVERITY_NOTICE",
-                          "SEVERITY_INFO",
-                          "SEVERITY_DEBUG"
-                        ],
-                        "x-order": 2
-                      },
                       "labels": {
                         "type": "object",
                         "additionalProperties": {
@@ -369,6 +348,22 @@
                         "type": "boolean",
                         "title": "Silence status of the check result",
                         "x-order": 8
+                      },
+                      "severity": {
+                        "description": "Severity represents severity level of the check result or alert.",
+                        "type": "string",
+                        "default": "SEVERITY_UNSPECIFIED",
+                        "enum": [
+                          "SEVERITY_UNSPECIFIED",
+                          "SEVERITY_EMERGENCY",
+                          "SEVERITY_ALERT",
+                          "SEVERITY_CRITICAL",
+                          "SEVERITY_ERROR",
+                          "SEVERITY_WARNING",
+                          "SEVERITY_NOTICE",
+                          "SEVERITY_INFO",
+                          "SEVERITY_DEBUG"
+                        ]
                       }
                     }
                   },
@@ -401,7 +396,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -452,8 +447,7 @@
                           "ADVISOR_CHECK_INTERVAL_STANDARD",
                           "ADVISOR_CHECK_INTERVAL_FREQUENT",
                           "ADVISOR_CHECK_INTERVAL_RARE"
-                        ],
-                        "x-order": 2
+                        ]
                       }
                     }
                   },
@@ -494,7 +488,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -563,7 +557,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -680,7 +674,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }

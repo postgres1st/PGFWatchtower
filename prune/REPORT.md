@@ -2,21 +2,14 @@
 
 Written by scripts/prune-non-postgres.sh. Reviewers: read this before approving a sync PR.
 
-Removed in this run: 5 path(s).
-
-```
-.github/workflows/agent-ami-factory.yml
-.github/workflows/claude.yml
-build/packer/ansible/requirements.yml
-build/packer/scripts/check.sh
-build/packer/smoke/smoke.pkr.hcl
-```
+Removed in this run: 0 path(s).
 
 Matched by prune/paths.txt but kept by prune/keep.txt:
 
 ```
 .github/workflows/admin-tests.yml
 .github/workflows/agent-tests.yml
+.github/workflows/api-regen.yml
 .github/workflows/cve-watch.yml
 .github/workflows/dashboards-tests.yml
 .github/workflows/go-build.yml

@@ -455,7 +455,7 @@ func (a *Client) Readiness(params *ReadinessParams, opts ...ClientOption) (*Read
 /*
 UpdateStatus updates status
 
-Returns PMM Server initialization status.
+Returns Postgres1st WatchTower Server initialization status.
 */
 func (a *Client) UpdateStatus(params *UpdateStatusParams, opts ...ClientOption) (*UpdateStatusOK, error) {
 	// NOTE: parameters are not validated before sending

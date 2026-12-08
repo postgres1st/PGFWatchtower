@@ -471,8 +471,8 @@ type GetQueryExampleDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// get query example default body details items0
-	GetQueryExampleDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// get query example default body details items0 additional properties
+	GetQueryExampleDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -507,7 +507,7 @@ func (o *GetQueryExampleDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) err
 			}
 			result[k] = toadd
 		}
-		o.GetQueryExampleDefaultBodyDetailsItems0 = result
+		o.GetQueryExampleDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -528,12 +528,12 @@ func (o GetQueryExampleDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.GetQueryExampleDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.GetQueryExampleDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.GetQueryExampleDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.GetQueryExampleDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -693,10 +693,6 @@ type GetQueryExampleOKBodyQueryExamplesItems0 struct {
 	// example
 	Example string `json:"example,omitempty"`
 
-	// ExampleType is a type of query example selected for this query class in given period of time.
-	// Enum: ["EXAMPLE_TYPE_UNSPECIFIED","EXAMPLE_TYPE_RANDOM","EXAMPLE_TYPE_SLOWEST","EXAMPLE_TYPE_FASTEST","EXAMPLE_TYPE_WITH_ERROR"]
-	ExampleType *string `json:"example_type,omitempty"`
-
 	// is truncated
 	IsTruncated int64 `json:"is_truncated,omitempty"`
 
@@ -723,6 +719,10 @@ type GetQueryExampleOKBodyQueryExamplesItems0 struct {
 
 	// tables
 	Tables []string `json:"tables"`
+
+	// ExampleType is a type of query example selected for this query class in given period of time.
+	// Enum: ["EXAMPLE_TYPE_UNSPECIFIED","EXAMPLE_TYPE_RANDOM","EXAMPLE_TYPE_SLOWEST","EXAMPLE_TYPE_FASTEST","EXAMPLE_TYPE_WITH_ERROR"]
+	ExampleType *string `json:"example_type,omitempty"`
 }
 
 // Validate validates this get query example OK body query examples items0

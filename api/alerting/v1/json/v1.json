@@ -62,18 +62,6 @@
                         "type": "string",
                         "x-order": 0
                       },
-                      "type": {
-                        "description": "ParamType represents template parameter type.",
-                        "type": "string",
-                        "default": "PARAM_TYPE_UNSPECIFIED",
-                        "enum": [
-                          "PARAM_TYPE_UNSPECIFIED",
-                          "PARAM_TYPE_BOOL",
-                          "PARAM_TYPE_FLOAT",
-                          "PARAM_TYPE_STRING"
-                        ],
-                        "x-order": 1
-                      },
                       "bool": {
                         "description": "Bool value.",
                         "type": "boolean",
@@ -89,6 +77,17 @@
                         "description": "String value.",
                         "type": "string",
                         "x-order": 4
+                      },
+                      "type": {
+                        "description": "ParamType represents template parameter type.",
+                        "type": "string",
+                        "default": "PARAM_TYPE_UNSPECIFIED",
+                        "enum": [
+                          "PARAM_TYPE_UNSPECIFIED",
+                          "PARAM_TYPE_BOOL",
+                          "PARAM_TYPE_FLOAT",
+                          "PARAM_TYPE_STRING"
+                        ]
                       }
                     }
                   },
@@ -98,23 +97,6 @@
                   "description": "Rule duration. Should be set.",
                   "type": "string",
                   "x-order": 5
-                },
-                "severity": {
-                  "description": "Severity represents severity level of the check result or alert.",
-                  "type": "string",
-                  "default": "SEVERITY_UNSPECIFIED",
-                  "enum": [
-                    "SEVERITY_UNSPECIFIED",
-                    "SEVERITY_EMERGENCY",
-                    "SEVERITY_ALERT",
-                    "SEVERITY_CRITICAL",
-                    "SEVERITY_ERROR",
-                    "SEVERITY_WARNING",
-                    "SEVERITY_NOTICE",
-                    "SEVERITY_INFO",
-                    "SEVERITY_DEBUG"
-                  ],
-                  "x-order": 6
                 },
                 "custom_labels": {
                   "description": "All custom labels to add or remove (with empty values) to default labels from template.",
@@ -131,6 +113,14 @@
                     "description": "Filter represents a single filter condition.",
                     "type": "object",
                     "properties": {
+                      "label": {
+                        "type": "string",
+                        "x-order": 1
+                      },
+                      "regexp": {
+                        "type": "string",
+                        "x-order": 2
+                      },
                       "type": {
                         "description": "FilterType represents filter matching type.",
                         "type": "string",
@@ -139,16 +129,7 @@
                           "FILTER_TYPE_UNSPECIFIED",
                           "FILTER_TYPE_MATCH",
                           "FILTER_TYPE_MISMATCH"
-                        ],
-                        "x-order": 0
-                      },
-                      "label": {
-                        "type": "string",
-                        "x-order": 1
-                      },
-                      "regexp": {
-                        "type": "string",
-                        "x-order": 2
+                        ]
                       }
                     }
                   },
@@ -158,6 +139,22 @@
                   "type": "string",
                   "title": "Evaluation Interval",
                   "x-order": 9
+                },
+                "severity": {
+                  "description": "Severity represents severity level of the check result or alert.",
+                  "type": "string",
+                  "default": "SEVERITY_UNSPECIFIED",
+                  "enum": [
+                    "SEVERITY_UNSPECIFIED",
+                    "SEVERITY_EMERGENCY",
+                    "SEVERITY_ALERT",
+                    "SEVERITY_CRITICAL",
+                    "SEVERITY_ERROR",
+                    "SEVERITY_WARNING",
+                    "SEVERITY_NOTICE",
+                    "SEVERITY_INFO",
+                    "SEVERITY_DEBUG"
+                  ]
                 }
               }
             }
@@ -201,7 +198,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -297,28 +294,10 @@
                               "type": "string",
                               "x-order": 1
                             },
-                            "unit": {
-                              "description": "ParamUnit represents template parameter unit.\n\n - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.\n - PARAM_UNIT_PERCENTAGE: %\n - PARAM_UNIT_SECONDS: s",
-                              "type": "string",
-                              "default": "PARAM_UNIT_UNSPECIFIED",
-                              "enum": [
-                                "PARAM_UNIT_UNSPECIFIED",
-                                "PARAM_UNIT_PERCENTAGE",
-                                "PARAM_UNIT_SECONDS"
-                              ],
-                              "x-order": 2
-                            },
-                            "type": {
-                              "description": "ParamType represents template parameter type.",
-                              "type": "string",
-                              "default": "PARAM_TYPE_UNSPECIFIED",
-                              "enum": [
-                                "PARAM_TYPE_UNSPECIFIED",
-                                "PARAM_TYPE_BOOL",
-                                "PARAM_TYPE_FLOAT",
-                                "PARAM_TYPE_STRING"
-                              ],
-                              "x-order": 3
+                            "overridable": {
+                              "description": "Whether this parameter's threshold can be overridden per target without editing the\nrule. Only set for templates that support it; the scopes it may be set at are\nreported per rule by ListThresholds.",
+                              "type": "boolean",
+                              "x-order": 7
                             },
                             "bool": {
                               "description": "BoolParamDefinition represents boolean parameter's default value.",
@@ -329,8 +308,7 @@
                                   "x-nullable": true,
                                   "x-order": 0
                                 }
-                              },
-                              "x-order": 4
+                              }
                             },
                             "float": {
                               "description": "FloatParamDefinition represents float parameter's default value and valid range.",
@@ -357,8 +335,7 @@
                                   "x-nullable": true,
                                   "x-order": 2
                                 }
-                              },
-                              "x-order": 5
+                              }
                             },
                             "string": {
                               "description": "StringParamDefinition represents string parameter's default value.",
@@ -370,13 +347,28 @@
                                   "x-nullable": true,
                                   "x-order": 0
                                 }
-                              },
-                              "x-order": 6
+                              }
                             },
-                            "overridable": {
-                              "description": "Whether this parameter's threshold can be overridden per target without editing the\nrule. Only set for templates that support it; the scopes it may be set at are\nreported per rule by ListThresholds.",
-                              "type": "boolean",
-                              "x-order": 7
+                            "type": {
+                              "description": "ParamType represents template parameter type.",
+                              "type": "string",
+                              "default": "PARAM_TYPE_UNSPECIFIED",
+                              "enum": [
+                                "PARAM_TYPE_UNSPECIFIED",
+                                "PARAM_TYPE_BOOL",
+                                "PARAM_TYPE_FLOAT",
+                                "PARAM_TYPE_STRING"
+                              ]
+                            },
+                            "unit": {
+                              "description": "ParamUnit represents template parameter unit.\n\n - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.\n - PARAM_UNIT_PERCENTAGE: %\n - PARAM_UNIT_SECONDS: s",
+                              "type": "string",
+                              "default": "PARAM_UNIT_UNSPECIFIED",
+                              "enum": [
+                                "PARAM_UNIT_UNSPECIFIED",
+                                "PARAM_UNIT_PERCENTAGE",
+                                "PARAM_UNIT_SECONDS"
+                              ]
                             }
                           }
                         },
@@ -386,23 +378,6 @@
                         "description": "Default duration value.",
                         "type": "string",
                         "x-order": 4
-                      },
-                      "severity": {
-                        "description": "Severity represents severity level of the check result or alert.",
-                        "type": "string",
-                        "default": "SEVERITY_UNSPECIFIED",
-                        "enum": [
-                          "SEVERITY_UNSPECIFIED",
-                          "SEVERITY_EMERGENCY",
-                          "SEVERITY_ALERT",
-                          "SEVERITY_CRITICAL",
-                          "SEVERITY_ERROR",
-                          "SEVERITY_WARNING",
-                          "SEVERITY_NOTICE",
-                          "SEVERITY_INFO",
-                          "SEVERITY_DEBUG"
-                        ],
-                        "x-order": 5
                       },
                       "labels": {
                         "description": "Labels.",
@@ -419,19 +394,6 @@
                           "type": "string"
                         },
                         "x-order": 7
-                      },
-                      "source": {
-                        "description": "TemplateSource defines template source.\n\n - TEMPLATE_SOURCE_BUILT_IN: Template that is shipped with Postgres1st WatchTower Server releases.\n - TEMPLATE_SOURCE_SAAS: Template that is downloaded from check.percona.com.\n - TEMPLATE_SOURCE_USER_FILE: Templated loaded from user-suplied file.\n - TEMPLATE_SOURCE_USER_API: Templated created via API.",
-                        "type": "string",
-                        "default": "TEMPLATE_SOURCE_UNSPECIFIED",
-                        "enum": [
-                          "TEMPLATE_SOURCE_UNSPECIFIED",
-                          "TEMPLATE_SOURCE_BUILT_IN",
-                          "TEMPLATE_SOURCE_SAAS",
-                          "TEMPLATE_SOURCE_USER_FILE",
-                          "TEMPLATE_SOURCE_USER_API"
-                        ],
-                        "x-order": 8
                       },
                       "created_at": {
                         "description": "Template creation time. Empty for built-in and SaaS templates.",
@@ -495,6 +457,34 @@
                         "description": "Reference ID of the step used as the alert condition (e.g. \"C\"). Empty for single-expression templates.",
                         "type": "string",
                         "x-order": 13
+                      },
+                      "severity": {
+                        "description": "Severity represents severity level of the check result or alert.",
+                        "type": "string",
+                        "default": "SEVERITY_UNSPECIFIED",
+                        "enum": [
+                          "SEVERITY_UNSPECIFIED",
+                          "SEVERITY_EMERGENCY",
+                          "SEVERITY_ALERT",
+                          "SEVERITY_CRITICAL",
+                          "SEVERITY_ERROR",
+                          "SEVERITY_WARNING",
+                          "SEVERITY_NOTICE",
+                          "SEVERITY_INFO",
+                          "SEVERITY_DEBUG"
+                        ]
+                      },
+                      "source": {
+                        "description": "TemplateSource defines template source.\n\n - TEMPLATE_SOURCE_BUILT_IN: Template that is shipped with Postgres1st WatchTower Server releases.\n - TEMPLATE_SOURCE_SAAS: Template that is downloaded from check.percona.com.\n - TEMPLATE_SOURCE_USER_FILE: Templated loaded from user-suplied file.\n - TEMPLATE_SOURCE_USER_API: Templated created via API.",
+                        "type": "string",
+                        "default": "TEMPLATE_SOURCE_UNSPECIFIED",
+                        "enum": [
+                          "TEMPLATE_SOURCE_UNSPECIFIED",
+                          "TEMPLATE_SOURCE_BUILT_IN",
+                          "TEMPLATE_SOURCE_SAAS",
+                          "TEMPLATE_SOURCE_USER_FILE",
+                          "TEMPLATE_SOURCE_USER_API"
+                        ]
                       }
                     }
                   },
@@ -527,7 +517,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -590,7 +580,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -662,7 +652,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -716,7 +706,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -787,17 +777,6 @@
                         "type": "string",
                         "x-order": 2
                       },
-                      "unit": {
-                        "description": "ParamUnit represents template parameter unit.\n\n - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.\n - PARAM_UNIT_PERCENTAGE: %\n - PARAM_UNIT_SECONDS: s",
-                        "type": "string",
-                        "default": "PARAM_UNIT_UNSPECIFIED",
-                        "enum": [
-                          "PARAM_UNIT_UNSPECIFIED",
-                          "PARAM_UNIT_PERCENTAGE",
-                          "PARAM_UNIT_SECONDS"
-                        ],
-                        "x-order": 3
-                      },
                       "default_value": {
                         "description": "Value the rule falls back to when no override applies.",
                         "type": "number",
@@ -815,6 +794,11 @@
                         "type": "boolean",
                         "x-order": 6
                       },
+                      "target": {
+                        "description": "Target the effective override was set on. Empty when not overridden.",
+                        "type": "string",
+                        "x-order": 8
+                      },
                       "scope": {
                         "description": "ThresholdScope says what a threshold override's target refers to.\n\nOnly THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and\ncluster already, but every RPC rejects them with Unimplemented for now.\n\n - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.\n - THRESHOLD_SCOPE_NODE: Target is a Node ID.\n - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.\n - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.",
                         "type": "string",
@@ -824,13 +808,17 @@
                           "THRESHOLD_SCOPE_NODE",
                           "THRESHOLD_SCOPE_SERVICE",
                           "THRESHOLD_SCOPE_CLUSTER"
-                        ],
-                        "x-order": 7
+                        ]
                       },
-                      "target": {
-                        "description": "Target the effective override was set on. Empty when not overridden.",
+                      "unit": {
+                        "description": "ParamUnit represents template parameter unit.\n\n - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.\n - PARAM_UNIT_PERCENTAGE: %\n - PARAM_UNIT_SECONDS: s",
                         "type": "string",
-                        "x-order": 8
+                        "default": "PARAM_UNIT_UNSPECIFIED",
+                        "enum": [
+                          "PARAM_UNIT_UNSPECIFIED",
+                          "PARAM_UNIT_PERCENTAGE",
+                          "PARAM_UNIT_SECONDS"
+                        ]
                       }
                     }
                   },
@@ -863,7 +851,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -886,18 +874,6 @@
             "schema": {
               "type": "object",
               "properties": {
-                "scope": {
-                  "description": "ThresholdScope says what a threshold override's target refers to.\n\nOnly THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and\ncluster already, but every RPC rejects them with Unimplemented for now.\n\n - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.\n - THRESHOLD_SCOPE_NODE: Target is a Node ID.\n - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.\n - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.",
-                  "type": "string",
-                  "default": "THRESHOLD_SCOPE_UNSPECIFIED",
-                  "enum": [
-                    "THRESHOLD_SCOPE_UNSPECIFIED",
-                    "THRESHOLD_SCOPE_NODE",
-                    "THRESHOLD_SCOPE_SERVICE",
-                    "THRESHOLD_SCOPE_CLUSTER"
-                  ],
-                  "x-order": 0
-                },
                 "target": {
                   "type": "string",
                   "x-order": 1
@@ -915,6 +891,17 @@
                   "type": "number",
                   "format": "double",
                   "x-order": 4
+                },
+                "scope": {
+                  "description": "ThresholdScope says what a threshold override's target refers to.\n\nOnly THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and\ncluster already, but every RPC rejects them with Unimplemented for now.\n\n - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.\n - THRESHOLD_SCOPE_NODE: Target is a Node ID.\n - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.\n - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.",
+                  "type": "string",
+                  "default": "THRESHOLD_SCOPE_UNSPECIFIED",
+                  "enum": [
+                    "THRESHOLD_SCOPE_UNSPECIFIED",
+                    "THRESHOLD_SCOPE_NODE",
+                    "THRESHOLD_SCOPE_SERVICE",
+                    "THRESHOLD_SCOPE_CLUSTER"
+                  ]
                 }
               }
             }
@@ -945,17 +932,6 @@
                       "type": "string",
                       "x-order": 2
                     },
-                    "unit": {
-                      "description": "ParamUnit represents template parameter unit.\n\n - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.\n - PARAM_UNIT_PERCENTAGE: %\n - PARAM_UNIT_SECONDS: s",
-                      "type": "string",
-                      "default": "PARAM_UNIT_UNSPECIFIED",
-                      "enum": [
-                        "PARAM_UNIT_UNSPECIFIED",
-                        "PARAM_UNIT_PERCENTAGE",
-                        "PARAM_UNIT_SECONDS"
-                      ],
-                      "x-order": 3
-                    },
                     "default_value": {
                       "description": "Value the rule falls back to when no override applies.",
                       "type": "number",
@@ -973,6 +949,11 @@
                       "type": "boolean",
                       "x-order": 6
                     },
+                    "target": {
+                      "description": "Target the effective override was set on. Empty when not overridden.",
+                      "type": "string",
+                      "x-order": 8
+                    },
                     "scope": {
                       "description": "ThresholdScope says what a threshold override's target refers to.\n\nOnly THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and\ncluster already, but every RPC rejects them with Unimplemented for now.\n\n - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.\n - THRESHOLD_SCOPE_NODE: Target is a Node ID.\n - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.\n - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.",
                       "type": "string",
@@ -982,16 +963,19 @@
                         "THRESHOLD_SCOPE_NODE",
                         "THRESHOLD_SCOPE_SERVICE",
                         "THRESHOLD_SCOPE_CLUSTER"
-                      ],
-                      "x-order": 7
+                      ]
                     },
-                    "target": {
-                      "description": "Target the effective override was set on. Empty when not overridden.",
+                    "unit": {
+                      "description": "ParamUnit represents template parameter unit.\n\n - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.\n - PARAM_UNIT_PERCENTAGE: %\n - PARAM_UNIT_SECONDS: s",
                       "type": "string",
-                      "x-order": 8
+                      "default": "PARAM_UNIT_UNSPECIFIED",
+                      "enum": [
+                        "PARAM_UNIT_UNSPECIFIED",
+                        "PARAM_UNIT_PERCENTAGE",
+                        "PARAM_UNIT_SECONDS"
+                      ]
                     }
-                  },
-                  "x-order": 0
+                  }
                 }
               }
             }
@@ -1020,7 +1004,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -1052,18 +1036,6 @@
                     "description": "ThresholdUpdate sets or clears one override.",
                     "type": "object",
                     "properties": {
-                      "scope": {
-                        "description": "ThresholdScope says what a threshold override's target refers to.\n\nOnly THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and\ncluster already, but every RPC rejects them with Unimplemented for now.\n\n - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.\n - THRESHOLD_SCOPE_NODE: Target is a Node ID.\n - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.\n - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.",
-                        "type": "string",
-                        "default": "THRESHOLD_SCOPE_UNSPECIFIED",
-                        "enum": [
-                          "THRESHOLD_SCOPE_UNSPECIFIED",
-                          "THRESHOLD_SCOPE_NODE",
-                          "THRESHOLD_SCOPE_SERVICE",
-                          "THRESHOLD_SCOPE_CLUSTER"
-                        ],
-                        "x-order": 0
-                      },
                       "target": {
                         "type": "string",
                         "x-order": 1
@@ -1082,6 +1054,17 @@
                         "format": "double",
                         "x-nullable": true,
                         "x-order": 4
+                      },
+                      "scope": {
+                        "description": "ThresholdScope says what a threshold override's target refers to.\n\nOnly THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and\ncluster already, but every RPC rejects them with Unimplemented for now.\n\n - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.\n - THRESHOLD_SCOPE_NODE: Target is a Node ID.\n - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.\n - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.",
+                        "type": "string",
+                        "default": "THRESHOLD_SCOPE_UNSPECIFIED",
+                        "enum": [
+                          "THRESHOLD_SCOPE_UNSPECIFIED",
+                          "THRESHOLD_SCOPE_NODE",
+                          "THRESHOLD_SCOPE_SERVICE",
+                          "THRESHOLD_SCOPE_CLUSTER"
+                        ]
                       }
                     }
                   },
@@ -1119,17 +1102,6 @@
                         "type": "string",
                         "x-order": 2
                       },
-                      "unit": {
-                        "description": "ParamUnit represents template parameter unit.\n\n - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.\n - PARAM_UNIT_PERCENTAGE: %\n - PARAM_UNIT_SECONDS: s",
-                        "type": "string",
-                        "default": "PARAM_UNIT_UNSPECIFIED",
-                        "enum": [
-                          "PARAM_UNIT_UNSPECIFIED",
-                          "PARAM_UNIT_PERCENTAGE",
-                          "PARAM_UNIT_SECONDS"
-                        ],
-                        "x-order": 3
-                      },
                       "default_value": {
                         "description": "Value the rule falls back to when no override applies.",
                         "type": "number",
@@ -1147,6 +1119,11 @@
                         "type": "boolean",
                         "x-order": 6
                       },
+                      "target": {
+                        "description": "Target the effective override was set on. Empty when not overridden.",
+                        "type": "string",
+                        "x-order": 8
+                      },
                       "scope": {
                         "description": "ThresholdScope says what a threshold override's target refers to.\n\nOnly THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and\ncluster already, but every RPC rejects them with Unimplemented for now.\n\n - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.\n - THRESHOLD_SCOPE_NODE: Target is a Node ID.\n - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.\n - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.",
                         "type": "string",
@@ -1156,13 +1133,17 @@
                           "THRESHOLD_SCOPE_NODE",
                           "THRESHOLD_SCOPE_SERVICE",
                           "THRESHOLD_SCOPE_CLUSTER"
-                        ],
-                        "x-order": 7
+                        ]
                       },
-                      "target": {
-                        "description": "Target the effective override was set on. Empty when not overridden.",
+                      "unit": {
+                        "description": "ParamUnit represents template parameter unit.\n\n - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.\n - PARAM_UNIT_PERCENTAGE: %\n - PARAM_UNIT_SECONDS: s",
                         "type": "string",
-                        "x-order": 8
+                        "default": "PARAM_UNIT_UNSPECIFIED",
+                        "enum": [
+                          "PARAM_UNIT_UNSPECIFIED",
+                          "PARAM_UNIT_PERCENTAGE",
+                          "PARAM_UNIT_SECONDS"
+                        ]
                       }
                     }
                   },
@@ -1195,7 +1176,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -1220,18 +1201,6 @@
             "schema": {
               "type": "object",
               "properties": {
-                "scope": {
-                  "description": "ThresholdScope says what a threshold override's target refers to.\n\nOnly THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and\ncluster already, but every RPC rejects them with Unimplemented for now.\n\n - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.\n - THRESHOLD_SCOPE_NODE: Target is a Node ID.\n - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.\n - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.",
-                  "type": "string",
-                  "default": "THRESHOLD_SCOPE_UNSPECIFIED",
-                  "enum": [
-                    "THRESHOLD_SCOPE_UNSPECIFIED",
-                    "THRESHOLD_SCOPE_NODE",
-                    "THRESHOLD_SCOPE_SERVICE",
-                    "THRESHOLD_SCOPE_CLUSTER"
-                  ],
-                  "x-order": 0
-                },
                 "target": {
                   "type": "string",
                   "x-order": 1
@@ -1243,6 +1212,17 @@
                 "param_name": {
                   "type": "string",
                   "x-order": 3
+                },
+                "scope": {
+                  "description": "ThresholdScope says what a threshold override's target refers to.\n\nOnly THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and\ncluster already, but every RPC rejects them with Unimplemented for now.\n\n - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.\n - THRESHOLD_SCOPE_NODE: Target is a Node ID.\n - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.\n - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.",
+                  "type": "string",
+                  "default": "THRESHOLD_SCOPE_UNSPECIFIED",
+                  "enum": [
+                    "THRESHOLD_SCOPE_UNSPECIFIED",
+                    "THRESHOLD_SCOPE_NODE",
+                    "THRESHOLD_SCOPE_SERVICE",
+                    "THRESHOLD_SCOPE_CLUSTER"
+                  ]
                 }
               }
             }
@@ -1279,7 +1259,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }

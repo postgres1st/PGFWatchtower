@@ -310,8 +310,8 @@ type GetNodeDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// get node default body details items0
-	GetNodeDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// get node default body details items0 additional properties
+	GetNodeDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *GetNodeDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error {
 			}
 			result[k] = toadd
 		}
-		o.GetNodeDefaultBodyDetailsItems0 = result
+		o.GetNodeDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o GetNodeDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.GetNodeDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.GetNodeDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.GetNodeDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.GetNodeDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -564,15 +564,6 @@ type GetNodeOKBodyNode struct {
 	// Format: date-time
 	UpdatedAt strfmt.DateTime `json:"updated_at,omitempty"`
 
-	// Node status.
-	//
-	//  - STATUS_UNSPECIFIED: Invalid status.
-	//  - STATUS_UP: The node is up.
-	//  - STATUS_DOWN: The node is down.
-	//  - STATUS_UNKNOWN: The node's status cannot be known (e.g. there are no metrics yet).
-	// Enum: ["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]
-	Status *string `json:"status,omitempty"`
-
 	// List of agents related to this node.
 	Agents []*GetNodeOKBodyNodeAgentsItems0 `json:"agents"`
 
@@ -588,6 +579,15 @@ type GetNodeOKBodyNode struct {
 	// True if this node belongs to the internal infrastructure of a PMM deployment
 	// (e.g. the HA persistence layer) and must not host user monitoring workloads.
 	IsPMMInternalNode bool `json:"is_pmm_internal_node,omitempty"`
+
+	// Node status.
+	//
+	//  - STATUS_UNSPECIFIED: Invalid status.
+	//  - STATUS_UP: The node is up.
+	//  - STATUS_DOWN: The node is down.
+	//  - STATUS_UNKNOWN: The node's status cannot be known (e.g. there are no metrics yet).
+	// Enum: ["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]
+	Status *string `json:"status,omitempty"`
 }
 
 // Validate validates this get node OK body node
@@ -602,15 +602,15 @@ func (o *GetNodeOKBodyNode) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
-	if err := o.validateStatus(formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := o.validateAgents(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if err := o.validateServices(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateStatus(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -638,54 +638,6 @@ func (o *GetNodeOKBodyNode) validateUpdatedAt(formats strfmt.Registry) error {
 	}
 
 	if err := validate.FormatOf("getNodeOk"+"."+"node"+"."+"updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-var getNodeOkBodyNodeTypeStatusPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		getNodeOkBodyNodeTypeStatusPropEnum = append(getNodeOkBodyNodeTypeStatusPropEnum, v)
-	}
-}
-
-const (
-
-	// GetNodeOKBodyNodeStatusSTATUSUNSPECIFIED captures enum value "STATUS_UNSPECIFIED"
-	GetNodeOKBodyNodeStatusSTATUSUNSPECIFIED string = "STATUS_UNSPECIFIED"
-
-	// GetNodeOKBodyNodeStatusSTATUSUP captures enum value "STATUS_UP"
-	GetNodeOKBodyNodeStatusSTATUSUP string = "STATUS_UP"
-
-	// GetNodeOKBodyNodeStatusSTATUSDOWN captures enum value "STATUS_DOWN"
-	GetNodeOKBodyNodeStatusSTATUSDOWN string = "STATUS_DOWN"
-
-	// GetNodeOKBodyNodeStatusSTATUSUNKNOWN captures enum value "STATUS_UNKNOWN"
-	GetNodeOKBodyNodeStatusSTATUSUNKNOWN string = "STATUS_UNKNOWN"
-)
-
-// prop value enum
-func (o *GetNodeOKBodyNode) validateStatusEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, getNodeOkBodyNodeTypeStatusPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *GetNodeOKBodyNode) validateStatus(formats strfmt.Registry) error {
-	if swag.IsZero(o.Status) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateStatusEnum("getNodeOk"+"."+"node"+"."+"status", "body", *o.Status); err != nil {
 		return err
 	}
 
@@ -747,6 +699,54 @@ func (o *GetNodeOKBodyNode) validateServices(formats strfmt.Registry) error {
 			}
 		}
 
+	}
+
+	return nil
+}
+
+var getNodeOkBodyNodeTypeStatusPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		getNodeOkBodyNodeTypeStatusPropEnum = append(getNodeOkBodyNodeTypeStatusPropEnum, v)
+	}
+}
+
+const (
+
+	// GetNodeOKBodyNodeStatusSTATUSUNSPECIFIED captures enum value "STATUS_UNSPECIFIED"
+	GetNodeOKBodyNodeStatusSTATUSUNSPECIFIED string = "STATUS_UNSPECIFIED"
+
+	// GetNodeOKBodyNodeStatusSTATUSUP captures enum value "STATUS_UP"
+	GetNodeOKBodyNodeStatusSTATUSUP string = "STATUS_UP"
+
+	// GetNodeOKBodyNodeStatusSTATUSDOWN captures enum value "STATUS_DOWN"
+	GetNodeOKBodyNodeStatusSTATUSDOWN string = "STATUS_DOWN"
+
+	// GetNodeOKBodyNodeStatusSTATUSUNKNOWN captures enum value "STATUS_UNKNOWN"
+	GetNodeOKBodyNodeStatusSTATUSUNKNOWN string = "STATUS_UNKNOWN"
+)
+
+// prop value enum
+func (o *GetNodeOKBodyNode) validateStatusEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, getNodeOkBodyNodeTypeStatusPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *GetNodeOKBodyNode) validateStatus(formats strfmt.Registry) error {
+	if swag.IsZero(o.Status) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateStatusEnum("getNodeOk"+"."+"node"+"."+"status", "body", *o.Status); err != nil {
+		return err
 	}
 
 	return nil

@@ -310,8 +310,8 @@ type ListTopologyRunsDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list topology runs default body details items0
-	ListTopologyRunsDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list topology runs default body details items0 additional properties
+	ListTopologyRunsDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListTopologyRunsDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) er
 			}
 			result[k] = toadd
 		}
-		o.ListTopologyRunsDefaultBodyDetailsItems0 = result
+		o.ListTopologyRunsDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListTopologyRunsDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) 
 		return nil, err
 	}
 
-	if len(o.ListTopologyRunsDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListTopologyRunsDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListTopologyRunsDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListTopologyRunsDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -532,6 +532,23 @@ type ListTopologyRunsOKBodyRunsItems0 struct {
 	// The run's ID, also the snapshot key.
 	RunID string `json:"run_id,omitempty"`
 
+	// When the run began.
+	// Format: date-time
+	StartTime strfmt.DateTime `json:"start_time,omitempty"`
+
+	// When it reached a terminal status; unset while running.
+	// Format: date-time
+	EndTime strfmt.DateTime `json:"end_time,omitempty"`
+
+	// Query-level, service-level and run-level failures.
+	Errors []*ListTopologyRunsOKBodyRunsItems0ErrorsItems0 `json:"errors"`
+
+	// How completely each collection source answered.
+	Sources []*ListTopologyRunsOKBodyRunsItems0SourcesItems0 `json:"sources"`
+
+	// counts
+	Counts *ListTopologyRunsOKBodyRunsItems0Counts `json:"counts,omitempty"`
+
 	// RunStatus is how a run ended, for both kinds of run.
 	//
 	// Shared by the topology collection pass and the inventory refresh deliberately: the two
@@ -554,32 +571,11 @@ type ListTopologyRunsOKBodyRunsItems0 struct {
 	// recorded, so this status never applies to it.
 	// Enum: ["RUN_STATUS_UNSPECIFIED","RUN_STATUS_RUNNING","RUN_STATUS_SUCCESS","RUN_STATUS_PARTIAL","RUN_STATUS_FAILED","RUN_STATUS_SKIPPED"]
 	Status *string `json:"status,omitempty"`
-
-	// When the run began.
-	// Format: date-time
-	StartTime strfmt.DateTime `json:"start_time,omitempty"`
-
-	// When it reached a terminal status; unset while running.
-	// Format: date-time
-	EndTime strfmt.DateTime `json:"end_time,omitempty"`
-
-	// Query-level, service-level and run-level failures.
-	Errors []*ListTopologyRunsOKBodyRunsItems0ErrorsItems0 `json:"errors"`
-
-	// How completely each collection source answered.
-	Sources []*ListTopologyRunsOKBodyRunsItems0SourcesItems0 `json:"sources"`
-
-	// counts
-	Counts *ListTopologyRunsOKBodyRunsItems0Counts `json:"counts,omitempty"`
 }
 
 // Validate validates this list topology runs OK body runs items0
 func (o *ListTopologyRunsOKBodyRunsItems0) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateStatus(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateStartTime(formats); err != nil {
 		res = append(res, err)
@@ -601,63 +597,13 @@ func (o *ListTopologyRunsOKBodyRunsItems0) Validate(formats strfmt.Registry) err
 		res = append(res, err)
 	}
 
+	if err := o.validateStatus(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var listTopologyRunsOkBodyRunsItems0TypeStatusPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["RUN_STATUS_UNSPECIFIED","RUN_STATUS_RUNNING","RUN_STATUS_SUCCESS","RUN_STATUS_PARTIAL","RUN_STATUS_FAILED","RUN_STATUS_SKIPPED"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		listTopologyRunsOkBodyRunsItems0TypeStatusPropEnum = append(listTopologyRunsOkBodyRunsItems0TypeStatusPropEnum, v)
-	}
-}
-
-const (
-
-	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSUNSPECIFIED captures enum value "RUN_STATUS_UNSPECIFIED"
-	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSUNSPECIFIED string = "RUN_STATUS_UNSPECIFIED"
-
-	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSRUNNING captures enum value "RUN_STATUS_RUNNING"
-	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSRUNNING string = "RUN_STATUS_RUNNING"
-
-	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSSUCCESS captures enum value "RUN_STATUS_SUCCESS"
-	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSSUCCESS string = "RUN_STATUS_SUCCESS"
-
-	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSPARTIAL captures enum value "RUN_STATUS_PARTIAL"
-	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSPARTIAL string = "RUN_STATUS_PARTIAL"
-
-	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSFAILED captures enum value "RUN_STATUS_FAILED"
-	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSFAILED string = "RUN_STATUS_FAILED"
-
-	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSSKIPPED captures enum value "RUN_STATUS_SKIPPED"
-	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSSKIPPED string = "RUN_STATUS_SKIPPED"
-)
-
-// prop value enum
-func (o *ListTopologyRunsOKBodyRunsItems0) validateStatusEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, listTopologyRunsOkBodyRunsItems0TypeStatusPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *ListTopologyRunsOKBodyRunsItems0) validateStatus(formats strfmt.Registry) error {
-	if swag.IsZero(o.Status) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -763,6 +709,60 @@ func (o *ListTopologyRunsOKBodyRunsItems0) validateCounts(formats strfmt.Registr
 
 			return err
 		}
+	}
+
+	return nil
+}
+
+var listTopologyRunsOkBodyRunsItems0TypeStatusPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["RUN_STATUS_UNSPECIFIED","RUN_STATUS_RUNNING","RUN_STATUS_SUCCESS","RUN_STATUS_PARTIAL","RUN_STATUS_FAILED","RUN_STATUS_SKIPPED"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		listTopologyRunsOkBodyRunsItems0TypeStatusPropEnum = append(listTopologyRunsOkBodyRunsItems0TypeStatusPropEnum, v)
+	}
+}
+
+const (
+
+	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSUNSPECIFIED captures enum value "RUN_STATUS_UNSPECIFIED"
+	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSUNSPECIFIED string = "RUN_STATUS_UNSPECIFIED"
+
+	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSRUNNING captures enum value "RUN_STATUS_RUNNING"
+	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSRUNNING string = "RUN_STATUS_RUNNING"
+
+	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSSUCCESS captures enum value "RUN_STATUS_SUCCESS"
+	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSSUCCESS string = "RUN_STATUS_SUCCESS"
+
+	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSPARTIAL captures enum value "RUN_STATUS_PARTIAL"
+	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSPARTIAL string = "RUN_STATUS_PARTIAL"
+
+	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSFAILED captures enum value "RUN_STATUS_FAILED"
+	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSFAILED string = "RUN_STATUS_FAILED"
+
+	// ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSSKIPPED captures enum value "RUN_STATUS_SKIPPED"
+	ListTopologyRunsOKBodyRunsItems0StatusRUNSTATUSSKIPPED string = "RUN_STATUS_SKIPPED"
+)
+
+// prop value enum
+func (o *ListTopologyRunsOKBodyRunsItems0) validateStatusEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, listTopologyRunsOkBodyRunsItems0TypeStatusPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *ListTopologyRunsOKBodyRunsItems0) validateStatus(formats strfmt.Registry) error {
+	if swag.IsZero(o.Status) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
+		return err
 	}
 
 	return nil
@@ -993,6 +993,13 @@ type ListTopologyRunsOKBodyRunsItems0SourcesItems0 struct {
 	// beside it are enums.
 	Source string `json:"source,omitempty"`
 
+	// How many facts it produced.
+	Facts int32 `json:"facts,omitempty"`
+
+	// Source-specific counters, rendered as strings so a source can report whatever it has
+	// without this contract naming every counter.
+	Detail map[string]string `json:"detail,omitempty"`
+
 	// SourceStatus is how completely one collection source answered.
 	//
 	// Separate from RunStatus because it carries DISABLED, which a run cannot be: a source
@@ -1004,13 +1011,6 @@ type ListTopologyRunsOKBodyRunsItems0SourcesItems0 struct {
 	//  - SOURCE_STATUS_DISABLED: Switched off in configuration, so it was never asked.
 	// Enum: ["SOURCE_STATUS_UNSPECIFIED","SOURCE_STATUS_OK","SOURCE_STATUS_PARTIAL","SOURCE_STATUS_FAILED","SOURCE_STATUS_DISABLED"]
 	Status *string `json:"status,omitempty"`
-
-	// How many facts it produced.
-	Facts int32 `json:"facts,omitempty"`
-
-	// Source-specific counters, rendered as strings so a source can report whatever it has
-	// without this contract naming every counter.
-	Detail map[string]string `json:"detail,omitempty"`
 }
 
 // Validate validates this list topology runs OK body runs items0 sources items0

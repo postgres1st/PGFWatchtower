@@ -310,8 +310,8 @@ type ListAgentsDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list agents default body details items0
-	ListAgentsDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list agents default body details items0 additional properties
+	ListAgentsDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListAgentsDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error {
 			}
 			result[k] = toadd
 		}
-		o.ListAgentsDefaultBodyDetailsItems0 = result
+		o.ListAgentsDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListAgentsDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ListAgentsDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListAgentsDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListAgentsDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListAgentsDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -560,12 +560,6 @@ type ListAgentsOKBodyAgentsItems0 struct {
 	// Listen port for scraping metrics.
 	ListenPort int64 `json:"listen_port,omitempty"`
 
-	// Log level for exporters
-	//
-	// - LOG_LEVEL_UNSPECIFIED: Auto
-	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
-	LogLevel *string `json:"log_level,omitempty"`
-
 	// Limit query length in QAN.
 	MaxQueryLength int32 `json:"max_query_length,omitempty"`
 
@@ -644,9 +638,6 @@ type ListAgentsOKBodyAgentsItems0 struct {
 	// True if an exporter agent is exposed on all host addresses.
 	ExposeExporter bool `json:"expose_exporter,omitempty"`
 
-	// valkey options
-	ValkeyOptions any `json:"valkey_options,omitempty"`
-
 	// Connection timeout for exporter (if set).
 	ConnectionTimeout string `json:"connection_timeout,omitempty"`
 
@@ -655,6 +646,12 @@ type ListAgentsOKBodyAgentsItems0 struct {
 
 	// azure options
 	AzureOptions *ListAgentsOKBodyAgentsItems0AzureOptions `json:"azure_options,omitempty"`
+
+	// Log level for exporters
+	//
+	// - LOG_LEVEL_UNSPECIFIED: Auto
+	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
+	LogLevel *string `json:"log_level,omitempty"`
 
 	// mongo db options
 	MongoDBOptions *ListAgentsOKBodyAgentsItems0MongoDBOptions `json:"mongo_db_options,omitempty"`
@@ -667,6 +664,9 @@ type ListAgentsOKBodyAgentsItems0 struct {
 
 	// rta options
 	RtaOptions *ListAgentsOKBodyAgentsItems0RtaOptions `json:"rta_options,omitempty"`
+
+	// valkey options
+	ValkeyOptions any `json:"valkey_options,omitempty"`
 }
 
 // Validate validates this list agents OK body agents items0
@@ -677,15 +677,15 @@ func (o *ListAgentsOKBodyAgentsItems0) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
-	if err := o.validateLogLevel(formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := o.validateUpdatedAt(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if err := o.validateAzureOptions(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateLogLevel(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -718,6 +718,41 @@ func (o *ListAgentsOKBodyAgentsItems0) validateCreatedAt(formats strfmt.Registry
 
 	if err := validate.FormatOf("created_at", "body", "date-time", o.CreatedAt.String(), formats); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (o *ListAgentsOKBodyAgentsItems0) validateUpdatedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.UpdatedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *ListAgentsOKBodyAgentsItems0) validateAzureOptions(formats strfmt.Registry) error {
+	if swag.IsZero(o.AzureOptions) { // not required
+		return nil
+	}
+
+	if o.AzureOptions != nil {
+		if err := o.AzureOptions.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("azure_options")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("azure_options")
+			}
+
+			return err
+		}
 	}
 
 	return nil
@@ -772,41 +807,6 @@ func (o *ListAgentsOKBodyAgentsItems0) validateLogLevel(formats strfmt.Registry)
 	// value enum
 	if err := o.validateLogLevelEnum("log_level", "body", *o.LogLevel); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *ListAgentsOKBodyAgentsItems0) validateUpdatedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.UpdatedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListAgentsOKBodyAgentsItems0) validateAzureOptions(formats strfmt.Registry) error {
-	if swag.IsZero(o.AzureOptions) { // not required
-		return nil
-	}
-
-	if o.AzureOptions != nil {
-		if err := o.AzureOptions.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("azure_options")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("azure_options")
-			}
-
-			return err
-		}
 	}
 
 	return nil

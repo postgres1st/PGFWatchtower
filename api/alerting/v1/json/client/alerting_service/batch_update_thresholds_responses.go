@@ -422,8 +422,8 @@ type BatchUpdateThresholdsDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// batch update thresholds default body details items0
-	BatchUpdateThresholdsDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// batch update thresholds default body details items0 additional properties
+	BatchUpdateThresholdsDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -458,7 +458,7 @@ func (o *BatchUpdateThresholdsDefaultBodyDetailsItems0) UnmarshalJSON(data []byt
 			}
 			result[k] = toadd
 		}
-		o.BatchUpdateThresholdsDefaultBodyDetailsItems0 = result
+		o.BatchUpdateThresholdsDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -479,12 +479,12 @@ func (o BatchUpdateThresholdsDefaultBodyDetailsItems0) MarshalJSON() ([]byte, er
 		return nil, err
 	}
 
-	if len(o.BatchUpdateThresholdsDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.BatchUpdateThresholdsDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.BatchUpdateThresholdsDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.BatchUpdateThresholdsDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -653,14 +653,6 @@ type BatchUpdateThresholdsOKBodyThresholdsItems0 struct {
 	// Short human-readable parameter summary, as it was when the rule was created.
 	Summary string `json:"summary,omitempty"`
 
-	// ParamUnit represents template parameter unit.
-	//
-	//  - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.
-	//  - PARAM_UNIT_PERCENTAGE: %
-	//  - PARAM_UNIT_SECONDS: s
-	// Enum: ["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]
-	Unit *string `json:"unit,omitempty"`
-
 	// Value the rule falls back to when no override applies.
 	DefaultValue float64 `json:"default_value,omitempty"`
 
@@ -669,6 +661,9 @@ type BatchUpdateThresholdsOKBodyThresholdsItems0 struct {
 
 	// Whether effective_value comes from an override rather than the default.
 	IsOverridden bool `json:"is_overridden,omitempty"`
+
+	// Target the effective override was set on. Empty when not overridden.
+	Target string `json:"target,omitempty"`
 
 	// ThresholdScope says what a threshold override's target refers to.
 	//
@@ -682,70 +677,30 @@ type BatchUpdateThresholdsOKBodyThresholdsItems0 struct {
 	// Enum: ["THRESHOLD_SCOPE_UNSPECIFIED","THRESHOLD_SCOPE_NODE","THRESHOLD_SCOPE_SERVICE","THRESHOLD_SCOPE_CLUSTER"]
 	Scope *string `json:"scope,omitempty"`
 
-	// Target the effective override was set on. Empty when not overridden.
-	Target string `json:"target,omitempty"`
+	// ParamUnit represents template parameter unit.
+	//
+	//  - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.
+	//  - PARAM_UNIT_PERCENTAGE: %
+	//  - PARAM_UNIT_SECONDS: s
+	// Enum: ["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]
+	Unit *string `json:"unit,omitempty"`
 }
 
 // Validate validates this batch update thresholds OK body thresholds items0
 func (o *BatchUpdateThresholdsOKBodyThresholdsItems0) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateUnit(formats); err != nil {
+	if err := o.validateScope(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateScope(formats); err != nil {
+	if err := o.validateUnit(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var batchUpdateThresholdsOkBodyThresholdsItems0TypeUnitPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		batchUpdateThresholdsOkBodyThresholdsItems0TypeUnitPropEnum = append(batchUpdateThresholdsOkBodyThresholdsItems0TypeUnitPropEnum, v)
-	}
-}
-
-const (
-
-	// BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITUNSPECIFIED captures enum value "PARAM_UNIT_UNSPECIFIED"
-	BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITUNSPECIFIED string = "PARAM_UNIT_UNSPECIFIED"
-
-	// BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITPERCENTAGE captures enum value "PARAM_UNIT_PERCENTAGE"
-	BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITPERCENTAGE string = "PARAM_UNIT_PERCENTAGE"
-
-	// BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITSECONDS captures enum value "PARAM_UNIT_SECONDS"
-	BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITSECONDS string = "PARAM_UNIT_SECONDS"
-)
-
-// prop value enum
-func (o *BatchUpdateThresholdsOKBodyThresholdsItems0) validateUnitEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, batchUpdateThresholdsOkBodyThresholdsItems0TypeUnitPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *BatchUpdateThresholdsOKBodyThresholdsItems0) validateUnit(formats strfmt.Registry) error {
-	if swag.IsZero(o.Unit) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateUnitEnum("unit", "body", *o.Unit); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -797,6 +752,51 @@ func (o *BatchUpdateThresholdsOKBodyThresholdsItems0) validateScope(formats strf
 	return nil
 }
 
+var batchUpdateThresholdsOkBodyThresholdsItems0TypeUnitPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		batchUpdateThresholdsOkBodyThresholdsItems0TypeUnitPropEnum = append(batchUpdateThresholdsOkBodyThresholdsItems0TypeUnitPropEnum, v)
+	}
+}
+
+const (
+
+	// BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITUNSPECIFIED captures enum value "PARAM_UNIT_UNSPECIFIED"
+	BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITUNSPECIFIED string = "PARAM_UNIT_UNSPECIFIED"
+
+	// BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITPERCENTAGE captures enum value "PARAM_UNIT_PERCENTAGE"
+	BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITPERCENTAGE string = "PARAM_UNIT_PERCENTAGE"
+
+	// BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITSECONDS captures enum value "PARAM_UNIT_SECONDS"
+	BatchUpdateThresholdsOKBodyThresholdsItems0UnitPARAMUNITSECONDS string = "PARAM_UNIT_SECONDS"
+)
+
+// prop value enum
+func (o *BatchUpdateThresholdsOKBodyThresholdsItems0) validateUnitEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, batchUpdateThresholdsOkBodyThresholdsItems0TypeUnitPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *BatchUpdateThresholdsOKBodyThresholdsItems0) validateUnit(formats strfmt.Registry) error {
+	if swag.IsZero(o.Unit) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateUnitEnum("unit", "body", *o.Unit); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 // ContextValidate validates this batch update thresholds OK body thresholds items0 based on context it is used
 func (o *BatchUpdateThresholdsOKBodyThresholdsItems0) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	return nil
@@ -825,18 +825,6 @@ BatchUpdateThresholdsParamsBodyUpdatesItems0 ThresholdUpdate sets or clears one 
 swagger:model BatchUpdateThresholdsParamsBodyUpdatesItems0
 */
 type BatchUpdateThresholdsParamsBodyUpdatesItems0 struct {
-	// ThresholdScope says what a threshold override's target refers to.
-	//
-	// Only THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and
-	// cluster already, but every RPC rejects them with Unimplemented for now.
-	//
-	//  - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.
-	//  - THRESHOLD_SCOPE_NODE: Target is a Node ID.
-	//  - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.
-	//  - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.
-	// Enum: ["THRESHOLD_SCOPE_UNSPECIFIED","THRESHOLD_SCOPE_NODE","THRESHOLD_SCOPE_SERVICE","THRESHOLD_SCOPE_CLUSTER"]
-	Scope *string `json:"scope,omitempty"`
-
 	// target
 	Target string `json:"target,omitempty"`
 
@@ -848,6 +836,18 @@ type BatchUpdateThresholdsParamsBodyUpdatesItems0 struct {
 
 	// Omit to clear the override rather than set it.
 	Value *float64 `json:"value,omitempty"`
+
+	// ThresholdScope says what a threshold override's target refers to.
+	//
+	// Only THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and
+	// cluster already, but every RPC rejects them with Unimplemented for now.
+	//
+	//  - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.
+	//  - THRESHOLD_SCOPE_NODE: Target is a Node ID.
+	//  - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.
+	//  - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.
+	// Enum: ["THRESHOLD_SCOPE_UNSPECIFIED","THRESHOLD_SCOPE_NODE","THRESHOLD_SCOPE_SERVICE","THRESHOLD_SCOPE_CLUSTER"]
+	Scope *string `json:"scope,omitempty"`
 }
 
 // Validate validates this batch update thresholds params body updates items0

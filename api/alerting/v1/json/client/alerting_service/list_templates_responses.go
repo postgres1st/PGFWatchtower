@@ -310,8 +310,8 @@ type ListTemplatesDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list templates default body details items0
-	ListTemplatesDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list templates default body details items0 additional properties
+	ListTemplatesDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListTemplatesDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error
 			}
 			result[k] = toadd
 		}
-		o.ListTemplatesDefaultBodyDetailsItems0 = result
+		o.ListTemplatesDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListTemplatesDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ListTemplatesDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListTemplatesDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListTemplatesDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListTemplatesDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -550,24 +550,11 @@ type ListTemplatesOKBodyTemplatesItems0 struct {
 	// Default duration value.
 	For string `json:"for,omitempty"`
 
-	// Severity represents severity level of the check result or alert.
-	// Enum: ["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]
-	Severity *string `json:"severity,omitempty"`
-
 	// Labels.
 	Labels map[string]string `json:"labels,omitempty"`
 
 	// Annotations.
 	Annotations map[string]string `json:"annotations,omitempty"`
-
-	// TemplateSource defines template source.
-	//
-	//  - TEMPLATE_SOURCE_BUILT_IN: Template that is shipped with Postgres1st WatchTower Server releases.
-	//  - TEMPLATE_SOURCE_SAAS: Template that is downloaded from check.percona.com.
-	//  - TEMPLATE_SOURCE_USER_FILE: Templated loaded from user-suplied file.
-	//  - TEMPLATE_SOURCE_USER_API: Templated created via API.
-	// Enum: ["TEMPLATE_SOURCE_UNSPECIFIED","TEMPLATE_SOURCE_BUILT_IN","TEMPLATE_SOURCE_SAAS","TEMPLATE_SOURCE_USER_FILE","TEMPLATE_SOURCE_USER_API"]
-	Source *string `json:"source,omitempty"`
 
 	// Template creation time. Empty for built-in and SaaS templates.
 	// Format: date-time
@@ -584,6 +571,19 @@ type ListTemplatesOKBodyTemplatesItems0 struct {
 
 	// Reference ID of the step used as the alert condition (e.g. "C"). Empty for single-expression templates.
 	Condition string `json:"condition,omitempty"`
+
+	// Severity represents severity level of the check result or alert.
+	// Enum: ["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]
+	Severity *string `json:"severity,omitempty"`
+
+	// TemplateSource defines template source.
+	//
+	//  - TEMPLATE_SOURCE_BUILT_IN: Template that is shipped with Postgres1st WatchTower Server releases.
+	//  - TEMPLATE_SOURCE_SAAS: Template that is downloaded from check.percona.com.
+	//  - TEMPLATE_SOURCE_USER_FILE: Templated loaded from user-suplied file.
+	//  - TEMPLATE_SOURCE_USER_API: Templated created via API.
+	// Enum: ["TEMPLATE_SOURCE_UNSPECIFIED","TEMPLATE_SOURCE_BUILT_IN","TEMPLATE_SOURCE_SAAS","TEMPLATE_SOURCE_USER_FILE","TEMPLATE_SOURCE_USER_API"]
+	Source *string `json:"source,omitempty"`
 }
 
 // Validate validates this list templates OK body templates items0
@@ -591,14 +591,6 @@ func (o *ListTemplatesOKBodyTemplatesItems0) Validate(formats strfmt.Registry) e
 	var res []error
 
 	if err := o.validateParams(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateSeverity(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateSource(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -611,6 +603,14 @@ func (o *ListTemplatesOKBodyTemplatesItems0) Validate(formats strfmt.Registry) e
 	}
 
 	if err := o.validateExpressions(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateSeverity(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateSource(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -639,6 +639,78 @@ func (o *ListTemplatesOKBodyTemplatesItems0) validateParams(formats strfmt.Regis
 				ce := new(errors.CompositeError)
 				if stderrors.As(err, &ce) {
 					return ce.ValidateName("params" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
+func (o *ListTemplatesOKBodyTemplatesItems0) validateCreatedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.CreatedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("created_at", "body", "date-time", o.CreatedAt.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *ListTemplatesOKBodyTemplatesItems0) validateQueries(formats strfmt.Registry) error {
+	if swag.IsZero(o.Queries) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(o.Queries); i++ {
+		if swag.IsZero(o.Queries[i]) { // not required
+			continue
+		}
+
+		if o.Queries[i] != nil {
+			if err := o.Queries[i].Validate(formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("queries" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("queries" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
+func (o *ListTemplatesOKBodyTemplatesItems0) validateExpressions(formats strfmt.Registry) error {
+	if swag.IsZero(o.Expressions) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(o.Expressions); i++ {
+		if swag.IsZero(o.Expressions[i]) { // not required
+			continue
+		}
+
+		if o.Expressions[i] != nil {
+			if err := o.Expressions[i].Validate(formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("expressions" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("expressions" + "." + strconv.Itoa(i))
 				}
 
 				return err
@@ -759,78 +831,6 @@ func (o *ListTemplatesOKBodyTemplatesItems0) validateSource(formats strfmt.Regis
 	// value enum
 	if err := o.validateSourceEnum("source", "body", *o.Source); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *ListTemplatesOKBodyTemplatesItems0) validateCreatedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.CreatedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("created_at", "body", "date-time", o.CreatedAt.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListTemplatesOKBodyTemplatesItems0) validateQueries(formats strfmt.Registry) error {
-	if swag.IsZero(o.Queries) { // not required
-		return nil
-	}
-
-	for i := 0; i < len(o.Queries); i++ {
-		if swag.IsZero(o.Queries[i]) { // not required
-			continue
-		}
-
-		if o.Queries[i] != nil {
-			if err := o.Queries[i].Validate(formats); err != nil {
-				ve := new(errors.Validation)
-				if stderrors.As(err, &ve) {
-					return ve.ValidateName("queries" + "." + strconv.Itoa(i))
-				}
-				ce := new(errors.CompositeError)
-				if stderrors.As(err, &ce) {
-					return ce.ValidateName("queries" + "." + strconv.Itoa(i))
-				}
-
-				return err
-			}
-		}
-
-	}
-
-	return nil
-}
-
-func (o *ListTemplatesOKBodyTemplatesItems0) validateExpressions(formats strfmt.Registry) error {
-	if swag.IsZero(o.Expressions) { // not required
-		return nil
-	}
-
-	for i := 0; i < len(o.Expressions); i++ {
-		if swag.IsZero(o.Expressions[i]) { // not required
-			continue
-		}
-
-		if o.Expressions[i] != nil {
-			if err := o.Expressions[i].Validate(formats); err != nil {
-				ve := new(errors.Validation)
-				if stderrors.As(err, &ve) {
-					return ve.ValidateName("expressions" + "." + strconv.Itoa(i))
-				}
-				ce := new(errors.CompositeError)
-				if stderrors.As(err, &ce) {
-					return ce.ValidateName("expressions" + "." + strconv.Itoa(i))
-				}
-
-				return err
-			}
-		}
-
 	}
 
 	return nil
@@ -1008,18 +1008,6 @@ type ListTemplatesOKBodyTemplatesItems0ParamsItems0 struct {
 	// Short human-readable parameter summary.
 	Summary string `json:"summary,omitempty"`
 
-	// ParamUnit represents template parameter unit.
-	//
-	//  - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.
-	//  - PARAM_UNIT_PERCENTAGE: %
-	//  - PARAM_UNIT_SECONDS: s
-	// Enum: ["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]
-	Unit *string `json:"unit,omitempty"`
-
-	// ParamType represents template parameter type.
-	// Enum: ["PARAM_TYPE_UNSPECIFIED","PARAM_TYPE_BOOL","PARAM_TYPE_FLOAT","PARAM_TYPE_STRING"]
-	Type *string `json:"type,omitempty"`
-
 	// Whether this parameter's threshold can be overridden per target without editing the
 	// rule. Only set for templates that support it; the scopes it may be set at are
 	// reported per rule by ListThresholds.
@@ -1033,19 +1021,23 @@ type ListTemplatesOKBodyTemplatesItems0ParamsItems0 struct {
 
 	// string
 	String *ListTemplatesOKBodyTemplatesItems0ParamsItems0String `json:"string,omitempty"`
+
+	// ParamType represents template parameter type.
+	// Enum: ["PARAM_TYPE_UNSPECIFIED","PARAM_TYPE_BOOL","PARAM_TYPE_FLOAT","PARAM_TYPE_STRING"]
+	Type *string `json:"type,omitempty"`
+
+	// ParamUnit represents template parameter unit.
+	//
+	//  - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.
+	//  - PARAM_UNIT_PERCENTAGE: %
+	//  - PARAM_UNIT_SECONDS: s
+	// Enum: ["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]
+	Unit *string `json:"unit,omitempty"`
 }
 
 // Validate validates this list templates OK body templates items0 params items0
 func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateUnit(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateType(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateBool(formats); err != nil {
 		res = append(res, err)
@@ -1059,102 +1051,17 @@ func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) Validate(formats strfmt
 		res = append(res, err)
 	}
 
+	if err := o.validateType(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateUnit(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var listTemplatesOkBodyTemplatesItems0ParamsItems0TypeUnitPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		listTemplatesOkBodyTemplatesItems0ParamsItems0TypeUnitPropEnum = append(listTemplatesOkBodyTemplatesItems0ParamsItems0TypeUnitPropEnum, v)
-	}
-}
-
-const (
-
-	// ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITUNSPECIFIED captures enum value "PARAM_UNIT_UNSPECIFIED"
-	ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITUNSPECIFIED string = "PARAM_UNIT_UNSPECIFIED"
-
-	// ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITPERCENTAGE captures enum value "PARAM_UNIT_PERCENTAGE"
-	ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITPERCENTAGE string = "PARAM_UNIT_PERCENTAGE"
-
-	// ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITSECONDS captures enum value "PARAM_UNIT_SECONDS"
-	ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITSECONDS string = "PARAM_UNIT_SECONDS"
-)
-
-// prop value enum
-func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) validateUnitEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, listTemplatesOkBodyTemplatesItems0ParamsItems0TypeUnitPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) validateUnit(formats strfmt.Registry) error {
-	if swag.IsZero(o.Unit) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateUnitEnum("unit", "body", *o.Unit); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-var listTemplatesOkBodyTemplatesItems0ParamsItems0TypeTypePropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["PARAM_TYPE_UNSPECIFIED","PARAM_TYPE_BOOL","PARAM_TYPE_FLOAT","PARAM_TYPE_STRING"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		listTemplatesOkBodyTemplatesItems0ParamsItems0TypeTypePropEnum = append(listTemplatesOkBodyTemplatesItems0ParamsItems0TypeTypePropEnum, v)
-	}
-}
-
-const (
-
-	// ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEUNSPECIFIED captures enum value "PARAM_TYPE_UNSPECIFIED"
-	ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEUNSPECIFIED string = "PARAM_TYPE_UNSPECIFIED"
-
-	// ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEBOOL captures enum value "PARAM_TYPE_BOOL"
-	ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEBOOL string = "PARAM_TYPE_BOOL"
-
-	// ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEFLOAT captures enum value "PARAM_TYPE_FLOAT"
-	ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEFLOAT string = "PARAM_TYPE_FLOAT"
-
-	// ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPESTRING captures enum value "PARAM_TYPE_STRING"
-	ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPESTRING string = "PARAM_TYPE_STRING"
-)
-
-// prop value enum
-func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) validateTypeEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, listTemplatesOkBodyTemplatesItems0ParamsItems0TypeTypePropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) validateType(formats strfmt.Registry) error {
-	if swag.IsZero(o.Type) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateTypeEnum("type", "body", *o.Type); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -1222,6 +1129,99 @@ func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) validateString(formats 
 
 			return err
 		}
+	}
+
+	return nil
+}
+
+var listTemplatesOkBodyTemplatesItems0ParamsItems0TypeTypePropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["PARAM_TYPE_UNSPECIFIED","PARAM_TYPE_BOOL","PARAM_TYPE_FLOAT","PARAM_TYPE_STRING"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		listTemplatesOkBodyTemplatesItems0ParamsItems0TypeTypePropEnum = append(listTemplatesOkBodyTemplatesItems0ParamsItems0TypeTypePropEnum, v)
+	}
+}
+
+const (
+
+	// ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEUNSPECIFIED captures enum value "PARAM_TYPE_UNSPECIFIED"
+	ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEUNSPECIFIED string = "PARAM_TYPE_UNSPECIFIED"
+
+	// ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEBOOL captures enum value "PARAM_TYPE_BOOL"
+	ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEBOOL string = "PARAM_TYPE_BOOL"
+
+	// ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEFLOAT captures enum value "PARAM_TYPE_FLOAT"
+	ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPEFLOAT string = "PARAM_TYPE_FLOAT"
+
+	// ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPESTRING captures enum value "PARAM_TYPE_STRING"
+	ListTemplatesOKBodyTemplatesItems0ParamsItems0TypePARAMTYPESTRING string = "PARAM_TYPE_STRING"
+)
+
+// prop value enum
+func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) validateTypeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, listTemplatesOkBodyTemplatesItems0ParamsItems0TypeTypePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) validateType(formats strfmt.Registry) error {
+	if swag.IsZero(o.Type) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateTypeEnum("type", "body", *o.Type); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var listTemplatesOkBodyTemplatesItems0ParamsItems0TypeUnitPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		listTemplatesOkBodyTemplatesItems0ParamsItems0TypeUnitPropEnum = append(listTemplatesOkBodyTemplatesItems0ParamsItems0TypeUnitPropEnum, v)
+	}
+}
+
+const (
+
+	// ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITUNSPECIFIED captures enum value "PARAM_UNIT_UNSPECIFIED"
+	ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITUNSPECIFIED string = "PARAM_UNIT_UNSPECIFIED"
+
+	// ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITPERCENTAGE captures enum value "PARAM_UNIT_PERCENTAGE"
+	ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITPERCENTAGE string = "PARAM_UNIT_PERCENTAGE"
+
+	// ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITSECONDS captures enum value "PARAM_UNIT_SECONDS"
+	ListTemplatesOKBodyTemplatesItems0ParamsItems0UnitPARAMUNITSECONDS string = "PARAM_UNIT_SECONDS"
+)
+
+// prop value enum
+func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) validateUnitEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, listTemplatesOkBodyTemplatesItems0ParamsItems0TypeUnitPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *ListTemplatesOKBodyTemplatesItems0ParamsItems0) validateUnit(formats strfmt.Registry) error {
+	if swag.IsZero(o.Unit) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateUnitEnum("unit", "body", *o.Unit); err != nil {
+		return err
 	}
 
 	return nil

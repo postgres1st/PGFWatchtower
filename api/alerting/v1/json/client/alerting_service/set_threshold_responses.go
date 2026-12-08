@@ -190,18 +190,6 @@ SetThresholdBody set threshold body
 swagger:model SetThresholdBody
 */
 type SetThresholdBody struct {
-	// ThresholdScope says what a threshold override's target refers to.
-	//
-	// Only THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and
-	// cluster already, but every RPC rejects them with Unimplemented for now.
-	//
-	//  - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.
-	//  - THRESHOLD_SCOPE_NODE: Target is a Node ID.
-	//  - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.
-	//  - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.
-	// Enum: ["THRESHOLD_SCOPE_UNSPECIFIED","THRESHOLD_SCOPE_NODE","THRESHOLD_SCOPE_SERVICE","THRESHOLD_SCOPE_CLUSTER"]
-	Scope *string `json:"scope,omitempty"`
-
 	// target
 	Target string `json:"target,omitempty"`
 
@@ -213,6 +201,18 @@ type SetThresholdBody struct {
 
 	// Must be finite and within the parameter's declared range.
 	Value float64 `json:"value,omitempty"`
+
+	// ThresholdScope says what a threshold override's target refers to.
+	//
+	// Only THRESHOLD_SCOPE_NODE is implemented. The schema and the resolver carry service and
+	// cluster already, but every RPC rejects them with Unimplemented for now.
+	//
+	//  - THRESHOLD_SCOPE_UNSPECIFIED: Treated as node.
+	//  - THRESHOLD_SCOPE_NODE: Target is a Node ID.
+	//  - THRESHOLD_SCOPE_SERVICE: Target is a Service ID. Not implemented yet.
+	//  - THRESHOLD_SCOPE_CLUSTER: Target is a cluster label value. Not implemented yet.
+	// Enum: ["THRESHOLD_SCOPE_UNSPECIFIED","THRESHOLD_SCOPE_NODE","THRESHOLD_SCOPE_SERVICE","THRESHOLD_SCOPE_CLUSTER"]
+	Scope *string `json:"scope,omitempty"`
 }
 
 // Validate validates this set threshold body
@@ -425,8 +425,8 @@ type SetThresholdDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// set threshold default body details items0
-	SetThresholdDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// set threshold default body details items0 additional properties
+	SetThresholdDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -461,7 +461,7 @@ func (o *SetThresholdDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error 
 			}
 			result[k] = toadd
 		}
-		o.SetThresholdDefaultBodyDetailsItems0 = result
+		o.SetThresholdDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -482,12 +482,12 @@ func (o SetThresholdDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.SetThresholdDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.SetThresholdDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.SetThresholdDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.SetThresholdDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -647,14 +647,6 @@ type SetThresholdOKBodyThreshold struct {
 	// Short human-readable parameter summary, as it was when the rule was created.
 	Summary string `json:"summary,omitempty"`
 
-	// ParamUnit represents template parameter unit.
-	//
-	//  - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.
-	//  - PARAM_UNIT_PERCENTAGE: %
-	//  - PARAM_UNIT_SECONDS: s
-	// Enum: ["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]
-	Unit *string `json:"unit,omitempty"`
-
 	// Value the rule falls back to when no override applies.
 	DefaultValue float64 `json:"default_value,omitempty"`
 
@@ -663,6 +655,9 @@ type SetThresholdOKBodyThreshold struct {
 
 	// Whether effective_value comes from an override rather than the default.
 	IsOverridden bool `json:"is_overridden,omitempty"`
+
+	// Target the effective override was set on. Empty when not overridden.
+	Target string `json:"target,omitempty"`
 
 	// ThresholdScope says what a threshold override's target refers to.
 	//
@@ -676,70 +671,30 @@ type SetThresholdOKBodyThreshold struct {
 	// Enum: ["THRESHOLD_SCOPE_UNSPECIFIED","THRESHOLD_SCOPE_NODE","THRESHOLD_SCOPE_SERVICE","THRESHOLD_SCOPE_CLUSTER"]
 	Scope *string `json:"scope,omitempty"`
 
-	// Target the effective override was set on. Empty when not overridden.
-	Target string `json:"target,omitempty"`
+	// ParamUnit represents template parameter unit.
+	//
+	//  - PARAM_UNIT_UNSPECIFIED: Invalid, unknown or absent.
+	//  - PARAM_UNIT_PERCENTAGE: %
+	//  - PARAM_UNIT_SECONDS: s
+	// Enum: ["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]
+	Unit *string `json:"unit,omitempty"`
 }
 
 // Validate validates this set threshold OK body threshold
 func (o *SetThresholdOKBodyThreshold) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateUnit(formats); err != nil {
+	if err := o.validateScope(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateScope(formats); err != nil {
+	if err := o.validateUnit(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var setThresholdOkBodyThresholdTypeUnitPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		setThresholdOkBodyThresholdTypeUnitPropEnum = append(setThresholdOkBodyThresholdTypeUnitPropEnum, v)
-	}
-}
-
-const (
-
-	// SetThresholdOKBodyThresholdUnitPARAMUNITUNSPECIFIED captures enum value "PARAM_UNIT_UNSPECIFIED"
-	SetThresholdOKBodyThresholdUnitPARAMUNITUNSPECIFIED string = "PARAM_UNIT_UNSPECIFIED"
-
-	// SetThresholdOKBodyThresholdUnitPARAMUNITPERCENTAGE captures enum value "PARAM_UNIT_PERCENTAGE"
-	SetThresholdOKBodyThresholdUnitPARAMUNITPERCENTAGE string = "PARAM_UNIT_PERCENTAGE"
-
-	// SetThresholdOKBodyThresholdUnitPARAMUNITSECONDS captures enum value "PARAM_UNIT_SECONDS"
-	SetThresholdOKBodyThresholdUnitPARAMUNITSECONDS string = "PARAM_UNIT_SECONDS"
-)
-
-// prop value enum
-func (o *SetThresholdOKBodyThreshold) validateUnitEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, setThresholdOkBodyThresholdTypeUnitPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *SetThresholdOKBodyThreshold) validateUnit(formats strfmt.Registry) error {
-	if swag.IsZero(o.Unit) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateUnitEnum("setThresholdOk"+"."+"threshold"+"."+"unit", "body", *o.Unit); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -785,6 +740,51 @@ func (o *SetThresholdOKBodyThreshold) validateScope(formats strfmt.Registry) err
 
 	// value enum
 	if err := o.validateScopeEnum("setThresholdOk"+"."+"threshold"+"."+"scope", "body", *o.Scope); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var setThresholdOkBodyThresholdTypeUnitPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["PARAM_UNIT_UNSPECIFIED","PARAM_UNIT_PERCENTAGE","PARAM_UNIT_SECONDS"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		setThresholdOkBodyThresholdTypeUnitPropEnum = append(setThresholdOkBodyThresholdTypeUnitPropEnum, v)
+	}
+}
+
+const (
+
+	// SetThresholdOKBodyThresholdUnitPARAMUNITUNSPECIFIED captures enum value "PARAM_UNIT_UNSPECIFIED"
+	SetThresholdOKBodyThresholdUnitPARAMUNITUNSPECIFIED string = "PARAM_UNIT_UNSPECIFIED"
+
+	// SetThresholdOKBodyThresholdUnitPARAMUNITPERCENTAGE captures enum value "PARAM_UNIT_PERCENTAGE"
+	SetThresholdOKBodyThresholdUnitPARAMUNITPERCENTAGE string = "PARAM_UNIT_PERCENTAGE"
+
+	// SetThresholdOKBodyThresholdUnitPARAMUNITSECONDS captures enum value "PARAM_UNIT_SECONDS"
+	SetThresholdOKBodyThresholdUnitPARAMUNITSECONDS string = "PARAM_UNIT_SECONDS"
+)
+
+// prop value enum
+func (o *SetThresholdOKBodyThreshold) validateUnitEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, setThresholdOkBodyThresholdTypeUnitPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *SetThresholdOKBodyThreshold) validateUnit(formats strfmt.Registry) error {
+	if swag.IsZero(o.Unit) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateUnitEnum("setThresholdOk"+"."+"threshold"+"."+"unit", "body", *o.Unit); err != nil {
 		return err
 	}
 

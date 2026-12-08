@@ -310,8 +310,8 @@ type GetInventoryRunDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// get inventory run default body details items0
-	GetInventoryRunDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// get inventory run default body details items0 additional properties
+	GetInventoryRunDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *GetInventoryRunDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) err
 			}
 			result[k] = toadd
 		}
-		o.GetInventoryRunDefaultBodyDetailsItems0 = result
+		o.GetInventoryRunDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o GetInventoryRunDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.GetInventoryRunDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.GetInventoryRunDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.GetInventoryRunDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.GetInventoryRunDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -613,18 +613,6 @@ type GetInventoryRunOKBodyEntitiesItems0 struct {
 	// The client its probe ran on. Unset when none matched.
 	ExecutorHost *string `json:"executor_host,omitempty"`
 
-	// ExecutorResolution is how a host was matched to the client its probe ran on.
-	//
-	// ORPHANED is why nothing ran, and it is not an error: a host with no executor is a fact
-	// about onboarding. NAME and ADDRESS record *which* of the two joins matched, because a
-	// host reachable only by address is a different estate problem from one matched by name.
-	//
-	//  - EXECUTOR_RESOLUTION_NAME: Matched on the node's registered name.
-	//  - EXECUTOR_RESOLUTION_ADDRESS: Matched on the node's address.
-	//  - EXECUTOR_RESOLUTION_ORPHANED: Not matched, so nothing was dispatched.
-	// Enum: ["EXECUTOR_RESOLUTION_UNSPECIFIED","EXECUTOR_RESOLUTION_NAME","EXECUTOR_RESOLUTION_ADDRESS","EXECUTOR_RESOLUTION_ORPHANED"]
-	Resolution *string `json:"resolution,omitempty"`
-
 	// Whether the *host* answered. A different question from whether its services did:
 	// a host with no database answers perfectly well and has no services at all.
 	Answered bool `json:"answered,omitempty"`
@@ -641,23 +629,65 @@ type GetInventoryRunOKBodyEntitiesItems0 struct {
 	// The task history id of the dispatch, so a reader can open the probe's own log.
 	// Unset when the dispatch never got one.
 	TaskHistoryID *string `json:"task_history_id,omitempty"`
+
+	// ExecutorResolution is how a host was matched to the client its probe ran on.
+	//
+	// ORPHANED is why nothing ran, and it is not an error: a host with no executor is a fact
+	// about onboarding. NAME and ADDRESS record *which* of the two joins matched, because a
+	// host reachable only by address is a different estate problem from one matched by name.
+	//
+	//  - EXECUTOR_RESOLUTION_NAME: Matched on the node's registered name.
+	//  - EXECUTOR_RESOLUTION_ADDRESS: Matched on the node's address.
+	//  - EXECUTOR_RESOLUTION_ORPHANED: Not matched, so nothing was dispatched.
+	// Enum: ["EXECUTOR_RESOLUTION_UNSPECIFIED","EXECUTOR_RESOLUTION_NAME","EXECUTOR_RESOLUTION_ADDRESS","EXECUTOR_RESOLUTION_ORPHANED"]
+	Resolution *string `json:"resolution,omitempty"`
 }
 
 // Validate validates this get inventory run OK body entities items0
 func (o *GetInventoryRunOKBodyEntitiesItems0) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateResolution(formats); err != nil {
+	if err := o.validateServices(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateServices(formats); err != nil {
+	if err := o.validateResolution(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *GetInventoryRunOKBodyEntitiesItems0) validateServices(formats strfmt.Registry) error {
+	if swag.IsZero(o.Services) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(o.Services); i++ {
+		if swag.IsZero(o.Services[i]) { // not required
+			continue
+		}
+
+		if o.Services[i] != nil {
+			if err := o.Services[i].Validate(formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("services" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("services" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
 	return nil
 }
 
@@ -704,36 +734,6 @@ func (o *GetInventoryRunOKBodyEntitiesItems0) validateResolution(formats strfmt.
 	// value enum
 	if err := o.validateResolutionEnum("resolution", "body", *o.Resolution); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *GetInventoryRunOKBodyEntitiesItems0) validateServices(formats strfmt.Registry) error {
-	if swag.IsZero(o.Services) { // not required
-		return nil
-	}
-
-	for i := 0; i < len(o.Services); i++ {
-		if swag.IsZero(o.Services[i]) { // not required
-			continue
-		}
-
-		if o.Services[i] != nil {
-			if err := o.Services[i].Validate(formats); err != nil {
-				ve := new(errors.Validation)
-				if stderrors.As(err, &ve) {
-					return ve.ValidateName("services" + "." + strconv.Itoa(i))
-				}
-				ce := new(errors.CompositeError)
-				if stderrors.As(err, &ce) {
-					return ce.ValidateName("services" + "." + strconv.Itoa(i))
-				}
-
-				return err
-			}
-		}
-
 	}
 
 	return nil
@@ -851,29 +851,6 @@ type GetInventoryRunOKBodyRun struct {
 	// The run's ID.
 	RunID string `json:"run_id,omitempty"`
 
-	// RunStatus is how a run ended, for both kinds of run.
-	//
-	// Shared by the topology collection pass and the inventory refresh deliberately: the two
-	// runs differ in what they do, not in how they finish, and two identical enums would
-	// invite them to drift apart for no reason.
-	//
-	//  - RUN_STATUS_RUNNING: Still going. Not a terminal status.
-	//  - RUN_STATUS_SUCCESS: Everything it attempted answered.
-	//  - RUN_STATUS_PARTIAL: Some of it did. The counts say which. For an inventory refresh this is the common
-	// steady state rather than an alarm: a row routinely outlives the executor that served
-	// it.
-	//  - RUN_STATUS_FAILED: The run itself failed, as opposed to the things it was probing.
-	//  - RUN_STATUS_SKIPPED: Refused before doing any work, because another refresh already held the hosts it
-	// would have covered. Neither a failure nor a success: it did nothing, deliberately,
-	// and it is recorded so a schedule cannot look like it fired and found nothing.
-	//
-	// Only an inventory refresh reaches this. The collection pass has a single-flight
-	// guard too, but a refusal there never reaches a run row at all -- the RPC answers
-	// Aborted (already running) or FailedPrecondition (not the HA leader) and nothing is
-	// recorded, so this status never applies to it.
-	// Enum: ["RUN_STATUS_UNSPECIFIED","RUN_STATUS_RUNNING","RUN_STATUS_SUCCESS","RUN_STATUS_PARTIAL","RUN_STATUS_FAILED","RUN_STATUS_SKIPPED"]
-	Status *string `json:"status,omitempty"`
-
 	// When it began.
 	// Format: date-time
 	StartTime strfmt.DateTime `json:"start_time,omitempty"`
@@ -896,15 +873,34 @@ type GetInventoryRunOKBodyRun struct {
 
 	// counts
 	Counts *GetInventoryRunOKBodyRunCounts `json:"counts,omitempty"`
+
+	// RunStatus is how a run ended, for both kinds of run.
+	//
+	// Shared by the topology collection pass and the inventory refresh deliberately: the two
+	// runs differ in what they do, not in how they finish, and two identical enums would
+	// invite them to drift apart for no reason.
+	//
+	//  - RUN_STATUS_RUNNING: Still going. Not a terminal status.
+	//  - RUN_STATUS_SUCCESS: Everything it attempted answered.
+	//  - RUN_STATUS_PARTIAL: Some of it did. The counts say which. For an inventory refresh this is the common
+	// steady state rather than an alarm: a row routinely outlives the executor that served
+	// it.
+	//  - RUN_STATUS_FAILED: The run itself failed, as opposed to the things it was probing.
+	//  - RUN_STATUS_SKIPPED: Refused before doing any work, because another refresh already held the hosts it
+	// would have covered. Neither a failure nor a success: it did nothing, deliberately,
+	// and it is recorded so a schedule cannot look like it fired and found nothing.
+	//
+	// Only an inventory refresh reaches this. The collection pass has a single-flight
+	// guard too, but a refusal there never reaches a run row at all -- the RPC answers
+	// Aborted (already running) or FailedPrecondition (not the HA leader) and nothing is
+	// recorded, so this status never applies to it.
+	// Enum: ["RUN_STATUS_UNSPECIFIED","RUN_STATUS_RUNNING","RUN_STATUS_SUCCESS","RUN_STATUS_PARTIAL","RUN_STATUS_FAILED","RUN_STATUS_SKIPPED"]
+	Status *string `json:"status,omitempty"`
 }
 
 // Validate validates this get inventory run OK body run
 func (o *GetInventoryRunOKBodyRun) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateStatus(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateStartTime(formats); err != nil {
 		res = append(res, err)
@@ -922,63 +918,13 @@ func (o *GetInventoryRunOKBodyRun) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := o.validateStatus(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var getInventoryRunOkBodyRunTypeStatusPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["RUN_STATUS_UNSPECIFIED","RUN_STATUS_RUNNING","RUN_STATUS_SUCCESS","RUN_STATUS_PARTIAL","RUN_STATUS_FAILED","RUN_STATUS_SKIPPED"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		getInventoryRunOkBodyRunTypeStatusPropEnum = append(getInventoryRunOkBodyRunTypeStatusPropEnum, v)
-	}
-}
-
-const (
-
-	// GetInventoryRunOKBodyRunStatusRUNSTATUSUNSPECIFIED captures enum value "RUN_STATUS_UNSPECIFIED"
-	GetInventoryRunOKBodyRunStatusRUNSTATUSUNSPECIFIED string = "RUN_STATUS_UNSPECIFIED"
-
-	// GetInventoryRunOKBodyRunStatusRUNSTATUSRUNNING captures enum value "RUN_STATUS_RUNNING"
-	GetInventoryRunOKBodyRunStatusRUNSTATUSRUNNING string = "RUN_STATUS_RUNNING"
-
-	// GetInventoryRunOKBodyRunStatusRUNSTATUSSUCCESS captures enum value "RUN_STATUS_SUCCESS"
-	GetInventoryRunOKBodyRunStatusRUNSTATUSSUCCESS string = "RUN_STATUS_SUCCESS"
-
-	// GetInventoryRunOKBodyRunStatusRUNSTATUSPARTIAL captures enum value "RUN_STATUS_PARTIAL"
-	GetInventoryRunOKBodyRunStatusRUNSTATUSPARTIAL string = "RUN_STATUS_PARTIAL"
-
-	// GetInventoryRunOKBodyRunStatusRUNSTATUSFAILED captures enum value "RUN_STATUS_FAILED"
-	GetInventoryRunOKBodyRunStatusRUNSTATUSFAILED string = "RUN_STATUS_FAILED"
-
-	// GetInventoryRunOKBodyRunStatusRUNSTATUSSKIPPED captures enum value "RUN_STATUS_SKIPPED"
-	GetInventoryRunOKBodyRunStatusRUNSTATUSSKIPPED string = "RUN_STATUS_SKIPPED"
-)
-
-// prop value enum
-func (o *GetInventoryRunOKBodyRun) validateStatusEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, getInventoryRunOkBodyRunTypeStatusPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *GetInventoryRunOKBodyRun) validateStatus(formats strfmt.Registry) error {
-	if swag.IsZero(o.Status) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateStatusEnum("getInventoryRunOk"+"."+"run"+"."+"status", "body", *o.Status); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -1054,6 +1000,60 @@ func (o *GetInventoryRunOKBodyRun) validateCounts(formats strfmt.Registry) error
 
 			return err
 		}
+	}
+
+	return nil
+}
+
+var getInventoryRunOkBodyRunTypeStatusPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["RUN_STATUS_UNSPECIFIED","RUN_STATUS_RUNNING","RUN_STATUS_SUCCESS","RUN_STATUS_PARTIAL","RUN_STATUS_FAILED","RUN_STATUS_SKIPPED"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		getInventoryRunOkBodyRunTypeStatusPropEnum = append(getInventoryRunOkBodyRunTypeStatusPropEnum, v)
+	}
+}
+
+const (
+
+	// GetInventoryRunOKBodyRunStatusRUNSTATUSUNSPECIFIED captures enum value "RUN_STATUS_UNSPECIFIED"
+	GetInventoryRunOKBodyRunStatusRUNSTATUSUNSPECIFIED string = "RUN_STATUS_UNSPECIFIED"
+
+	// GetInventoryRunOKBodyRunStatusRUNSTATUSRUNNING captures enum value "RUN_STATUS_RUNNING"
+	GetInventoryRunOKBodyRunStatusRUNSTATUSRUNNING string = "RUN_STATUS_RUNNING"
+
+	// GetInventoryRunOKBodyRunStatusRUNSTATUSSUCCESS captures enum value "RUN_STATUS_SUCCESS"
+	GetInventoryRunOKBodyRunStatusRUNSTATUSSUCCESS string = "RUN_STATUS_SUCCESS"
+
+	// GetInventoryRunOKBodyRunStatusRUNSTATUSPARTIAL captures enum value "RUN_STATUS_PARTIAL"
+	GetInventoryRunOKBodyRunStatusRUNSTATUSPARTIAL string = "RUN_STATUS_PARTIAL"
+
+	// GetInventoryRunOKBodyRunStatusRUNSTATUSFAILED captures enum value "RUN_STATUS_FAILED"
+	GetInventoryRunOKBodyRunStatusRUNSTATUSFAILED string = "RUN_STATUS_FAILED"
+
+	// GetInventoryRunOKBodyRunStatusRUNSTATUSSKIPPED captures enum value "RUN_STATUS_SKIPPED"
+	GetInventoryRunOKBodyRunStatusRUNSTATUSSKIPPED string = "RUN_STATUS_SKIPPED"
+)
+
+// prop value enum
+func (o *GetInventoryRunOKBodyRun) validateStatusEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, getInventoryRunOkBodyRunTypeStatusPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *GetInventoryRunOKBodyRun) validateStatus(formats strfmt.Registry) error {
+	if swag.IsZero(o.Status) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateStatusEnum("getInventoryRunOk"+"."+"run"+"."+"status", "body", *o.Status); err != nil {
+		return err
 	}
 
 	return nil
