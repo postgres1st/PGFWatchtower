@@ -13,9 +13,9 @@ permissions:
   contents: read
 
 env:
-  GONOPROXY: 'github.com/percona,github.com/Percona-Lab,github.com/postgres1st'
-  GONOSUMDB: 'github.com/percona,github.com/Percona-Lab,github.com/postgres1st'
-  GOPRIVATE: 'github.com/percona,github.com/Percona-Lab,github.com/postgres1st'
+  GONOPROXY: 'github.com/percona,github.com/postgres1st'
+  GONOSUMDB: 'github.com/percona,github.com/postgres1st'
+  GOPRIVATE: 'github.com/percona,github.com/postgres1st'
 
 jobs:
   test:
