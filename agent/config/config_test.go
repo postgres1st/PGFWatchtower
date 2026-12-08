@@ -588,7 +588,7 @@ func TestNodeNameGiven(t *testing.T) {
 func TestNodeNameGivenFromEnvironment(t *testing.T) {
 	// kingpin fires no action for a value which came from the environment, which is how a container names
 	// its Node, so the name has to be classified after parsing rather than while it happens.
-	t.Setenv("PMM_AGENT_SETUP_NODE_NAME", "db-prod-1")
+	t.Setenv("PFW_AGENT_SETUP_NODE_NAME", "db-prod-1")
 
 	var cfg Config
 	_, err := get([]string{"setup", "1.2.3.4", "generic"}, &cfg, logrus.WithField("test", t.Name()))
@@ -641,7 +641,7 @@ func TestMergeFlags(t *testing.T) {
 	})
 
 	t.Run("a log line count set by the variable is applied", func(t *testing.T) {
-		t.Setenv("PMM_AGENT_LOG_LINES_COUNT", "128")
+		t.Setenv("PFW_AGENT_LOG_LINES_COUNT", "128")
 
 		cfg := running()
 		require.NoError(t, MergeFlags(cfg, []string{"setup", "1.2.3.4", "generic"}, l))

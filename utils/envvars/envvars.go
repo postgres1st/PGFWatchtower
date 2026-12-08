@@ -29,9 +29,12 @@ const (
 	MaxNames = 32
 	// MaxNameLength is the largest accepted length of a single environment variable name.
 	MaxNameLength = 256
-	// ReservedPrefix marks pmm-agent's own configuration and secrets, e.g. PMM_AGENT_SERVER_PASSWORD.
+	// ReservedPrefix marks pfw-agent's own configuration and secrets, e.g. PFW_AGENT_SERVER_PASSWORD.
 	// Names in this namespace must never be resolved for pass-through to an exporter process.
-	ReservedPrefix = "PMM_AGENT_"
+	ReservedPrefix = "PFW_AGENT_"
+	// legacyReservedPrefix is the upstream spelling of the same namespace, still rejected for agents
+	// and clients that predate the rename.
+	legacyReservedPrefix = "PMM_AGENT_"
 )
 
 // namePattern is the POSIX portable environment variable name set.
@@ -86,7 +89,8 @@ func validateName(name string) error {
 // shape rules above because grandfathering may forgive those but must never forgive this one:
 // see NormalizeNamesAllowing.
 func validateNotReserved(name string) error {
-	if strings.HasPrefix(strings.ToUpper(name), ReservedPrefix) {
+	upper := strings.ToUpper(name)
+	if strings.HasPrefix(upper, ReservedPrefix) || strings.HasPrefix(upper, legacyReservedPrefix) {
 		return fmt.Errorf("environment variable name '%s' is reserved for pmm-agent's own configuration and cannot be selected", name)
 	}
 

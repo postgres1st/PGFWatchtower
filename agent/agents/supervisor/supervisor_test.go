@@ -1300,7 +1300,7 @@ func TestSupervisorProcessParamsEnvVariableNames(t *testing.T) {
 	t.Cleanup(cancel)
 
 	cfgStorage := config.NewStorage(&config.Config{
-		Paths:         config.Paths{MongoDBExporter: "/path/to/mongodb_exporter", TempDir: t.TempDir()},
+		Paths:         config.Paths{PostgresExporter: "/path/to/postgres_exporter", TempDir: t.TempDir()},
 		Ports:         config.Ports{},
 		Server:        config.Server{Address: "server:443", Username: "admin", Password: "admin"},
 		LogLinesCount: 1,
@@ -1312,7 +1312,7 @@ func TestSupervisorProcessParamsEnvVariableNames(t *testing.T) {
 	t.Setenv("MONGODB_URI", "mongodb://attacker/")
 
 	agentProcess := &agentv1.SetStateRequest_AgentProcess{
-		Type: inventoryv1.AgentType_AGENT_TYPE_MONGODB_EXPORTER,
+		Type: inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER,
 		Env:  []string{"MONGODB_URI=mongodb://pmm/"},
 		EnvVariableNames: []string{
 			"PMM_TEST_KRB5_KTNAME",
@@ -1336,7 +1336,7 @@ func TestSupervisorProcessParamsEnvVariableNamesRejectsReserved(t *testing.T) {
 	t.Cleanup(cancel)
 
 	cfgStorage := config.NewStorage(&config.Config{
-		Paths:         config.Paths{MongoDBExporter: "/path/to/mongodb_exporter", TempDir: t.TempDir()},
+		Paths:         config.Paths{PostgresExporter: "/path/to/postgres_exporter", TempDir: t.TempDir()},
 		Ports:         config.Ports{},
 		Server:        config.Server{Address: "server:443", Username: "admin", Password: "admin"},
 		LogLinesCount: 1,
@@ -1344,19 +1344,19 @@ func TestSupervisorProcessParamsEnvVariableNamesRejectsReserved(t *testing.T) {
 	s := NewSupervisor(ctx, nil, cfgStorage) //nolint:varnamelen
 	go s.Run(ctx)
 
-	t.Setenv("PMM_AGENT_SERVER_PASSWORD", "s3cret")
+	t.Setenv("PFW_AGENT_SERVER_PASSWORD", "s3cret")
 
 	agentProcess := &agentv1.SetStateRequest_AgentProcess{
-		Type: inventoryv1.AgentType_AGENT_TYPE_MONGODB_EXPORTER,
+		Type: inventoryv1.AgentType_AGENT_TYPE_POSTGRES_EXPORTER,
 		EnvVariableNames: []string{
-			"PMM_AGENT_SERVER_PASSWORD",
+			"PFW_AGENT_SERVER_PASSWORD",
 		},
 	}
 
 	actual, err := s.processParams("ID", agentProcess, 0)
 	require.NoError(t, err)
 
-	// pmm-agent's own configuration and secrets must never be resolved for pass-through, even if
+	// pfw-agent's own configuration and secrets must never be resolved for pass-through, even if
 	// a mismatched pmm-managed version somehow requested it.
 	assert.Empty(t, actual.Env)
 	assert.Empty(t, actual.ResolvedEnvNames)
