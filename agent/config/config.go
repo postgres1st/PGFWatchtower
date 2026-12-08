@@ -108,10 +108,8 @@ type Paths struct {
 	TempDir      string `yaml:"tempdir"`
 	NomadDataDir string `yaml:"nomad_data_dir"`
 
-	PTSummary        string `yaml:"pt_summary"`
-	PTPGSummary      string `yaml:"pt_pg_summary"`
-	PTMySQLSummary   string `yaml:"pt_mysql_summary"`
-	PTMongoDBSummary string `yaml:"pt_mongodb_summary"`
+	PTSummary   string `yaml:"pt_summary"`
+	PTPGSummary string `yaml:"pt_pg_summary"`
 
 	SlowLogFilePrefix string `yaml:"slowlog_file_prefix,omitempty"` // for development and testing
 }
@@ -238,8 +236,6 @@ func get(args []string, cfg *Config, l *logrus.Entry) (string, error) { //nolint
 			&cfg.Paths.VMAgent:          "vmagent",
 			&cfg.Paths.PTSummary:        "tools/pt-summary",
 			&cfg.Paths.PTPGSummary:      "tools/pt-pg-summary",
-			&cfg.Paths.PTMongoDBSummary: "tools/pt-mongodb-summary",
-			&cfg.Paths.PTMySQLSummary:   "tools/pt-mysql-summary",
 			&cfg.Paths.Nomad:            "tools/nomad",
 		} {
 			if *sp == "" {
@@ -277,11 +273,9 @@ func get(args []string, cfg *Config, l *logrus.Entry) (string, error) { //nolint
 		}
 
 		for n, sp := range map[string]*string{
-			"Percona Toolkit pt-summary":         &cfg.Paths.PTSummary,
-			"Percona Toolkit pt-pg-summary":      &cfg.Paths.PTPGSummary,
-			"Percona Toolkit pt-mongodb-summary": &cfg.Paths.PTMongoDBSummary,
-			"Percona Toolkit pt-mysql-summary":   &cfg.Paths.PTMySQLSummary,
-			"Nomad binary":                       &cfg.Paths.Nomad,
+			"Percona Toolkit pt-summary":    &cfg.Paths.PTSummary,
+			"Percona Toolkit pt-pg-summary": &cfg.Paths.PTPGSummary,
+			"Nomad binary":                  &cfg.Paths.Nomad,
 		} {
 			if !filepath.IsAbs(*sp) {
 				*sp = filepath.Join(cfg.Paths.PathsBase, *sp)
@@ -418,10 +412,6 @@ func Application(cfg *Config) (*kingpin.Application, *string) {
 		Envar("PFW_AGENT_PATHS_PT_SUMMARY").StringVar(&cfg.Paths.PTSummary)
 	app.Flag("paths-pt-pg-summary", "Path to pt-pg-summary to use [PFW_AGENT_PATHS_PT_PG_SUMMARY]").
 		Envar("PFW_AGENT_PATHS_PT_PG_SUMMARY").StringVar(&cfg.Paths.PTPGSummary)
-	app.Flag("paths-pt-mongodb-summary", "Path to pt mongodb summary to use [PFW_AGENT_PATHS_PT_MONGODB_SUMMARY]").
-		Envar("PFW_AGENT_PATHS_PT_MONGODB_SUMMARY").StringVar(&cfg.Paths.PTMongoDBSummary)
-	app.Flag("paths-pt-mysql-summary", "Path to pt my sql summary to use [PFW_AGENT_PATHS_PT_MYSQL_SUMMARY]").
-		Envar("PFW_AGENT_PATHS_PT_MYSQL_SUMMARY").StringVar(&cfg.Paths.PTMySQLSummary)
 	app.Flag("paths-nomad", "Path to nomad binary. Can be overridden using [PFW_AGENT_PATHS_NOMAD]").
 		Envar("PFW_AGENT_PATHS_NOMAD").StringVar(&cfg.Paths.Nomad)
 	app.Flag("paths-nomad-data-dir", "Nomad data directory [PFW_AGENT_PATHS_NOMAD_DATA_DIR]").

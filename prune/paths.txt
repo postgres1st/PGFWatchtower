@@ -65,3 +65,12 @@ managed/data/alerting-templates/mongodb_*.yml
 managed/data/alerting-templates/proxysql_*.yml
 managed/data/alerting-templates/valkey_*.yml
 managed/data/advisors/configuration_innodb.yml
+
+# Percona logos and the inherited machine-image builds (not shipped; Percona-internal hosts).
+documentation/docs/assets/percona-logomark-one-color-dark.png
+documentation/docs/images/Percona_Logo_Color.png
+documentation/overrides/.icons/percona/logo.svg
+documentation/docs/assets/pmm-logo.png
+documentation/docs/assets/pmm-fav.svg
+documentation/docs/assets/pmm-mark.svg
+build/packer/**

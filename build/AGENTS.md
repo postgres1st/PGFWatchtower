@@ -25,7 +25,6 @@ upstream rather than as a bug to fix.
 | Server RPMs — **shipped** | RPM (EL9) | `packages/rpm/server/SPECS/` |
 | Client RPM — **shipped** | RPM (EL9) | `packages/rpm/client/pfw-client.spec` |
 | Client DEB (inherited, unused) | DEB | `packages/deb/` |
-| Server AMI (inherited, unused) | AWS AMI | `packer/pmm.json` |
 
 ### Build Pipeline
 
@@ -34,7 +33,6 @@ Source code (Go, TypeScript)
   → Binary compilation (make release)
     → RPM/DEB packaging (packages/)
       → Docker image build (docker/)
-        → Machine image build (packer/)
 ```
 
 ## Ansible Roles
@@ -61,17 +59,9 @@ Source code (Go, TypeScript)
 | `init-admin-password-ami` | Set admin password from EC2 instance ID |
 | `ami` | AMI-specific customization |
 
-## Packer Templates
-
-### Server Images (`packer/pmm.json`)
-
-Builds machine images:
-- **amazon-ebs** — AWS AMI
-
 ### Make Targets
 
 ```bash
-make pmm-ami              # Build AWS AMI
 make rpmbuild-el9         # Build RPM build environment image
 ```
 
@@ -97,7 +87,6 @@ make rpmbuild-el9         # Build RPM build environment image
 - `build/ansible/pmm-docker/main.yml` — Docker provisioning playbook
 - `build/ansible/roles/` — All Ansible roles for server components
 - `build/packages/rpm/server/SPECS/` — RPM spec files for server components
-- `build/packer/pmm.json` — Machine image definitions
 - `build/scripts/` — Build scripts for all artifact types
 
 ## Air-gapped Postgres1st WatchTower bundle
