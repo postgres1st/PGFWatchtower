@@ -33,6 +33,12 @@ vi.mock('hooks/api/useUser', () => ({
   useUpdateUserInfo: () => ({ mutateAsync: mocks.updateUserInfo }),
 }));
 
+vi.mock('lib/constants', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('lib/constants')>();
+
+  return { ...actual, TOUR_ENABLED: true };
+});
+
 vi.mock('utils/dom.utils', () => ({
   waitForVisible: () => Promise.resolve(true),
 }));

@@ -656,11 +656,12 @@ func TestPMMServerPostgreSQLPasswordFile(t *testing.T) {
 	}
 	exporter := func(pmmAgentID string) *models.Agent {
 		return &models.Agent{
-			AgentID:    "agent-id",
-			AgentType:  models.PostgresExporterType,
-			PMMAgentID: new(pmmAgentID),
-			Username:   new("username"),
-			Password:   new(password),
+			AgentID:       "agent-id",
+			AgentType:     models.PostgresExporterType,
+			PMMAgentID:    new(pmmAgentID),
+			Username:      new("username"),
+			Password:      new(password),
+			AgentPassword: new("agent-password"),
 		}
 	}
 	requireNoPassword := func(t *testing.T, env []string) {

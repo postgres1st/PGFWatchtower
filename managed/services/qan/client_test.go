@@ -554,7 +554,7 @@ func TestClientCollectRequestSize(t *testing.T) {
 			ServiceID:   "0d350868-4d85-4884-b972-dff130129c23",
 			ServiceType: models.MongoDBServiceType,
 			ServiceName: "test-mongodb",
-			NodeID:      "pmm-server",
+			NodeID:      models.PMMServerNodeID,
 			Address:     new("5.6.7.8"),
 			Port:        new(uint16(27017)),
 		},
@@ -562,7 +562,7 @@ func TestClientCollectRequestSize(t *testing.T) {
 			AgentID:    "6b74c6bf-642d-43f0-bee1-0faddd1a2e28",
 			AgentType:  models.QANMongoDBProfilerAgentType,
 			ServiceID:  new("0d350868-4d85-4884-b972-dff130129c23"),
-			PMMAgentID: new("pmm-server"),
+			PMMAgentID: new(models.PMMServerAgentID),
 			ListenPort: new(uint16(12345)),
 		},
 	} {

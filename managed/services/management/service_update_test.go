@@ -127,6 +127,7 @@ func addTestMongoDB(ctx context.Context, t *testing.T, s *ManagementService, m *
 
 func addTestMySQL(ctx context.Context, t *testing.T, s *ManagementService, m *updateServiceMocks, params *managementv1.AddMySQLServiceParams) string {
 	t.Helper()
+	skipIfServiceTypeUnsupported(t, models.MySQLServiceType)
 
 	m.state.On("RequestStateUpdate", ctx, models.PMMServerAgentID).Once()
 	m.vc.On("RequestSoftwareVersionsUpdate").Once()
