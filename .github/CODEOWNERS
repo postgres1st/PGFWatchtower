@@ -1,15 +1,14 @@
-# Intentionally empty.
+# Every path is reviewed by the product development team.
 #
-# This file inherited eight rules from upstream, all assigning review to
-# @percona/pmm-review-be, @percona/pmm-review-fe, @percona/pmm-docs and an
-# individual upstream contributor. None of those teams exist in the postgres1st
-# organisation, so every rule was either inert or — with "Require review from
-# Code Owners" enabled on a branch — unsatisfiable, since GitHub cannot assign a
-# reviewer that does not exist.
+# For this to work the team must have at least Write access to this repository
+# (Settings > Collaborators and teams); GitHub ignores owners without it and flags
+# the line as invalid. It only blocks merges when the branch rule "Require review
+# from Code Owners" is on.
 #
-# No ownership rules are defined for now. Add them when there are real teams or
-# accounts to name; a rule pointing at a non-existent team is worse than none,
-# because it looks like review is covered when nothing is.
+# Add narrower rules below when a path gets its own owners; the last matching
+# pattern wins, so put specific patterns after this one.
 #
-# Syntax: <path-pattern> <owner> [<owner>...], most specific match wins.
+# Syntax: <path-pattern> <owner> [<owner>...]
 # Reference: https://docs.github.com/en/repositories/managing-your-repositories-settings-and-features/customizing-your-repository/about-code-owners
+
+* @postgres1st/pgf_product_dev
