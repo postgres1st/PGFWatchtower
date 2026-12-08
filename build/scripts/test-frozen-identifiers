@@ -112,7 +112,8 @@ for id in pmm-app pmm-qan-app-panel pmm-compat-app; do
     present "Grafana plugin id ${id} unchanged" "\"${id}\"" -- '*/plugin.json'
 done
 
-at_least "SQL query tag unchanged" 11 '/* pmm-agent */' -- agent/runner/actions/
+# 11 before the MySQL and MongoDB actions were pruned; 5 PostgreSQL-relevant files remain.
+at_least "SQL query tag unchanged" 5 '/* pmm-agent */' -- agent/runner/actions/
 
 present "container entrypoint flag names unchanged" \
         'kingpin.Flag("pmm-agent-setup"' -- agent/cmd/
@@ -244,7 +245,8 @@ no_abandoned_pfm() {
              ':!build/scripts/test-pfw-negative-control' \
              ':!build/scripts/check-release-claims' \
              ':!build/scripts/pfw-airgap-vars' \
-             ':!*/Makefile' ':!README.md' ':!documentation/mkdocs-base.yml' 2>/dev/null || true)
+             ':!*/Makefile' ':!README.md' ':!documentation/mkdocs-base.yml' 2>/dev/null \
+           | grep -v -F 'github.com/postgres1st/pfm' || true)
     if [ -z "${hits}" ]; then ok "no abandoned pfm- prefix survives in live code"; else
         no "abandoned pfm- prefix survives:"; printf '        %s\n' "${hits}" | head -5
     fi

@@ -52,8 +52,8 @@ docker compose -f docker-compose.yml --profile postgres up -d
 
 This does **not** use the `pmm` profile (which would collide with the
 dev container's own `pmm-server` — both compose files name a container
-`pmm-server`). The plain `postgres` container lands on the same `pfm_default`
-network and is reachable from the devcontainer as host `postgres`.
+`pmm-server`). The plain `postgres` container lands on the same default
+compose network and is reachable from the devcontainer as host `postgres`.
 
 ### Register it as a monitored service, with the approved QAN collector
 
