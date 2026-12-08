@@ -10,7 +10,7 @@ Release:        1%{?dist}
 Summary:        Postgres1st WatchTower metrics storage (VictoriaMetrics and vmalert)
 License:        Apache-2.0
 # %{provider} is the upstream source we build FROM; the package is ours.
-URL:            https://github.com/postgres1st/pfm
+URL:            https://github.com/postgres1st/PGFWatchtower
 Source0:        https://%{provider}/archive/%{commit}.tar.gz
 
 

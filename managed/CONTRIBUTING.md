@@ -160,7 +160,7 @@ Devcontainer initialization code is located in `.devcontainer/setup.sh`. It prov
 Before making a PR, please run these commands locally:
 - `make env TARGET=check-all` to run all checkers and linters.
 - `make env TARGET=test-race` to run tests.
-- For help, open an issue on [postgres1st/pfm](https://github.com/postgres1st/pfm)
+- For help, open an issue on [postgres1st/PGFWatchtower](https://github.com/postgres1st/PGFWatchtower)
 
 ## VSCode
 

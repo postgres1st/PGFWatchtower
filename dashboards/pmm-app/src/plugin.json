@@ -16,11 +16,11 @@
     "links": [
       {
         "name": "Project site",
-        "url": "https://github.com/postgres1st/pfm"
+        "url": "https://github.com/postgres1st/PGFWatchtower"
       },
       {
         "name": "AGPL-3 License",
-        "url": "https://github.com/postgres1st/pfm/blob/main/LICENSE"
+        "url": "https://github.com/postgres1st/PGFWatchtower/blob/main/LICENSE"
       }
     ],
     "logos": {

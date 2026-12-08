@@ -8,7 +8,7 @@ guide, and [README.md](README.md) for what is in each dashboard folder.
 
 ## Reporting a problem
 
-Open an issue on [postgres1st/pfm](https://github.com/postgres1st/pfm). Useful reports are:
+Open an issue on [postgres1st/PGFWatchtower](https://github.com/postgres1st/PGFWatchtower). Useful reports are:
 
 - _Reproducible._ Include steps to reproduce the problem.
 - _Specific._ Include as much detail as possible: which version, what environment, etc.
@@ -58,7 +58,7 @@ a useful contribution.
 3. Make your changes, keeping the branch scoped to one topic.
 4. Write a commit message that explains *why*, not just what.
 5. Push the branch and open a pull request against `main` on
-   [postgres1st/pfm](https://github.com/postgres1st/pfm).
+   [postgres1st/PGFWatchtower](https://github.com/postgres1st/PGFWatchtower).
 
 Before opening it, check that the dashboard still loads in Grafana and that any panel you
 touched renders with real data — a JSON change that parses is not the same as one that
