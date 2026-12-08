@@ -111,6 +111,48 @@ const router = createBrowserRouter(
             },
             // Fallback
             {
+              path: 'advisors',
+              children: [
+                {
+                  path: '',
+                  element: (
+                    <PersistedFilters
+                      storageKey="pfw-ui.advisors.catalog.filters"
+                      params={CHECK_FILTER_PARAMS}
+                    >
+                      <AdvisorsList />
+                    </PersistedFilters>
+                  ),
+                },
+                {
+                  path: 'insights',
+                  element: (
+                    <PersistedFilters
+                      storageKey="pfw-ui.advisors.insights.filters"
+                      params={INSIGHT_FILTER_PARAMS}
+                    >
+                      <AdvisorInsights />
+                    </PersistedFilters>
+                  ),
+                },
+                {
+                  path: 'runs',
+                  element: (
+                    <PersistedFilters
+                      storageKey="pfw-ui.advisors.runs.filters"
+                      params={RUN_FILTER_PARAMS}
+                    >
+                      <AdvisorRuns />
+                    </PersistedFilters>
+                  ),
+                },
+                {
+                  path: 'scheduler',
+                  element: <AdvisorScheduler />,
+                },
+              ],
+            },
+            {
               path: 'graph/settings/:tab?',
               element: <SettingsRedirect />,
             },

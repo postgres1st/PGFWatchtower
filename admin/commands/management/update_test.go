@@ -63,6 +63,7 @@ var updateTestVars = kong.Vars{
 	"mysqlQuerySourceDefault":      "slowlog",
 	"externalDefaultServiceName":   "-external",
 	"externalDefaultGroupExporter": "external",
+	"stdin_password_help":          StdinPasswordHelp,
 }
 
 // TestListenPortIsRequiredByAddOnly checks that Kong requires --listen-port for add, before any client is set up,

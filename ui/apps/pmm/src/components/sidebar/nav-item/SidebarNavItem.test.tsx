@@ -54,7 +54,7 @@ const TEST_ALWAYS_VISIBLE_BADGE_ITEM: NavTreeItem = {
 
 const TEST_LEAF_ITEM: NavTreeItem = {
   id: 'leaf',
-  icon: 'pmm-rounded',
+  icon: 'pfw-rounded',
   text: 'leaf',
   url: '/leaf',
 };
