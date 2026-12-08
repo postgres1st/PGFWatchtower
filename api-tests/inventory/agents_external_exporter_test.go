@@ -1,0 +1,672 @@
+// Copyright (C) 2023 Percona LLC
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+package inventory
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+
+	pmmapitests "github.com/percona/pmm/api-tests"
+	"github.com/percona/pmm/api/inventory/v1/json/client"
+	agents "github.com/percona/pmm/api/inventory/v1/json/client/agents_service"
+	services "github.com/percona/pmm/api/inventory/v1/json/client/services_service"
+)
+
+func TestExternalExporter(t *testing.T) {
+	t.Parallel()
+
+	t.Run("Basic", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+		service := pmmapitests.AddService(t, services.AddServiceBody{
+			External: &services.AddServiceParamsBodyExternal{
+				NodeID:      genericNodeID,
+				ServiceName: pmmapitests.TestString(t, "External Service for External Exporter test"),
+				Group:       "external",
+			},
+		})
+		serviceID := service.External.ServiceID
+
+		ExternalExporter := pmmapitests.AddAgent(t, agents.AddAgentBody{
+			ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+				RunsOnNodeID: genericNodeID,
+				ServiceID:    serviceID,
+				ListenPort:   12345,
+				CustomLabels: map[string]string{
+					"custom_label_for_external_exporter": "external_exporter",
+				},
+			},
+		})
+		agentID := ExternalExporter.ExternalExporter.AgentID
+
+		getAgentRes, err := client.Default.AgentsService.GetAgent(&agents.GetAgentParams{
+			AgentID: agentID,
+			Context: pmmapitests.Context,
+		})
+		require.NoError(t, err)
+		assert.Equal(t, &agents.GetAgentOKBody{
+			ExternalExporter: &agents.GetAgentOKBodyExternalExporter{
+				AgentID:      agentID,
+				ServiceID:    serviceID,
+				RunsOnNodeID: genericNodeID,
+				Scheme:       "http",
+				MetricsPath:  "/metrics",
+				ListenPort:   12345,
+				CustomLabels: map[string]string{
+					"custom_label_for_external_exporter": "external_exporter",
+				},
+				Status: new(AgentStatusUnknown),
+			},
+		}, getAgentRes.Payload)
+	})
+
+	t.Run("Advanced", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+		nodeID := pmmapitests.AddRemoteNode(t, pmmapitests.TestString(t, "Remote node for external exporter")).NodeID
+
+		service := pmmapitests.AddService(t, services.AddServiceBody{
+			External: &services.AddServiceParamsBodyExternal{
+				NodeID:      nodeID,
+				ServiceName: pmmapitests.TestString(t, "External Service for External Exporter test"),
+				Group:       "external",
+			},
+		})
+		serviceID := service.External.ServiceID
+
+		ExternalExporter := pmmapitests.AddAgent(t, agents.AddAgentBody{
+			ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+				RunsOnNodeID: genericNodeID,
+				ServiceID:    serviceID,
+				Username:     "username",
+				Password:     "password",
+				Scheme:       "https",
+				MetricsPath:  "/metrics-hr",
+				ListenPort:   12345,
+				CustomLabels: map[string]string{
+					"custom_label_external_exporter": "external_exporter",
+				},
+				TLSSkipVerify: true,
+			},
+		})
+		agentID := ExternalExporter.ExternalExporter.AgentID
+
+		getAgentRes, err := client.Default.AgentsService.GetAgent(&agents.GetAgentParams{
+			AgentID: agentID,
+			Context: pmmapitests.Context,
+		})
+		require.NoError(t, err)
+		assert.Equal(t, &agents.GetAgentOKBody{
+			ExternalExporter: &agents.GetAgentOKBodyExternalExporter{
+				AgentID:      agentID,
+				ServiceID:    serviceID,
+				RunsOnNodeID: genericNodeID,
+				Username:     "username",
+				Scheme:       "https",
+				MetricsPath:  "/metrics-hr",
+				ListenPort:   12345,
+				CustomLabels: map[string]string{
+					"custom_label_external_exporter": "external_exporter",
+				},
+				TLSSkipVerify: true,
+				Status:        new(AgentStatusUnknown),
+			},
+		}, getAgentRes.Payload)
+
+		// Test change API.
+		changeExternalExporterOK, err := client.Default.AgentsService.ChangeAgent(
+			&agents.ChangeAgentParams{
+				AgentID: agentID,
+				Body: agents.ChangeAgentBody{
+					ExternalExporter: &agents.ChangeAgentParamsBodyExternalExporter{
+						Enable:       new(false),
+						CustomLabels: &agents.ChangeAgentParamsBodyExternalExporterCustomLabels{},
+					},
+				},
+				Context: pmmapitests.Context,
+			},
+		)
+		require.NoError(t, err)
+		assert.Equal(t, &agents.ChangeAgentOKBody{
+			ExternalExporter: &agents.ChangeAgentOKBodyExternalExporter{
+				AgentID:       agentID,
+				ServiceID:     serviceID,
+				RunsOnNodeID:  genericNodeID,
+				Username:      "username",
+				Scheme:        "https",
+				MetricsPath:   "/metrics-hr",
+				ListenPort:    12345,
+				Disabled:      true,
+				CustomLabels:  map[string]string{},
+				TLSSkipVerify: true,
+				Status:        new(AgentStatusDone),
+			},
+		}, changeExternalExporterOK.Payload)
+
+		changeExternalExporterOK, err = client.Default.AgentsService.ChangeAgent(
+			&agents.ChangeAgentParams{
+				AgentID: agentID,
+				Body: agents.ChangeAgentBody{
+					ExternalExporter: &agents.ChangeAgentParamsBodyExternalExporter{
+						Enable: new(true),
+						CustomLabels: &agents.ChangeAgentParamsBodyExternalExporterCustomLabels{
+							Values: map[string]string{
+								"new_label": "external_exporter",
+							},
+						},
+					},
+				},
+				Context: pmmapitests.Context,
+			},
+		)
+		require.NoError(t, err)
+		assert.Equal(t, &agents.ChangeAgentOKBody{
+			ExternalExporter: &agents.ChangeAgentOKBodyExternalExporter{
+				AgentID:      agentID,
+				ServiceID:    serviceID,
+				RunsOnNodeID: genericNodeID,
+				Username:     "username",
+				Scheme:       "https",
+				MetricsPath:  "/metrics-hr",
+				ListenPort:   12345,
+				Disabled:     false,
+				CustomLabels: map[string]string{
+					"new_label": "external_exporter",
+				},
+				TLSSkipVerify: true,
+				Status:        new(AgentStatusDone),
+			},
+		}, changeExternalExporterOK.Payload)
+	})
+
+	t.Run("AddServiceIDEmpty", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+		_, err := client.Default.AgentsService.AddAgent(&agents.AddAgentParams{
+			Body: agents.AddAgentBody{
+				ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+					ServiceID:    "",
+					RunsOnNodeID: genericNodeID,
+					ListenPort:   12345,
+				},
+			},
+			Context: pmmapitests.Context,
+		})
+		pmmapitests.AssertAPIErrorf(t, err, 400, codes.InvalidArgument, "Empty Service ID.")
+	})
+
+	t.Run("AddListenPortEmpty", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+		service := pmmapitests.AddService(t, services.AddServiceBody{
+			External: &services.AddServiceParamsBodyExternal{
+				NodeID:      genericNodeID,
+				ServiceName: pmmapitests.TestString(t, "External Service for agent"),
+				Group:       "external",
+			},
+		})
+		serviceID := service.External.ServiceID
+
+		_, err := client.Default.AgentsService.AddAgent(&agents.AddAgentParams{
+			Body: agents.AddAgentBody{
+				ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+					ServiceID:    serviceID,
+					RunsOnNodeID: genericNodeID,
+				},
+			},
+			Context: pmmapitests.Context,
+		})
+		pmmapitests.AssertAPIErrorf(t, err, 400, codes.InvalidArgument, "invalid AddExternalExporterParams.ListenPort: value must be inside range (0, 65536)")
+	})
+
+	t.Run("AddRunsOnNodeIDEmpty", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+
+		service := pmmapitests.AddService(t, services.AddServiceBody{
+			External: &services.AddServiceParamsBodyExternal{
+				NodeID:      genericNodeID,
+				ServiceName: pmmapitests.TestString(t, "External Service for agent"),
+				Group:       "external",
+			},
+		})
+		serviceID := service.External.ServiceID
+
+		_, err := client.Default.AgentsService.AddAgent(&agents.AddAgentParams{
+			Body: agents.AddAgentBody{
+				ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+					ServiceID:    serviceID,
+					RunsOnNodeID: "",
+					ListenPort:   12345,
+				},
+			},
+			Context: pmmapitests.Context,
+		})
+		pmmapitests.AssertAPIErrorf(t, err, 400, codes.InvalidArgument, "invalid AddExternalExporterParams.RunsOnNodeId: value length must be at least 1 runes")
+	})
+
+	t.Run("NotExistServiceID", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+
+		_, err := client.Default.AgentsService.AddAgent(&agents.AddAgentParams{
+			Body: agents.AddAgentBody{
+				ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+					ServiceID:    "pmm-service-id",
+					RunsOnNodeID: genericNodeID,
+					ListenPort:   12345,
+				},
+			},
+			Context: pmmapitests.Context,
+		})
+		pmmapitests.AssertAPIErrorf(t, err, 404, codes.NotFound, "Service with ID \"pmm-service-id\" not found.")
+	})
+
+	t.Run("NotExistNodeID", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+
+		service := pmmapitests.AddService(t, services.AddServiceBody{
+			External: &services.AddServiceParamsBodyExternal{
+				NodeID:      genericNodeID,
+				ServiceName: pmmapitests.TestString(t, "External Service for not exists node ID"),
+				Group:       "external",
+			},
+		})
+		serviceID := service.External.ServiceID
+
+		_, err := client.Default.AgentsService.AddAgent(&agents.AddAgentParams{
+			Body: agents.AddAgentBody{
+				ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+					ServiceID:    serviceID,
+					RunsOnNodeID: "pmm-not-exist-server",
+					ListenPort:   12345,
+				},
+			},
+			Context: pmmapitests.Context,
+		})
+		pmmapitests.AssertAPIErrorf(t, err, 404, codes.NotFound, "Node with ID \"pmm-not-exist-server\" not found.")
+	})
+
+	t.Run("WithPushMetrics", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+		pmmapitests.AddPMMAgent(t, genericNodeID)
+
+		service := pmmapitests.AddService(t, services.AddServiceBody{
+			External: &services.AddServiceParamsBodyExternal{
+				NodeID:      genericNodeID,
+				ServiceName: pmmapitests.TestString(t, "External Service for External Exporter test"),
+			},
+		})
+		serviceID := service.External.ServiceID
+
+		ExternalExporter := pmmapitests.AddAgent(t, agents.AddAgentBody{
+			ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+				RunsOnNodeID: genericNodeID,
+				ServiceID:    serviceID,
+				ListenPort:   12345,
+				CustomLabels: map[string]string{
+					"custom_label_for_external_exporter": "external_exporter",
+				},
+				PushMetrics: true,
+			},
+		})
+		agentID := ExternalExporter.ExternalExporter.AgentID
+
+		getAgentRes, err := client.Default.AgentsService.GetAgent(&agents.GetAgentParams{
+			AgentID: agentID,
+			Context: pmmapitests.Context,
+		})
+		require.NoError(t, err)
+		assert.Equal(t, &agents.GetAgentOKBody{
+			ExternalExporter: &agents.GetAgentOKBodyExternalExporter{
+				AgentID:      agentID,
+				ServiceID:    serviceID,
+				RunsOnNodeID: genericNodeID,
+				Scheme:       "http",
+				MetricsPath:  "/metrics",
+				ListenPort:   12345,
+				CustomLabels: map[string]string{
+					"custom_label_for_external_exporter": "external_exporter",
+				},
+				PushMetricsEnabled: true,
+				Status:             new(AgentStatusUnknown),
+			},
+		}, getAgentRes.Payload)
+
+		// Test change API.
+		changeExternalExporterOK, err := client.Default.AgentsService.ChangeAgent(
+			&agents.ChangeAgentParams{
+				AgentID: agentID,
+				Body: agents.ChangeAgentBody{
+					ExternalExporter: &agents.ChangeAgentParamsBodyExternalExporter{
+						EnablePushMetrics: new(false),
+					},
+				},
+				Context: pmmapitests.Context,
+			},
+		)
+		require.NoError(t, err)
+		assert.Equal(t, &agents.ChangeAgentOKBody{
+			ExternalExporter: &agents.ChangeAgentOKBodyExternalExporter{
+				AgentID:      agentID,
+				ServiceID:    serviceID,
+				RunsOnNodeID: genericNodeID,
+				Scheme:       "http",
+				MetricsPath:  "/metrics",
+				ListenPort:   12345,
+				CustomLabels: map[string]string{
+					"custom_label_for_external_exporter": "external_exporter",
+				},
+				PushMetricsEnabled: false,
+				Status:             new(AgentStatusUnknown),
+			},
+		}, changeExternalExporterOK.Payload)
+
+		changeExternalExporterOK, err = client.Default.AgentsService.ChangeAgent(
+			&agents.ChangeAgentParams{
+				AgentID: agentID,
+				Body: agents.ChangeAgentBody{
+					ExternalExporter: &agents.ChangeAgentParamsBodyExternalExporter{
+						EnablePushMetrics: new(true),
+					},
+				},
+				Context: pmmapitests.Context,
+			},
+		)
+		require.NoError(t, err)
+		assert.Equal(t, &agents.ChangeAgentOKBody{
+			ExternalExporter: &agents.ChangeAgentOKBodyExternalExporter{
+				AgentID:      agentID,
+				ServiceID:    serviceID,
+				RunsOnNodeID: genericNodeID,
+				Scheme:       "http",
+				MetricsPath:  "/metrics",
+				ListenPort:   12345,
+				CustomLabels: map[string]string{
+					"custom_label_for_external_exporter": "external_exporter",
+				},
+				PushMetricsEnabled: true,
+				Status:             new(AgentStatusUnknown),
+			},
+		}, changeExternalExporterOK.Payload)
+	})
+
+	t.Run("ChangePassword_PasswordRotation", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+
+		service := pmmapitests.AddService(t, services.AddServiceBody{
+			External: &services.AddServiceParamsBodyExternal{
+				NodeID:      genericNodeID,
+				ServiceName: pmmapitests.TestString(t, "External Service for External Exporter field changes test"),
+				Group:       "external",
+			},
+		})
+		serviceID := service.External.ServiceID
+
+		// Create External Exporter with initial configuration (Note: External Exporter ChangeAgent API doesn't support password changes)
+		ExternalExporter := pmmapitests.AddAgent(t, agents.AddAgentBody{
+			ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+				RunsOnNodeID: genericNodeID,
+				ServiceID:    serviceID,
+				Username:     "initial-external-user",
+				Password:     "initial-external-password",
+				Scheme:       "https",
+				MetricsPath:  "/metrics",
+				ListenPort:   9090,
+				CustomLabels: map[string]string{
+					"environment": "test",
+				},
+			},
+		})
+		agentID := ExternalExporter.ExternalExporter.AgentID
+
+		// Test changing username (External Exporter ChangeAgent doesn't support password changes)
+		changeExternalExporterOK, err := client.Default.AgentsService.ChangeAgent(&agents.ChangeAgentParams{
+			AgentID: agentID,
+			Body: agents.ChangeAgentBody{
+				ExternalExporter: &agents.ChangeAgentParamsBodyExternalExporter{
+					SkipConnectionCheck: new(true),
+					Username:            new("rotated-external-user"),
+				},
+			},
+			Context: pmmapitests.Context,
+		})
+		require.NoError(t, err)
+		assert.Equal(t, "rotated-external-user", changeExternalExporterOK.Payload.ExternalExporter.Username)
+		assert.False(t, changeExternalExporterOK.Payload.ExternalExporter.Disabled)
+
+		// Test changing scheme and metrics path
+		_, err = client.Default.AgentsService.ChangeAgent(&agents.ChangeAgentParams{
+			AgentID: agentID,
+			Body: agents.ChangeAgentBody{
+				ExternalExporter: &agents.ChangeAgentParamsBodyExternalExporter{
+					SkipConnectionCheck: new(true),
+					Scheme:              new("http"),
+					MetricsPath:         new("/new-metrics"),
+				},
+			},
+			Context: pmmapitests.Context,
+		})
+		require.NoError(t, err)
+
+		// Get agent to verify changes took effect
+		getAgentRes, err := client.Default.AgentsService.GetAgent(&agents.GetAgentParams{
+			AgentID: agentID,
+			Context: pmmapitests.Context,
+		})
+		require.NoError(t, err)
+		assert.Equal(t, "rotated-external-user", getAgentRes.Payload.ExternalExporter.Username)
+		assert.Equal(t, "http", getAgentRes.Payload.ExternalExporter.Scheme)
+		assert.Equal(t, "/new-metrics", getAgentRes.Payload.ExternalExporter.MetricsPath)
+		assert.False(t, getAgentRes.Payload.ExternalExporter.Disabled)
+	})
+
+	t.Run("ChangeOnlySpecifiedFields_KeepOthersUnchanged", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+		pmmapitests.AddPMMAgent(t, genericNodeID)
+
+		service := pmmapitests.AddService(t, services.AddServiceBody{
+			External: &services.AddServiceParamsBodyExternal{
+				NodeID:      genericNodeID,
+				ServiceName: pmmapitests.TestString(t, "External Service for External Exporter partial update test"),
+				Group:       "external",
+			},
+		})
+		serviceID := service.External.ServiceID
+
+		// Create External Exporter with comprehensive initial configuration
+		ExternalExporter := pmmapitests.AddAgent(t, agents.AddAgentBody{
+			ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+				RunsOnNodeID: genericNodeID,
+				ServiceID:    serviceID,
+				Username:     "initial-external-user",
+				Password:     "initial-external-password",
+				Scheme:       "https",
+				MetricsPath:  "/custom-metrics",
+				ListenPort:   8080,
+				CustomLabels: map[string]string{
+					"environment": "staging",
+					"team":        "monitoring",
+					"region":      "us-west",
+				},
+				PushMetrics: true,
+			},
+		})
+		agentID := ExternalExporter.ExternalExporter.AgentID
+
+		// Change only username, verify all other fields remain unchanged
+		_, err := client.Default.AgentsService.ChangeAgent(&agents.ChangeAgentParams{
+			AgentID: agentID,
+			Body: agents.ChangeAgentBody{
+				ExternalExporter: &agents.ChangeAgentParamsBodyExternalExporter{
+					SkipConnectionCheck: new(true),
+					Username:            new("changed-external-user"),
+					// Note: custom labels, scheme, metrics path, push metrics are NOT specified
+				},
+			},
+			Context: pmmapitests.Context,
+		})
+		require.NoError(t, err)
+
+		// Verify only the specified field changed
+		getAgentRes, err := client.Default.AgentsService.GetAgent(&agents.GetAgentParams{
+			AgentID: agentID,
+			Context: pmmapitests.Context,
+		})
+		require.NoError(t, err)
+
+		agent := getAgentRes.Payload.ExternalExporter
+		// Username should be changed
+		assert.Equal(t, "changed-external-user", agent.Username)
+
+		// Everything else should remain unchanged
+		assert.Equal(t, "https", agent.Scheme)
+		assert.Equal(t, "/custom-metrics", agent.MetricsPath)
+		assert.Equal(t, int64(8080), agent.ListenPort)
+		assert.True(t, agent.PushMetricsEnabled)
+		assert.Equal(t, map[string]string{
+			"environment": "staging",
+			"team":        "monitoring",
+			"region":      "us-west",
+		}, agent.CustomLabels)
+		assert.False(t, agent.Disabled)
+	})
+
+	t.Run("ChangeAllAvailableFields", func(t *testing.T) {
+		t.Parallel()
+
+		genericNodeID := pmmapitests.AddGenericNode(t, pmmapitests.TestString(t, "")).NodeID
+		pmmapitests.AddPMMAgent(t, genericNodeID)
+
+		service := pmmapitests.AddService(t, services.AddServiceBody{
+			External: &services.AddServiceParamsBodyExternal{
+				NodeID:      genericNodeID,
+				ServiceName: pmmapitests.TestString(t, "External Service for External Exporter change all fields test"),
+				Group:       "external",
+			},
+		})
+		serviceID := service.External.ServiceID
+
+		// Create External Exporter with initial configuration
+		ExternalExporter := pmmapitests.AddAgent(t, agents.AddAgentBody{
+			ExternalExporter: &agents.AddAgentParamsBodyExternalExporter{
+				RunsOnNodeID: genericNodeID,
+				ServiceID:    serviceID,
+				Username:     "initial-external-user",
+				Password:     "initial-external-password",
+				Scheme:       "http",
+				MetricsPath:  "/metrics",
+				ListenPort:   9090,
+				CustomLabels: map[string]string{
+					"environment": "staging",
+					"version":     "1.0",
+				},
+				PushMetrics: false,
+			},
+		})
+		agentID := ExternalExporter.ExternalExporter.AgentID
+
+		// Change ALL available fields at once (External Exporter ChangeAgent doesn't support password changes)
+		changeExternalExporterOK, err := client.Default.AgentsService.ChangeAgent(&agents.ChangeAgentParams{
+			AgentID: agentID,
+			Body: agents.ChangeAgentBody{
+				ExternalExporter: &agents.ChangeAgentParamsBodyExternalExporter{
+					SkipConnectionCheck: new(true),
+					Username:            new("changed-external-user"),
+					Scheme:              new("https"),
+					MetricsPath:         new("/new-metrics"),
+					ListenPort:          new(int64(8080)),
+					CustomLabels: &agents.ChangeAgentParamsBodyExternalExporterCustomLabels{
+						Values: map[string]string{
+							"environment": "production",
+							"version":     "2.0",
+							"team":        "infrastructure",
+						},
+					},
+					EnablePushMetrics: new(true),
+					Enable:            new(false), // disable the agent
+				},
+			},
+			Context: pmmapitests.Context,
+		})
+		require.NoError(t, err)
+
+		// Verify all fields were changed correctly
+		expectedAgent := &agents.ChangeAgentOKBodyExternalExporter{
+			AgentID:            agentID,
+			ServiceID:          serviceID,
+			RunsOnNodeID:       genericNodeID,
+			Username:           "changed-external-user",
+			Scheme:             "https",
+			MetricsPath:        "/new-metrics",
+			ListenPort:         8080,
+			Disabled:           true, // agent was disabled
+			PushMetricsEnabled: true,
+			Status:             &AgentStatusDone,
+			CustomLabels: map[string]string{
+				"environment": "production",
+				"version":     "2.0",
+				"team":        "infrastructure",
+			},
+		}
+
+		assert.Equal(t, expectedAgent, changeExternalExporterOK.Payload.ExternalExporter)
+
+		// Also verify by getting the agent independently
+		getAgentRes, err := client.Default.AgentsService.GetAgent(&agents.GetAgentParams{
+			AgentID: agentID,
+			Context: pmmapitests.Context,
+		})
+		require.NoError(t, err)
+
+		expectedGetAgent := &agents.GetAgentOKBodyExternalExporter{
+			AgentID:            agentID,
+			ServiceID:          serviceID,
+			RunsOnNodeID:       genericNodeID,
+			Username:           "changed-external-user",
+			Scheme:             "https",
+			MetricsPath:        "/new-metrics",
+			ListenPort:         8080,
+			Disabled:           true,
+			PushMetricsEnabled: true,
+			Status:             &AgentStatusDone,
+			CustomLabels: map[string]string{
+				"environment": "production",
+				"version":     "2.0",
+				"team":        "infrastructure",
+			},
+		}
+
+		assert.Equal(t, expectedGetAgent, getAgentRes.Payload.ExternalExporter)
+	})
+}

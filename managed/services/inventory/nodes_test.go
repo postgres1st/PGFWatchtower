@@ -1,0 +1,648 @@
+// Copyright (C) 2023 Percona LLC
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+package inventory
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	inventoryv1 "github.com/percona/pmm/api/inventory/v1"
+	"github.com/percona/pmm/managed/models"
+	"github.com/percona/pmm/managed/services"
+	"github.com/percona/pmm/managed/utils/tests"
+)
+
+// boundedCtx matches the context of the Grafana cleanup, which has to carry a deadline.
+var boundedCtx = mock.MatchedBy(func(ctx context.Context) bool {
+	_, ok := ctx.Deadline()
+	return ok
+})
+
+func TestNodes(t *testing.T) {
+	t.Run("Basic", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		actualNodes, err := ns.List(ctx, models.NodeFilters{})
+		require.NoError(t, err)
+		require.Len(t, actualNodes, 1) // PMM Server Node
+
+		addNodeResponse, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{
+					NodeName: "test-bm",
+				},
+			},
+		})
+		require.NoError(t, err)
+		expectedNode := &inventoryv1.GenericNode{
+			NodeId:   "00000000-0000-4000-8000-000000000005",
+			NodeName: "test-bm",
+		}
+		assert.Equal(t, expectedNode, addNodeResponse.GetGeneric())
+
+		getNodeResponse, err := ns.Get(ctx, &inventoryv1.GetNodeRequest{NodeId: "00000000-0000-4000-8000-000000000005"})
+		require.NoError(t, err)
+		assert.Equal(t, expectedNode, getNodeResponse)
+
+		nodesResponse, err := ns.List(ctx, models.NodeFilters{})
+		require.NoError(t, err)
+		require.Len(t, nodesResponse, 2)
+		assert.Equal(t, expectedNode, nodesResponse[0])
+
+		ns.grafanaClient.(*mockGrafanaClient).On("DeleteServiceAccount", boundedCtx, "test-bm", false).Return("", nil)
+		_, err = ns.Remove(ctx, "00000000-0000-4000-8000-000000000005", false)
+		require.NoError(t, err)
+		getNodeResponse, err = ns.Get(ctx, &inventoryv1.GetNodeRequest{NodeId: "00000000-0000-4000-8000-000000000005"})
+		tests.AssertGRPCError(t, status.New(codes.NotFound, `Node with ID "00000000-0000-4000-8000-000000000005" not found.`), err)
+		assert.Nil(t, getNodeResponse)
+	})
+
+	t.Run("GetEmptyID", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		getNodeResponse, err := ns.Get(ctx, &inventoryv1.GetNodeRequest{NodeId: ""})
+		tests.AssertGRPCError(t, status.New(codes.InvalidArgument, `Empty Node ID.`), err)
+		assert.Nil(t, getNodeResponse)
+	})
+
+	t.Run("AddNameEmpty", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		_, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{NodeName: ""},
+			},
+		})
+		tests.AssertGRPCError(t, status.New(codes.InvalidArgument, `Empty Node name.`), err)
+	})
+
+	t.Run("AddNameNotUnique", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		_, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{
+					NodeName: "test",
+					Address:  "test",
+				},
+			},
+		})
+		require.NoError(t, err)
+
+		_, err = ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Remote{
+				Remote: &inventoryv1.AddRemoteNodeParams{
+					NodeName: "test",
+				},
+			},
+		})
+		tests.AssertGRPCError(t, status.New(codes.AlreadyExists, `Node with name test already exists.`), err)
+	})
+
+	t.Run("AddHostnameNotUnique", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		_, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{
+					NodeName: "test1",
+					Address:  "test",
+				},
+			},
+		})
+		require.NoError(t, err)
+
+		_, err = ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{
+					NodeName: "test2",
+					Address:  "test",
+				},
+			},
+		})
+		require.NoError(t, err)
+	})
+
+	t.Run("AddRemoteRDSNodeInstanceIDFromBareAddress", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		// Clients from before 3.4.0 send the DB instance identifier as the address and no
+		// instance_id. A bare address is the identifier, so they keep working.
+		node, err := ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test1", Region: "test-region", Address: "test-db"})
+		require.NoError(t, err)
+		assert.Equal(t, "test-db", node.InstanceId)
+	})
+
+	t.Run("AddRemoteRDSNodeInstanceIDTrimmed", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		node, err := ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test1", Region: "test-region", Address: "test1", InstanceId: " test-db "})
+		require.NoError(t, err)
+		assert.Equal(t, "test-db", node.InstanceId)
+
+		// A blank identifier is not stored: it counts as omitted, so a bare address is used.
+		node, err = ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test2", Region: "test-region", Address: "other-db", InstanceId: " "})
+		require.NoError(t, err)
+		assert.Equal(t, "other-db", node.InstanceId)
+
+		// With an endpoint address there is nothing to fall back to.
+		_, err = ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{
+			NodeName: "test3", Region: "test-region", Address: "test.abcdef.eu-north-1.rds.amazonaws.com", InstanceId: " ",
+		})
+		expected := status.New(codes.InvalidArgument, "DB instance identifier is required when the address is an endpoint.")
+		tests.AssertGRPCError(t, expected, err)
+	})
+
+	t.Run("AddRemoteRDSNodeEndpointWithoutInstanceID", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		// The first label of an endpoint is the identifier only for a standard instance
+		// endpoint, so an endpoint address needs an explicit instance_id.
+		_, err := ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{
+			NodeName: "test1", Region: "test-region", Address: "test.abcdef.eu-north-1.rds.amazonaws.com",
+		})
+		expected := status.New(codes.InvalidArgument, "DB instance identifier is required when the address is an endpoint.")
+		tests.AssertGRPCError(t, expected, err)
+	})
+
+	t.Run("AddRemoteRDSNodeEmptyInstanceID", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		// Without an address there is nothing to derive the identifier from either.
+		_, err := ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test1", Region: "test-region"})
+		expected := status.New(codes.InvalidArgument, "Empty DB instance identifier.")
+		tests.AssertGRPCError(t, expected, err)
+	})
+
+	t.Run("AddRemoteRDSNodeInstanceIDWithDots", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		// A DB instance identifier is never an endpoint; endpoints contain dots.
+		_, err := ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{
+			NodeName: "test1", Region: "test-region", Address: "test",
+			InstanceId: "test.eu-north-1.rds.amazonaws.com",
+		})
+		expected := status.New(codes.InvalidArgument, "DB instance identifier should not contain dots.")
+		tests.AssertGRPCError(t, expected, err)
+	})
+
+	t.Run("AddRemoteRDSNodeNotUnique", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		_, err := ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test1", Region: "test-region", Address: "test", InstanceId: "test-instance-1"})
+		require.NoError(t, err)
+
+		_, err = ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test2", Region: "test-region", Address: "test", InstanceId: "test-instance-2"})
+		expected := status.New(codes.AlreadyExists, `Node with address "test" and region "test-region" already exists.`)
+		tests.AssertGRPCError(t, expected, err)
+	})
+
+	t.Run("AddRemoteRDSNodeInstanceIDNotUnique", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		_, err := ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test1", Region: "test-region", Address: "test1", InstanceId: "test-instance"})
+		require.NoError(t, err)
+
+		// The same DB instance reached through another address is still the same instance.
+		_, err = ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test2", Region: "test-region", Address: "test2", InstanceId: "test-instance"})
+		expected := status.New(codes.AlreadyExists, `Node with DB instance identifier test-instance and region test-region already exists.`)
+		tests.AssertGRPCError(t, expected, err)
+
+		// DB instance identifiers are unique per region, not globally.
+		_, err = ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test3", Region: "other-region", Address: "test3", InstanceId: "test-instance"})
+		require.NoError(t, err)
+	})
+
+	t.Run("AddRemoteRDSNodeInstanceIDLowercased", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		// AWS stores DB instance identifiers in lowercase and rds_exporter matches them
+		// exactly, so a mixed-case identifier would never scrape anything.
+		node, err := ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test1", Region: "test-region", Address: "test1", InstanceId: "MyDB"})
+		require.NoError(t, err)
+		assert.Equal(t, "mydb", node.InstanceId)
+
+		// The uniqueness check sees the same identifier whatever the case.
+		_, err = ns.AddRemoteRDSNode(ctx, &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test2", Region: "test-region", Address: "test2", InstanceId: "mydb"})
+		expected := status.New(codes.AlreadyExists, `Node with DB instance identifier mydb and region test-region already exists.`)
+		tests.AssertGRPCError(t, expected, err)
+	})
+
+	t.Run("RemoveNotFound", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		defer teardown(t)
+
+		_, err := ns.Remove(ctx, "no-such-id", false)
+		tests.AssertGRPCError(t, status.New(codes.NotFound, `Node with ID "no-such-id" not found.`), err)
+	})
+
+	t.Run("RemovePMMServerNode", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		defer teardown(t)
+
+		expected := status.New(codes.PermissionDenied, `PMM Server node can't be removed.`)
+		_, err := ns.Remove(ctx, models.PMMServerNodeID, false)
+		tests.AssertGRPCError(t, expected, err)
+		_, err = ns.Remove(ctx, models.PMMServerNodeID, true)
+		tests.AssertGRPCError(t, expected, err)
+	})
+
+	t.Run("RemoveWithoutServiceAccount", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		addNodeResponse, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{NodeName: "test-bm"},
+			},
+		})
+		require.NoError(t, err)
+		nodeID := addNodeResponse.GetGeneric().NodeId
+
+		// A Node which pmm-agent never registered has no service account, and its removal still succeeds.
+		// The error has to be the sentinel: any other failure leaves a live token behind, and this test
+		// would pass for that too if it only asserted that some error is tolerated.
+		ns.grafanaClient.(*mockGrafanaClient).On("DeleteServiceAccount", boundedCtx, "test-bm", false).
+			Return("", fmt.Errorf("%w: pmm-agent-sa-test-bm", services.ErrServiceAccountNotFound))
+		_, err = ns.Remove(ctx, nodeID, false)
+		require.NoError(t, err)
+
+		_, err = ns.Get(ctx, &inventoryv1.GetNodeRequest{NodeId: nodeID})
+		tests.AssertGRPCError(t, status.New(codes.NotFound, fmt.Sprintf("Node with ID %q not found.", nodeID)), err)
+	})
+
+	t.Run("RemoveReportsAServiceAccountWhichCouldNotBeDeleted", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		addNodeResponse, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{NodeName: "test-bm"},
+			},
+		})
+		require.NoError(t, err)
+		nodeID := addNodeResponse.GetGeneric().NodeId
+
+		// The account is deleted after the removal is committed, because deleting it is not reversible
+		// while the removal still is. A Grafana which cannot be reached is therefore reported, not
+		// returned as an error: the Node is gone either way, and an error would say it is not.
+		ns.grafanaClient.(*mockGrafanaClient).On("DeleteServiceAccount", boundedCtx, "test-bm", false).
+			Return("", errors.New("connection refused"))
+		warning, err := ns.Remove(ctx, nodeID, false)
+		require.NoError(t, err)
+		assert.Contains(t, warning, "connection refused")
+		assert.Contains(t, warning, "still live")
+
+		_, err = ns.Get(ctx, &inventoryv1.GetNodeRequest{NodeId: nodeID})
+		tests.AssertGRPCError(t, status.New(codes.NotFound, fmt.Sprintf("Node with ID %q not found.", nodeID)), err)
+	})
+
+	t.Run("RemoveDoesNotAskGrafanaAboutANodeWhichCannotHaveAnAccount", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		addNodeResponse, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Remote{
+				Remote: &inventoryv1.AddRemoteNodeParams{NodeName: "test-remote"},
+			},
+		})
+		require.NoError(t, err)
+		nodeID := addNodeResponse.GetRemote().NodeId
+
+		// Only RegisterNode creates an account, and it takes Generic and Container alone, so a remote Node
+		// never has one. Its removal must not depend on Grafana being up to delete what cannot exist - the
+		// mock has no expectation, so any call fails the test.
+		warning, err := ns.Remove(ctx, nodeID, false)
+		require.NoError(t, err)
+		assert.Empty(t, warning)
+		ns.grafanaClient.(*mockGrafanaClient).AssertNotCalled(t, "DeleteServiceAccount")
+	})
+
+	t.Run("RemoveKeepsForeignServiceAccountTokens", func(t *testing.T) {
+		_, _, ns, teardown, ctx, vmdb := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		addNodeResponse, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{NodeName: "test-bm"},
+			},
+		})
+		require.NoError(t, err)
+		nodeID := addNodeResponse.GetGeneric().NodeId
+
+		// Removing a Node with everything on it does not ask for tokens nobody here created to go with it,
+		// so the cascade flag must not reach Grafana as its own force. What Grafana kept has to reach the
+		// caller, not only the log: a credential outliving its Node is not something to find out later.
+		vmdb.Mock.On("RequestConfigurationUpdate").Once().Return()
+		ns.grafanaClient.(*mockGrafanaClient).On("DeleteServiceAccount", boundedCtx, "test-bm", false).
+			Return("the account is kept", nil)
+		warning, err := ns.Remove(ctx, nodeID, true)
+		require.NoError(t, err)
+		assert.Equal(t, "the account is kept", warning)
+	})
+
+	t.Run("RemoveReportsNothingWhenTheAccountIsGone", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		addNodeResponse, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{NodeName: "test-bm"},
+			},
+		})
+		require.NoError(t, err)
+		nodeID := addNodeResponse.GetGeneric().NodeId
+
+		// Nothing was left behind, so there is nothing to warn about.
+		ns.grafanaClient.(*mockGrafanaClient).On("DeleteServiceAccount", boundedCtx, "test-bm", false).Return("", nil)
+		warning, err := ns.Remove(ctx, nodeID, false)
+		require.NoError(t, err)
+		assert.Empty(t, warning)
+	})
+}
+
+func TestAddNode(t *testing.T) {
+	t.Run("BasicGeneric", func(t *testing.T) {
+		const nodeID = "00000000-0000-4000-8000-000000000005"
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		actualNodes, err := ns.List(ctx, models.NodeFilters{})
+		require.NoError(t, err)
+		require.Len(t, actualNodes, 1) // PMM Server Node
+
+		addNodeResponse, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{NodeName: "test-bm", Region: "test-region", Address: "test"},
+			},
+		})
+		require.NoError(t, err)
+
+		expectedNode := &inventoryv1.GenericNode{
+			NodeId:   nodeID,
+			NodeName: "test-bm",
+			Region:   "test-region",
+			Address:  "test",
+		}
+		assert.Equal(t, expectedNode, addNodeResponse.GetGeneric())
+
+		getNodeResponse, err := ns.Get(ctx, &inventoryv1.GetNodeRequest{NodeId: nodeID})
+		require.NoError(t, err)
+		assert.Equal(t, expectedNode, getNodeResponse)
+
+		nodesResponse, err := ns.List(ctx, models.NodeFilters{})
+		require.NoError(t, err)
+		require.Len(t, nodesResponse, 2)
+		assert.Equal(t, expectedNode, nodesResponse[0])
+
+		ns.grafanaClient.(*mockGrafanaClient).On("DeleteServiceAccount", boundedCtx, "test-bm", false).Return("", nil)
+		_, err = ns.Remove(ctx, nodeID, false)
+		require.NoError(t, err)
+		getNodeResponse, err = ns.Get(ctx, &inventoryv1.GetNodeRequest{NodeId: nodeID})
+		tests.AssertGRPCError(t, status.New(codes.NotFound, fmt.Sprintf("Node with ID %q not found.", nodeID)), err)
+		assert.Nil(t, getNodeResponse)
+	})
+
+	t.Run("AddAllNodeTypes", func(t *testing.T) {
+		const (
+			nodeID1 = "00000000-0000-4000-8000-000000000005"
+			nodeID2 = "00000000-0000-4000-8000-000000000006"
+			nodeID3 = "00000000-0000-4000-8000-000000000007"
+			nodeID4 = "00000000-0000-4000-8000-000000000008"
+			nodeID5 = "00000000-0000-4000-8000-000000000009"
+		)
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		actualNodes, err := ns.List(ctx, models.NodeFilters{})
+		require.NoError(t, err)
+		require.Len(t, actualNodes, 1) // PMM Server Node
+
+		expectedNode1 := &inventoryv1.GenericNode{
+			NodeId:   nodeID1,
+			NodeName: "test-name1",
+			Region:   "test-region",
+			Address:  "test1",
+		}
+		addNodeResponse, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{
+					NodeName: "test-name1",
+					Region:   "test-region",
+					Address:  "test1",
+				},
+			},
+		})
+		require.NoError(t, err)
+		assert.Equal(t, expectedNode1, addNodeResponse.GetGeneric())
+
+		expectedNode2 := &inventoryv1.ContainerNode{
+			NodeId:   nodeID2,
+			NodeName: "test-name2",
+			Region:   "test-region",
+			Address:  "test2",
+		}
+		addNodeResponse, err = ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Container{
+				Container: &inventoryv1.AddContainerNodeParams{
+					NodeName: "test-name2",
+					Region:   "test-region",
+					Address:  "test2",
+				},
+			},
+		})
+		require.NoError(t, err)
+		assert.Equal(t, expectedNode2, addNodeResponse.GetContainer())
+
+		expectedNode3 := &inventoryv1.RemoteNode{
+			NodeId:   nodeID3,
+			NodeName: "test-name3",
+			Region:   "test-region",
+			Address:  "test3",
+			CustomLabels: map[string]string{
+				"testkey": "test-value",
+				"region":  "test-region",
+			},
+		}
+		addNodeResponse, err = ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Remote{
+				Remote: &inventoryv1.AddRemoteNodeParams{
+					NodeName: "test-name3",
+					Region:   "test-region",
+					Address:  "test3",
+					CustomLabels: map[string]string{
+						"testkey": "test-value",
+						"region":  "test-region",
+					},
+				},
+			},
+		})
+		require.NoError(t, err)
+		assert.Equal(t, expectedNode3, addNodeResponse.GetRemote())
+
+		expectedNode4 := &inventoryv1.RemoteAzureDatabaseNode{
+			NodeId:   nodeID4,
+			NodeName: "test-name4",
+			Region:   "test-region",
+			Az:       "test-region-az",
+			Address:  "test4",
+		}
+		addNodeResponse, err = ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_RemoteAzure{
+				RemoteAzure: &inventoryv1.AddRemoteAzureNodeParams{
+					NodeName: "test-name4",
+					Region:   "test-region",
+					Az:       "test-region-az",
+					Address:  "test4",
+				},
+			},
+		})
+		require.NoError(t, err)
+		assert.Equal(t, expectedNode4, addNodeResponse.GetRemoteAzureDatabase())
+
+		expectedNode5 := &inventoryv1.RemoteRDSNode{
+			NodeId:     nodeID5,
+			NodeName:   "test-name5",
+			Region:     "test-region",
+			Az:         "test-region-az",
+			Address:    "test5",
+			InstanceId: "test-instance5",
+		}
+		addNodeResponse, err = ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_RemoteRds{
+				RemoteRds: &inventoryv1.AddRemoteRDSNodeParams{
+					NodeName:   "test-name5",
+					Region:     "test-region",
+					Az:         "test-region-az",
+					Address:    "test5",
+					InstanceId: "test-instance5",
+				},
+			},
+		})
+		require.NoError(t, err)
+		assert.Equal(t, expectedNode5, addNodeResponse.GetRemoteRds())
+
+		getNodeResponse, err := ns.Get(ctx, &inventoryv1.GetNodeRequest{NodeId: nodeID1})
+		require.NoError(t, err)
+		assert.Equal(t, expectedNode1, getNodeResponse)
+
+		nodesResponse, err := ns.List(ctx, models.NodeFilters{})
+		require.NoError(t, err)
+		require.Len(t, nodesResponse, 6)
+		assert.Equal(t, expectedNode1, nodesResponse[0])
+
+		ns.grafanaClient.(*mockGrafanaClient).On("DeleteServiceAccount", boundedCtx, "test-name1", false).Return("", nil)
+		_, err = ns.Remove(ctx, nodeID1, false)
+		require.NoError(t, err)
+		getNodeResponse, err = ns.Get(ctx, &inventoryv1.GetNodeRequest{NodeId: nodeID1})
+		tests.AssertGRPCError(t, status.New(codes.NotFound, fmt.Sprintf("Node with ID %q not found.", nodeID1)), err)
+		assert.Nil(t, getNodeResponse)
+	})
+
+	t.Run("AddRemoteRDSNodeNonUnique", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		_, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_RemoteRds{
+				RemoteRds: &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test1", Region: "test-region", Address: "test", InstanceId: "test-instance-1"},
+			},
+		})
+		require.NoError(t, err)
+
+		_, err = ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_RemoteRds{
+				RemoteRds: &inventoryv1.AddRemoteRDSNodeParams{NodeName: "test2", Region: "test-region", Address: "test", InstanceId: "test-instance-2"},
+			},
+		})
+		expected := status.New(codes.AlreadyExists, `Node with address "test" and region "test-region" already exists.`)
+		tests.AssertGRPCError(t, expected, err)
+	})
+
+	t.Run("AddHostnameNotUnique", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		_, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{NodeName: "test1", Address: "test"},
+			},
+		})
+		require.NoError(t, err)
+
+		_, err = ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{NodeName: "test2", Address: "test"},
+			},
+		})
+		require.NoError(t, err)
+	})
+
+	t.Run("AddNameEmpty", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		_, err := ns.AddNode(
+			ctx,
+			&inventoryv1.AddNodeRequest{
+				Node: &inventoryv1.AddNodeRequest_Generic{
+					Generic: &inventoryv1.AddGenericNodeParams{NodeName: ""},
+				},
+			},
+		)
+		tests.AssertGRPCError(t, status.New(codes.InvalidArgument, `Empty Node name.`), err)
+	})
+
+	t.Run("AddNameNotUnique", func(t *testing.T) {
+		_, _, ns, teardown, ctx, _ := setup(t)
+		t.Cleanup(func() { teardown(t) })
+
+		_, err := ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Generic{
+				Generic: &inventoryv1.AddGenericNodeParams{NodeName: "test", Address: "test"},
+			},
+		})
+		require.NoError(t, err)
+
+		_, err = ns.AddNode(ctx, &inventoryv1.AddNodeRequest{
+			Node: &inventoryv1.AddNodeRequest_Remote{
+				Remote: &inventoryv1.AddRemoteNodeParams{NodeName: "test"},
+			},
+		})
+		tests.AssertGRPCError(t, status.New(codes.AlreadyExists, `Node with name test already exists.`), err)
+	})
+}

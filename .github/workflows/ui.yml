@@ -1,0 +1,56 @@
+---
+name: UI
+
+on:
+  pull_request:
+    paths-ignore:
+      - "admin/**"
+      - "agent/**"
+      - "api-tests/**"
+      - "dev/docs/**"
+      - "documentation/**"
+      - "dashboards/**"
+      - "managed/**"
+      - "qan-api2/**"
+      - "vmproxy/**"
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/ui
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Setup nodejs
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ui/.nvmrc
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+
+      - name: Check formatting
+        run: make format-check
+
+      - name: Run lint
+        run: make lint
+
+      - name: Check types
+        run: make check-types
+
+      - name: Run unit tests
+        run: make test
+
+      - name: Build application
+        run: make build

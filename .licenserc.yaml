@@ -1,0 +1,34 @@
+header:
+  - paths:
+      - "**/*.go"
+    paths-ignore:
+      - "agent/**"
+      - "admin/**"
+      - "utils/**"
+      - "**/mock_*"
+      - "**/*.pb.go"
+      - "**/*.pb.gw.go"
+      - "**/*.pb.validate.go"
+      - "**/*_reform.go"
+      - "**/json/client/**"
+      - "**/amclient/**"
+      - "**/ammodels/**"
+      - "qan-api2/migrations/**"
+      - "managed/pi/common/severity_string.go"
+    license:
+      spdx-id: AGPL-3.0-or-later
+      copyright-owner: Percona LLC
+      copyright-year: 2023
+
+  - paths:
+      - "agent/**/*.go"
+      - "admin/**/*.go"
+      - "utils/**/*.go"
+    paths-ignore:
+      - "**/*_reform.go"
+      - "**/mock_*"
+      - "**/json/client/**"
+    license:
+      spdx-id: Apache-2.0
+      copyright-owner: Percona LLC
+      copyright-year: 2023

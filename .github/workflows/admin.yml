@@ -1,0 +1,54 @@
+---
+name: 'Client: pmm-admin'
+
+on:
+  pull_request:
+    paths-ignore:
+      - "agent/**"
+      - "api-tests/**"
+      - "dev/docs/**"
+      - "documentation/**"
+      - "managed/**"
+      - "qan-api2/**"
+      - "vmproxy/**"
+      - "ui/**"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/admin
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go
+        uses: ./.github/actions/setup-go
+
+      - name: Build and install
+        run: make install
+
+      - name: Run tests
+        run: make test-cover
+
+      - name: Upload coverage results
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: cover.out
+          flags: admin
+          fail_ci_if_error: false
+          token: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Run debug commands on failure
+        if: ${{ failure() }}
+        run: |
+          env | sort
+          go env | sort
+          git status
