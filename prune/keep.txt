@@ -18,3 +18,4 @@ NOTICE*
 .github/workflows/ui-tests.yml
 .github/workflows/dashboards-tests.yml
 .github/workflows/upstream-sync.yml
+.github/workflows/cve-watch.yml
