@@ -8,7 +8,7 @@
 #
 #   grafana-fe   grafana frontend (webpack; ~10 GB heap, the long pole)
 #   grafana-be   grafana backend (go)
-#   pmm-bin      pfw-managed / pfw-agent / pfw-admin (+ the pmm UI and dashboards)
+#   pfw-bin      pfw-managed / pfw-agent / pfw-admin (+ the pmm UI and dashboards)
 #   exporters    node/postgres/rds/azure exporters, vmagent, nomad, toolkit
 #   rpms         build every RPM
 #   closure      resolve the full dependency closure
@@ -21,7 +21,7 @@
 # machine, run the RPM stages on a host of the target architecture, then assemble and
 # sign on the trusted one:
 #
-#   on the build host (target arch):  build-pfw-airgap grafana-fe grafana-be pmm-bin \
+#   on the build host (target arch):  build-pfw-airgap grafana-fe grafana-be pfw-bin \
 #                                         exporters rpms closure os-deps
 #   copy back:                        work/seed, work/closure, os-dependencies.txt
 #   on the trusted host:              PFW_ARCH=<target> \
@@ -190,7 +190,7 @@ stage_grafana_be() {
         chown -R "${host_uid}:${host_gid}" /grafana
 }
 
-stage_pmm_bin() {
+stage_pfw_bin() {
     log "pfw-managed / pfw-agent / pfw-admin / qan-api2 / vmproxy"
     # PMM_RELEASE_VERSION must be set explicitly: a bare build stamps the version
     # from `git describe` and pfw-managed then refuses to start ("version is not set").
@@ -356,7 +356,7 @@ stage_rpms() {
     if [ -n "${newest_src}" ]; then
         stale_bin=${newest_src#"${repo_dir}/"}
         printf 'WARNING: bin/pfw-managed is older than %s -- this stage packages bin/ as-is\n' "${stale_bin}" >&2
-        printf '         and does not rebuild it. Run the pmm-bin stage first.\n' >&2
+        printf '         and does not rebuild it. Run the pfw-bin stage first.\n' >&2
     fi
 
     log "staging monorepo sources"
@@ -1015,13 +1015,17 @@ stage_bundle() {
 main() {
     preflight
     local stages=("$@")
-    [ ${#stages[@]} -gt 0 ] || stages=(grafana-fe grafana-be pmm-bin exporters rpms closure bundle)
+    [ ${#stages[@]} -gt 0 ] || stages=(grafana-fe grafana-be pfw-bin exporters rpms closure bundle)
     local s
     for s in "${stages[@]}"; do
         case "${s}" in
             grafana-fe) stage_grafana_fe ;;
             grafana-be) stage_grafana_be ;;
-            pmm-bin)    stage_pmm_bin ;;
+            pfw-bin)    stage_pfw_bin ;;
+            # The stage was called pmm-bin until it was renamed to match the binaries
+            # it builds. Accepted for now so saved commands and scripts keep working.
+            pmm-bin)    printf 'NOTE: stage pmm-bin was renamed pfw-bin; the old name still works for now.\n' >&2
+                        stage_pfw_bin ;;
             exporters)  stage_exporters ;;
             rpms)       stage_rpms ;;
             closure)    stage_closure ;;
