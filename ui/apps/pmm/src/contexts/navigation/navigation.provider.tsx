@@ -114,7 +114,6 @@ export const NavigationProvider: FC<PropsWithChildren> = ({ children }) => {
 
       if (user.isPMMAdmin) {
         items.push(NAV_INVENTORY);
-      }
 
         // Backups are deliberately not offered. The server implements backup for
         // MySQL and MongoDB only -- vendorToServiceType() in

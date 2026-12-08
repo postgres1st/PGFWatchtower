@@ -49,9 +49,13 @@ jobs:
           # buf breaking compares against the committed descriptor, which is itself
           # one of the files being rebuilt here.
           sed -i '/buf breaking/d' api/Makefile
+          # The merge combined go.mod from both sides; tidy fills in go.sum and drops
+          # what nothing imports, and the generators below are built from it.
+          go mod tidy
           make gen
           make -C api descriptors
           git checkout -- api/Makefile
+          go mod tidy
           bash scripts/prune-non-postgres.sh
 
       - name: Commit and push

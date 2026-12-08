@@ -49,18 +49,18 @@ Postgres1st WatchTower UI runs inside a Grafana iframe. Cross-frame communicatio
 
 Routes are defined in `ui/apps/pmm/src/router.tsx` using React Router's `createBrowserRouter` with `basename: '/pfw-ui'`:
 
-| Route              | Page                            |
-| ------------------ | ------------------------------- |
-| `/`                | Redirects to `/graph` (Grafana) |
+| Route              | Page                                  |
+| ------------------ | ------------------------------------- |
+| `/`                | Redirects to `/graph` (Grafana)       |
 | `/updates`         | Postgres1st WatchTower Server updates |
-| `/updates/clients` | Client updates                  |
-| `/help`            | Help center                     |
-| `/rta`             | Real-Time Analytics tab         |
-| `/rta/selection`   | RTA service selection           |
-| `/rta/sessions`    | RTA sessions list               |
-| `/rta/overview`    | RTA overview                    |
-| `/graph/*`         | Grafana iframe                  |
-| `*`                | Page not found (`NotFoundPage`) |
+| `/updates/clients` | Client updates                        |
+| `/help`            | Help center                           |
+| `/rta`             | Real-Time Analytics tab               |
+| `/rta/selection`   | RTA service selection                 |
+| `/rta/sessions`    | RTA sessions list                     |
+| `/rta/overview`    | RTA overview                          |
+| `/graph/*`         | Grafana iframe                        |
+| `*`                | Page not found (`NotFoundPage`)       |
 
 ## State Management
 
