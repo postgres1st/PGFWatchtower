@@ -643,10 +643,6 @@ type TestAdvisorCheckOKBodyResultsItems0 struct {
 	// description
 	Description string `json:"description,omitempty"`
 
-	// Severity represents severity level of the check result or alert.
-	// Enum: ["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]
-	Severity *string `json:"severity,omitempty"`
-
 	// labels
 	Labels map[string]string `json:"labels,omitempty"`
 
@@ -661,6 +657,10 @@ type TestAdvisorCheckOKBodyResultsItems0 struct {
 
 	// Name of the tested check.
 	CheckName string `json:"check_name,omitempty"`
+
+	// Severity represents severity level of the check result or alert.
+	// Enum: ["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]
+	Severity *string `json:"severity,omitempty"`
 }
 
 // Validate validates this test advisor check OK body results items0
@@ -780,10 +780,6 @@ type TestAdvisorCheckParamsBodyCheck struct {
 	// Short human-readable summary.
 	Summary string `json:"summary,omitempty"`
 
-	// technology
-	// Enum: ["ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED","ADVISOR_CHECK_TECHNOLOGY_MYSQL","ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL","ADVISOR_CHECK_TECHNOLOGY_MONGODB"]
-	Technology *string `json:"technology,omitempty"`
-
 	// Category the check belongs to.
 	Category string `json:"category,omitempty"`
 
@@ -798,23 +794,57 @@ type TestAdvisorCheckParamsBodyCheck struct {
 
 	// IDs of services for which this check is disabled.
 	DisabledServiceIds []string `json:"disabled_service_ids"`
+
+	// technology
+	// Enum: ["ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED","ADVISOR_CHECK_TECHNOLOGY_MYSQL","ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL","ADVISOR_CHECK_TECHNOLOGY_MONGODB"]
+	Technology *string `json:"technology,omitempty"`
 }
 
 // Validate validates this test advisor check params body check
 func (o *TestAdvisorCheckParamsBodyCheck) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateTechnology(formats); err != nil {
+	if err := o.validateQueries(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateQueries(formats); err != nil {
+	if err := o.validateTechnology(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *TestAdvisorCheckParamsBodyCheck) validateQueries(formats strfmt.Registry) error {
+	if swag.IsZero(o.Queries) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(o.Queries); i++ {
+		if swag.IsZero(o.Queries[i]) { // not required
+			continue
+		}
+
+		if o.Queries[i] != nil {
+			if err := o.Queries[i].Validate(formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("body" + "." + "check" + "." + "queries" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("body" + "." + "check" + "." + "queries" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
 	return nil
 }
 
@@ -861,36 +891,6 @@ func (o *TestAdvisorCheckParamsBodyCheck) validateTechnology(formats strfmt.Regi
 	// value enum
 	if err := o.validateTechnologyEnum("body"+"."+"check"+"."+"technology", "body", *o.Technology); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *TestAdvisorCheckParamsBodyCheck) validateQueries(formats strfmt.Registry) error {
-	if swag.IsZero(o.Queries) { // not required
-		return nil
-	}
-
-	for i := 0; i < len(o.Queries); i++ {
-		if swag.IsZero(o.Queries[i]) { // not required
-			continue
-		}
-
-		if o.Queries[i] != nil {
-			if err := o.Queries[i].Validate(formats); err != nil {
-				ve := new(errors.Validation)
-				if stderrors.As(err, &ve) {
-					return ve.ValidateName("body" + "." + "check" + "." + "queries" + "." + strconv.Itoa(i))
-				}
-				ce := new(errors.CompositeError)
-				if stderrors.As(err, &ce) {
-					return ce.ValidateName("body" + "." + "check" + "." + "queries" + "." + strconv.Itoa(i))
-				}
-
-				return err
-			}
-		}
-
 	}
 
 	return nil

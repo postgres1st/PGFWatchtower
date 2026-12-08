@@ -539,13 +539,6 @@ type ListRunsOKBodyResultsItems0 struct {
 	// ID shared by every insight the run produced.
 	ID string `json:"id,omitempty"`
 
-	// AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.
-	//
-	//  - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.
-	//  - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.
-	// Enum: ["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]
-	TriggeredBy *string `json:"triggered_by,omitempty"`
-
 	// When the run began.
 	// Format: date-time
 	StartedAt strfmt.DateTime `json:"started_at,omitempty"`
@@ -570,16 +563,6 @@ type ListRunsOKBodyResultsItems0 struct {
 	// than a map so severity stays a typed enum instead of a free-form key.
 	SeverityCounts []*ListRunsOKBodyResultsItems0SeverityCountsItems0 `json:"severity_counts"`
 
-	// AdvisorRunStatus is the state of an Advisor run.
-	//
-	//  - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.
-	//  - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.
-	//  - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.
-	//  - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.
-	//  - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.
-	// Enum: ["ADVISOR_RUN_STATUS_UNSPECIFIED","ADVISOR_RUN_STATUS_QUEUED","ADVISOR_RUN_STATUS_RUNNING","ADVISOR_RUN_STATUS_COMPLETED","ADVISOR_RUN_STATUS_INTERRUPTED","ADVISOR_RUN_STATUS_ABORTED"]
-	Status *string `json:"status,omitempty"`
-
 	// Number of distinct checks the run planned to execute; zero while it is queued.
 	PlannedChecksCount int32 `json:"planned_checks_count,omitempty"`
 
@@ -603,6 +586,23 @@ type ListRunsOKBodyResultsItems0 struct {
 	// Format: date-time
 	ScheduledFor strfmt.DateTime `json:"scheduled_for,omitempty"`
 
+	// AdvisorRunStatus is the state of an Advisor run.
+	//
+	//  - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.
+	//  - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.
+	//  - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.
+	//  - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.
+	//  - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.
+	// Enum: ["ADVISOR_RUN_STATUS_UNSPECIFIED","ADVISOR_RUN_STATUS_QUEUED","ADVISOR_RUN_STATUS_RUNNING","ADVISOR_RUN_STATUS_COMPLETED","ADVISOR_RUN_STATUS_INTERRUPTED","ADVISOR_RUN_STATUS_ABORTED"]
+	Status *string `json:"status,omitempty"`
+
+	// AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.
+	//
+	//  - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.
+	//  - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.
+	// Enum: ["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]
+	TriggeredBy *string `json:"triggered_by,omitempty"`
+
 	// waited for run
 	WaitedForRun *ListRunsOKBodyResultsItems0WaitedForRun `json:"waited_for_run,omitempty"`
 }
@@ -610,10 +610,6 @@ type ListRunsOKBodyResultsItems0 struct {
 // Validate validates this list runs OK body results items0
 func (o *ListRunsOKBodyResultsItems0) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateTriggeredBy(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateStartedAt(formats); err != nil {
 		res = append(res, err)
@@ -627,11 +623,15 @@ func (o *ListRunsOKBodyResultsItems0) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := o.validateScheduledFor(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := o.validateStatus(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateScheduledFor(formats); err != nil {
+	if err := o.validateTriggeredBy(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -642,51 +642,6 @@ func (o *ListRunsOKBodyResultsItems0) Validate(formats strfmt.Registry) error {
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var listRunsOkBodyResultsItems0TypeTriggeredByPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		listRunsOkBodyResultsItems0TypeTriggeredByPropEnum = append(listRunsOkBodyResultsItems0TypeTriggeredByPropEnum, v)
-	}
-}
-
-const (
-
-	// ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYUNSPECIFIED captures enum value "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED"
-	ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYUNSPECIFIED string = "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED"
-
-	// ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYUSER captures enum value "ADVISOR_CHECK_TRIGGERED_BY_USER"
-	ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYUSER string = "ADVISOR_CHECK_TRIGGERED_BY_USER"
-
-	// ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYSCHEDULER captures enum value "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-	ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYSCHEDULER string = "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-)
-
-// prop value enum
-func (o *ListRunsOKBodyResultsItems0) validateTriggeredByEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, listRunsOkBodyResultsItems0TypeTriggeredByPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *ListRunsOKBodyResultsItems0) validateTriggeredBy(formats strfmt.Registry) error {
-	if swag.IsZero(o.TriggeredBy) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateTriggeredByEnum("triggered_by", "body", *o.TriggeredBy); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -739,6 +694,18 @@ func (o *ListRunsOKBodyResultsItems0) validateSeverityCounts(formats strfmt.Regi
 			}
 		}
 
+	}
+
+	return nil
+}
+
+func (o *ListRunsOKBodyResultsItems0) validateScheduledFor(formats strfmt.Registry) error {
+	if swag.IsZero(o.ScheduledFor) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("scheduled_for", "body", "date-time", o.ScheduledFor.String(), formats); err != nil {
+		return err
 	}
 
 	return nil
@@ -798,12 +765,45 @@ func (o *ListRunsOKBodyResultsItems0) validateStatus(formats strfmt.Registry) er
 	return nil
 }
 
-func (o *ListRunsOKBodyResultsItems0) validateScheduledFor(formats strfmt.Registry) error {
-	if swag.IsZero(o.ScheduledFor) { // not required
+var listRunsOkBodyResultsItems0TypeTriggeredByPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		listRunsOkBodyResultsItems0TypeTriggeredByPropEnum = append(listRunsOkBodyResultsItems0TypeTriggeredByPropEnum, v)
+	}
+}
+
+const (
+
+	// ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYUNSPECIFIED captures enum value "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED"
+	ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYUNSPECIFIED string = "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED"
+
+	// ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYUSER captures enum value "ADVISOR_CHECK_TRIGGERED_BY_USER"
+	ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYUSER string = "ADVISOR_CHECK_TRIGGERED_BY_USER"
+
+	// ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYSCHEDULER captures enum value "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+	ListRunsOKBodyResultsItems0TriggeredByADVISORCHECKTRIGGEREDBYSCHEDULER string = "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+)
+
+// prop value enum
+func (o *ListRunsOKBodyResultsItems0) validateTriggeredByEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, listRunsOkBodyResultsItems0TypeTriggeredByPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *ListRunsOKBodyResultsItems0) validateTriggeredBy(formats strfmt.Registry) error {
+	if swag.IsZero(o.TriggeredBy) { // not required
 		return nil
 	}
 
-	if err := validate.FormatOf("scheduled_for", "body", "date-time", o.ScheduledFor.String(), formats); err != nil {
+	// value enum
+	if err := o.validateTriggeredByEnum("triggered_by", "body", *o.TriggeredBy); err != nil {
 		return err
 	}
 
@@ -924,12 +924,12 @@ ListRunsOKBodyResultsItems0SeverityCountsItems0 SeverityCount is the number of f
 swagger:model ListRunsOKBodyResultsItems0SeverityCountsItems0
 */
 type ListRunsOKBodyResultsItems0SeverityCountsItems0 struct {
+	// count
+	Count int32 `json:"count,omitempty"`
+
 	// Severity represents severity level of the check result or alert.
 	// Enum: ["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]
 	Severity *string `json:"severity,omitempty"`
-
-	// count
-	Count int32 `json:"count,omitempty"`
 }
 
 // Validate validates this list runs OK body results items0 severity counts items0
@@ -1040,36 +1040,48 @@ type ListRunsOKBodyResultsItems0WaitedForRun struct {
 	// ID of the run.
 	RunID string `json:"run_id,omitempty"`
 
-	// AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.
-	//
-	//  - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.
-	//  - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.
-	// Enum: ["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]
-	TriggeredBy *string `json:"triggered_by,omitempty"`
-
 	// Name of the schedule the run belongs to; empty for runs not tied to a schedule.
 	ScheduleName string `json:"schedule_name,omitempty"`
 
 	// When the run began.
 	// Format: date-time
 	StartedAt strfmt.DateTime `json:"started_at,omitempty"`
+
+	// AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.
+	//
+	//  - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.
+	//  - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.
+	// Enum: ["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]
+	TriggeredBy *string `json:"triggered_by,omitempty"`
 }
 
 // Validate validates this list runs OK body results items0 waited for run
 func (o *ListRunsOKBodyResultsItems0WaitedForRun) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateTriggeredBy(formats); err != nil {
+	if err := o.validateStartedAt(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateStartedAt(formats); err != nil {
+	if err := o.validateTriggeredBy(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *ListRunsOKBodyResultsItems0WaitedForRun) validateStartedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.StartedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("waited_for_run"+"."+"started_at", "body", "date-time", o.StartedAt.String(), formats); err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -1112,18 +1124,6 @@ func (o *ListRunsOKBodyResultsItems0WaitedForRun) validateTriggeredBy(formats st
 
 	// value enum
 	if err := o.validateTriggeredByEnum("waited_for_run"+"."+"triggered_by", "body", *o.TriggeredBy); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListRunsOKBodyResultsItems0WaitedForRun) validateStartedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.StartedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("waited_for_run"+"."+"started_at", "body", "date-time", o.StartedAt.String(), formats); err != nil {
 		return err
 	}
 

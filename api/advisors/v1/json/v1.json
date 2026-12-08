@@ -11,7 +11,7 @@
   ],
   "swagger": "2.0",
   "info": {
-    "title": "PMM Advisor API",
+    "title": "Postgres1st WatchTower Advisor API",
     "version": "v1"
   },
   "paths": {
@@ -54,17 +54,6 @@
                         "description": "Short human-readable summary.",
                         "type": "string",
                         "x-order": 3
-                      },
-                      "technology": {
-                        "type": "string",
-                        "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                        "enum": [
-                          "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                          "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
-                          "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
-                          "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
-                        ],
-                        "x-order": 4
                       },
                       "category": {
                         "description": "Category the check belongs to.",
@@ -117,6 +106,16 @@
                           "type": "string"
                         },
                         "x-order": 9
+                      },
+                      "technology": {
+                        "type": "string",
+                        "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                        "enum": [
+                          "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                          "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
+                          "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
+                          "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
+                        ]
                       }
                     }
                   },
@@ -197,17 +196,6 @@
                       "type": "string",
                       "x-order": 3
                     },
-                    "technology": {
-                      "type": "string",
-                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                      "enum": [
-                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
-                      ],
-                      "x-order": 4
-                    },
                     "category": {
                       "description": "Category the check belongs to.",
                       "type": "string",
@@ -259,9 +247,18 @@
                         "type": "string"
                       },
                       "x-order": 9
+                    },
+                    "technology": {
+                      "type": "string",
+                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                      "enum": [
+                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
+                      ]
                     }
-                  },
-                  "x-order": 0
+                  }
                 }
               }
             }
@@ -297,17 +294,6 @@
                       "type": "string",
                       "x-order": 3
                     },
-                    "technology": {
-                      "type": "string",
-                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                      "enum": [
-                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
-                      ],
-                      "x-order": 4
-                    },
                     "category": {
                       "description": "Category the check belongs to.",
                       "type": "string",
@@ -359,9 +345,18 @@
                         "type": "string"
                       },
                       "x-order": 9
+                    },
+                    "technology": {
+                      "type": "string",
+                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                      "enum": [
+                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
+                      ]
                     }
-                  },
-                  "x-order": 0
+                  }
                 }
               }
             }
@@ -447,17 +442,6 @@
                       "type": "string",
                       "x-order": 3
                     },
-                    "technology": {
-                      "type": "string",
-                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                      "enum": [
-                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
-                      ],
-                      "x-order": 4
-                    },
                     "category": {
                       "description": "Category the check belongs to.",
                       "type": "string",
@@ -509,9 +493,18 @@
                         "type": "string"
                       },
                       "x-order": 9
+                    },
+                    "technology": {
+                      "type": "string",
+                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                      "enum": [
+                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
+                      ]
                     }
-                  },
-                  "x-order": 0
+                  }
                 }
               }
             }
@@ -585,17 +578,6 @@
                       "type": "string",
                       "x-order": 1
                     },
-                    "technology": {
-                      "type": "string",
-                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                      "enum": [
-                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
-                      ],
-                      "x-order": 2
-                    },
                     "category": {
                       "description": "Category the check belongs to.",
                       "type": "string",
@@ -634,9 +616,18 @@
                       "description": "Starlark source script.",
                       "type": "string",
                       "x-order": 5
+                    },
+                    "technology": {
+                      "type": "string",
+                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                      "enum": [
+                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
+                      ]
                     }
-                  },
-                  "x-order": 0
+                  }
                 }
               }
             }
@@ -671,17 +662,6 @@
                       "description": "Short human-readable summary.",
                       "type": "string",
                       "x-order": 3
-                    },
-                    "technology": {
-                      "type": "string",
-                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                      "enum": [
-                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
-                      ],
-                      "x-order": 4
                     },
                     "category": {
                       "description": "Category the check belongs to.",
@@ -734,9 +714,18 @@
                         "type": "string"
                       },
                       "x-order": 9
+                    },
+                    "technology": {
+                      "type": "string",
+                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                      "enum": [
+                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
+                      ]
                     }
-                  },
-                  "x-order": 0
+                  }
                 }
               }
             }
@@ -1020,6 +1009,11 @@
             "schema": {
               "type": "object",
               "properties": {
+                "service_id": {
+                  "description": "ID of the service to run the check against.",
+                  "type": "string",
+                  "x-order": 1
+                },
                 "check": {
                   "description": "AdvisorCheck contains check name and status.",
                   "type": "object",
@@ -1043,17 +1037,6 @@
                       "description": "Short human-readable summary.",
                       "type": "string",
                       "x-order": 3
-                    },
-                    "technology": {
-                      "type": "string",
-                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                      "enum": [
-                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
-                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
-                      ],
-                      "x-order": 4
                     },
                     "category": {
                       "description": "Category the check belongs to.",
@@ -1106,14 +1089,18 @@
                         "type": "string"
                       },
                       "x-order": 9
+                    },
+                    "technology": {
+                      "type": "string",
+                      "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                      "enum": [
+                        "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                        "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
+                        "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
+                      ]
                     }
-                  },
-                  "x-order": 0
-                },
-                "service_id": {
-                  "description": "ID of the service to run the check against.",
-                  "type": "string",
-                  "x-order": 1
+                  }
                 }
               }
             }
@@ -1139,23 +1126,6 @@
                       "description": {
                         "type": "string",
                         "x-order": 1
-                      },
-                      "severity": {
-                        "description": "Severity represents severity level of the check result or alert.",
-                        "type": "string",
-                        "default": "SEVERITY_UNSPECIFIED",
-                        "enum": [
-                          "SEVERITY_UNSPECIFIED",
-                          "SEVERITY_EMERGENCY",
-                          "SEVERITY_ALERT",
-                          "SEVERITY_CRITICAL",
-                          "SEVERITY_ERROR",
-                          "SEVERITY_WARNING",
-                          "SEVERITY_NOTICE",
-                          "SEVERITY_INFO",
-                          "SEVERITY_DEBUG"
-                        ],
-                        "x-order": 2
                       },
                       "labels": {
                         "type": "object",
@@ -1183,6 +1153,22 @@
                         "description": "Name of the tested check.",
                         "type": "string",
                         "x-order": 7
+                      },
+                      "severity": {
+                        "description": "Severity represents severity level of the check result or alert.",
+                        "type": "string",
+                        "default": "SEVERITY_UNSPECIFIED",
+                        "enum": [
+                          "SEVERITY_UNSPECIFIED",
+                          "SEVERITY_EMERGENCY",
+                          "SEVERITY_ALERT",
+                          "SEVERITY_CRITICAL",
+                          "SEVERITY_ERROR",
+                          "SEVERITY_WARNING",
+                          "SEVERITY_NOTICE",
+                          "SEVERITY_INFO",
+                          "SEVERITY_DEBUG"
+                        ]
                       }
                     }
                   },
@@ -1521,20 +1507,6 @@
                         "type": "string",
                         "x-order": 11
                       },
-                      "status": {
-                        "description": "AdvisorCheckResultStatus represents the outcome of an Advisor check run against a service.\n\n - ADVISOR_CHECK_RESULT_STATUS_OK: The check ran and found no issue.\n - ADVISOR_CHECK_RESULT_STATUS_FAILED: The check ran and detected an issue.\n - ADVISOR_CHECK_RESULT_STATUS_ERROR: The check could not be executed.\n - ADVISOR_CHECK_RESULT_STATUS_PENDING: The run has planned the check but not executed it yet.\n - ADVISOR_CHECK_RESULT_STATUS_NOT_RUN: The run ended before executing the check.",
-                        "type": "string",
-                        "default": "ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED",
-                        "enum": [
-                          "ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED",
-                          "ADVISOR_CHECK_RESULT_STATUS_OK",
-                          "ADVISOR_CHECK_RESULT_STATUS_FAILED",
-                          "ADVISOR_CHECK_RESULT_STATUS_ERROR",
-                          "ADVISOR_CHECK_RESULT_STATUS_PENDING",
-                          "ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"
-                        ],
-                        "x-order": 12
-                      },
                       "summary": {
                         "description": "Short human-readable summary of the result.",
                         "type": "string",
@@ -1555,23 +1527,6 @@
                         "type": "string",
                         "x-order": 16
                       },
-                      "severity": {
-                        "description": "Severity represents severity level of the check result or alert.",
-                        "type": "string",
-                        "default": "SEVERITY_UNSPECIFIED",
-                        "enum": [
-                          "SEVERITY_UNSPECIFIED",
-                          "SEVERITY_EMERGENCY",
-                          "SEVERITY_ALERT",
-                          "SEVERITY_CRITICAL",
-                          "SEVERITY_ERROR",
-                          "SEVERITY_WARNING",
-                          "SEVERITY_NOTICE",
-                          "SEVERITY_INFO",
-                          "SEVERITY_DEBUG"
-                        ],
-                        "x-order": 17
-                      },
                       "labels": {
                         "description": "Result labels.",
                         "type": "object",
@@ -1586,17 +1541,6 @@
                         "format": "date-time",
                         "x-order": 19
                       },
-                      "triggered_by": {
-                        "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
-                        "type": "string",
-                        "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                        "enum": [
-                          "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                          "ADVISOR_CHECK_TRIGGERED_BY_USER",
-                          "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-                        ],
-                        "x-order": 20
-                      },
                       "region": {
                         "description": "Cloud region of the node the service runs on, empty when not applicable.",
                         "type": "string",
@@ -1606,6 +1550,45 @@
                         "description": "Cloud availability zone of the node the service runs on, empty when not applicable.",
                         "type": "string",
                         "x-order": 22
+                      },
+                      "severity": {
+                        "description": "Severity represents severity level of the check result or alert.",
+                        "type": "string",
+                        "default": "SEVERITY_UNSPECIFIED",
+                        "enum": [
+                          "SEVERITY_UNSPECIFIED",
+                          "SEVERITY_EMERGENCY",
+                          "SEVERITY_ALERT",
+                          "SEVERITY_CRITICAL",
+                          "SEVERITY_ERROR",
+                          "SEVERITY_WARNING",
+                          "SEVERITY_NOTICE",
+                          "SEVERITY_INFO",
+                          "SEVERITY_DEBUG"
+                        ]
+                      },
+                      "status": {
+                        "description": "AdvisorCheckResultStatus represents the outcome of an Advisor check run against a service.\n\n - ADVISOR_CHECK_RESULT_STATUS_OK: The check ran and found no issue.\n - ADVISOR_CHECK_RESULT_STATUS_FAILED: The check ran and detected an issue.\n - ADVISOR_CHECK_RESULT_STATUS_ERROR: The check could not be executed.\n - ADVISOR_CHECK_RESULT_STATUS_PENDING: The run has planned the check but not executed it yet.\n - ADVISOR_CHECK_RESULT_STATUS_NOT_RUN: The run ended before executing the check.",
+                        "type": "string",
+                        "default": "ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED",
+                        "enum": [
+                          "ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED",
+                          "ADVISOR_CHECK_RESULT_STATUS_OK",
+                          "ADVISOR_CHECK_RESULT_STATUS_FAILED",
+                          "ADVISOR_CHECK_RESULT_STATUS_ERROR",
+                          "ADVISOR_CHECK_RESULT_STATUS_PENDING",
+                          "ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"
+                        ]
+                      },
+                      "triggered_by": {
+                        "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
+                        "type": "string",
+                        "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                        "enum": [
+                          "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                          "ADVISOR_CHECK_TRIGGERED_BY_USER",
+                          "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+                        ]
                       }
                     }
                   },
@@ -1711,9 +1694,7 @@
                     "SEVERITY_NOTICE",
                     "SEVERITY_INFO",
                     "SEVERITY_DEBUG"
-                  ],
-                  "x-nullable": true,
-                  "x-order": 6
+                  ]
                 },
                 "status": {
                   "description": "AdvisorCheckResultStatus represents the outcome of an Advisor check run against a service.\n\n - ADVISOR_CHECK_RESULT_STATUS_OK: The check ran and found no issue.\n - ADVISOR_CHECK_RESULT_STATUS_FAILED: The check ran and detected an issue.\n - ADVISOR_CHECK_RESULT_STATUS_ERROR: The check could not be executed.\n - ADVISOR_CHECK_RESULT_STATUS_PENDING: The run has planned the check but not executed it yet.\n - ADVISOR_CHECK_RESULT_STATUS_NOT_RUN: The run ended before executing the check.",
@@ -1726,9 +1707,7 @@
                     "ADVISOR_CHECK_RESULT_STATUS_ERROR",
                     "ADVISOR_CHECK_RESULT_STATUS_PENDING",
                     "ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"
-                  ],
-                  "x-nullable": true,
-                  "x-order": 7
+                  ]
                 }
               }
             }
@@ -2118,17 +2097,6 @@
                         "type": "string",
                         "x-order": 0
                       },
-                      "triggered_by": {
-                        "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
-                        "type": "string",
-                        "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                        "enum": [
-                          "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                          "ADVISOR_CHECK_TRIGGERED_BY_USER",
-                          "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-                        ],
-                        "x-order": 1
-                      },
                       "started_at": {
                         "description": "When the run began.",
                         "type": "string",
@@ -2172,6 +2140,11 @@
                           "description": "SeverityCount is the number of findings a run produced at a single severity.",
                           "type": "object",
                           "properties": {
+                            "count": {
+                              "type": "integer",
+                              "format": "int32",
+                              "x-order": 1
+                            },
                             "severity": {
                               "description": "Severity represents severity level of the check result or alert.",
                               "type": "string",
@@ -2186,31 +2159,11 @@
                                 "SEVERITY_NOTICE",
                                 "SEVERITY_INFO",
                                 "SEVERITY_DEBUG"
-                              ],
-                              "x-order": 0
-                            },
-                            "count": {
-                              "type": "integer",
-                              "format": "int32",
-                              "x-order": 1
+                              ]
                             }
                           }
                         },
                         "x-order": 8
-                      },
-                      "status": {
-                        "description": "AdvisorRunStatus is the state of an Advisor run.\n\n - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.\n - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.\n - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.\n - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.\n - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.",
-                        "type": "string",
-                        "default": "ADVISOR_RUN_STATUS_UNSPECIFIED",
-                        "enum": [
-                          "ADVISOR_RUN_STATUS_UNSPECIFIED",
-                          "ADVISOR_RUN_STATUS_QUEUED",
-                          "ADVISOR_RUN_STATUS_RUNNING",
-                          "ADVISOR_RUN_STATUS_COMPLETED",
-                          "ADVISOR_RUN_STATUS_INTERRUPTED",
-                          "ADVISOR_RUN_STATUS_ABORTED"
-                        ],
-                        "x-order": 9
                       },
                       "planned_checks_count": {
                         "description": "Number of distinct checks the run planned to execute; zero while it is queued.",
@@ -2256,6 +2209,29 @@
                         "format": "date-time",
                         "x-order": 16
                       },
+                      "status": {
+                        "description": "AdvisorRunStatus is the state of an Advisor run.\n\n - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.\n - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.\n - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.\n - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.\n - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.",
+                        "type": "string",
+                        "default": "ADVISOR_RUN_STATUS_UNSPECIFIED",
+                        "enum": [
+                          "ADVISOR_RUN_STATUS_UNSPECIFIED",
+                          "ADVISOR_RUN_STATUS_QUEUED",
+                          "ADVISOR_RUN_STATUS_RUNNING",
+                          "ADVISOR_RUN_STATUS_COMPLETED",
+                          "ADVISOR_RUN_STATUS_INTERRUPTED",
+                          "ADVISOR_RUN_STATUS_ABORTED"
+                        ]
+                      },
+                      "triggered_by": {
+                        "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
+                        "type": "string",
+                        "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                        "enum": [
+                          "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                          "ADVISOR_CHECK_TRIGGERED_BY_USER",
+                          "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+                        ]
+                      },
                       "waited_for_run": {
                         "description": "AdvisorRunReference identifies another Advisor run.",
                         "type": "object",
@@ -2264,17 +2240,6 @@
                             "description": "ID of the run.",
                             "type": "string",
                             "x-order": 0
-                          },
-                          "triggered_by": {
-                            "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
-                            "type": "string",
-                            "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                            "enum": [
-                              "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                              "ADVISOR_CHECK_TRIGGERED_BY_USER",
-                              "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-                            ],
-                            "x-order": 1
                           },
                           "schedule_name": {
                             "description": "Name of the schedule the run belongs to; empty for runs not tied to a schedule.",
@@ -2286,9 +2251,18 @@
                             "type": "string",
                             "format": "date-time",
                             "x-order": 3
+                          },
+                          "triggered_by": {
+                            "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
+                            "type": "string",
+                            "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                            "enum": [
+                              "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                              "ADVISOR_CHECK_TRIGGERED_BY_USER",
+                              "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+                            ]
                           }
-                        },
-                        "x-order": 17
+                        }
                       }
                     }
                   },
@@ -2397,18 +2371,6 @@
                         },
                         "x-order": 6
                       },
-                      "email_mode": {
-                        "description": "AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.\n\n - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.\n - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.\n - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.",
-                        "type": "string",
-                        "default": "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
-                        "enum": [
-                          "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
-                          "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS",
-                          "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM",
-                          "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
-                        ],
-                        "x-order": 7
-                      },
                       "email_addresses": {
                         "description": "Recipients of the CUSTOM email mode.",
                         "type": "array",
@@ -2444,6 +2406,29 @@
                         "format": "date-time",
                         "x-order": 10
                       },
+                      "created_at": {
+                        "description": "When the schedule was created.",
+                        "type": "string",
+                        "format": "date-time",
+                        "x-order": 12
+                      },
+                      "updated_at": {
+                        "description": "When the schedule was last changed.",
+                        "type": "string",
+                        "format": "date-time",
+                        "x-order": 13
+                      },
+                      "email_mode": {
+                        "description": "AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.\n\n - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.\n - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.\n - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.",
+                        "type": "string",
+                        "default": "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
+                        "enum": [
+                          "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
+                          "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS",
+                          "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM",
+                          "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
+                        ]
+                      },
                       "last_run": {
                         "description": "AdvisorRun is a single execution of Advisor checks. While it is running, its\ntotals cover the checks executed so far.",
                         "type": "object",
@@ -2452,17 +2437,6 @@
                             "description": "ID shared by every insight the run produced.",
                             "type": "string",
                             "x-order": 0
-                          },
-                          "triggered_by": {
-                            "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
-                            "type": "string",
-                            "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                            "enum": [
-                              "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                              "ADVISOR_CHECK_TRIGGERED_BY_USER",
-                              "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-                            ],
-                            "x-order": 1
                           },
                           "started_at": {
                             "description": "When the run began.",
@@ -2507,6 +2481,11 @@
                               "description": "SeverityCount is the number of findings a run produced at a single severity.",
                               "type": "object",
                               "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "format": "int32",
+                                  "x-order": 1
+                                },
                                 "severity": {
                                   "description": "Severity represents severity level of the check result or alert.",
                                   "type": "string",
@@ -2521,31 +2500,11 @@
                                     "SEVERITY_NOTICE",
                                     "SEVERITY_INFO",
                                     "SEVERITY_DEBUG"
-                                  ],
-                                  "x-order": 0
-                                },
-                                "count": {
-                                  "type": "integer",
-                                  "format": "int32",
-                                  "x-order": 1
+                                  ]
                                 }
                               }
                             },
                             "x-order": 8
-                          },
-                          "status": {
-                            "description": "AdvisorRunStatus is the state of an Advisor run.\n\n - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.\n - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.\n - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.\n - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.\n - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.",
-                            "type": "string",
-                            "default": "ADVISOR_RUN_STATUS_UNSPECIFIED",
-                            "enum": [
-                              "ADVISOR_RUN_STATUS_UNSPECIFIED",
-                              "ADVISOR_RUN_STATUS_QUEUED",
-                              "ADVISOR_RUN_STATUS_RUNNING",
-                              "ADVISOR_RUN_STATUS_COMPLETED",
-                              "ADVISOR_RUN_STATUS_INTERRUPTED",
-                              "ADVISOR_RUN_STATUS_ABORTED"
-                            ],
-                            "x-order": 9
                           },
                           "planned_checks_count": {
                             "description": "Number of distinct checks the run planned to execute; zero while it is queued.",
@@ -2591,6 +2550,29 @@
                             "format": "date-time",
                             "x-order": 16
                           },
+                          "status": {
+                            "description": "AdvisorRunStatus is the state of an Advisor run.\n\n - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.\n - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.\n - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.\n - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.\n - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.",
+                            "type": "string",
+                            "default": "ADVISOR_RUN_STATUS_UNSPECIFIED",
+                            "enum": [
+                              "ADVISOR_RUN_STATUS_UNSPECIFIED",
+                              "ADVISOR_RUN_STATUS_QUEUED",
+                              "ADVISOR_RUN_STATUS_RUNNING",
+                              "ADVISOR_RUN_STATUS_COMPLETED",
+                              "ADVISOR_RUN_STATUS_INTERRUPTED",
+                              "ADVISOR_RUN_STATUS_ABORTED"
+                            ]
+                          },
+                          "triggered_by": {
+                            "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
+                            "type": "string",
+                            "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                            "enum": [
+                              "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                              "ADVISOR_CHECK_TRIGGERED_BY_USER",
+                              "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+                            ]
+                          },
                           "waited_for_run": {
                             "description": "AdvisorRunReference identifies another Advisor run.",
                             "type": "object",
@@ -2599,17 +2581,6 @@
                                 "description": "ID of the run.",
                                 "type": "string",
                                 "x-order": 0
-                              },
-                              "triggered_by": {
-                                "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
-                                "type": "string",
-                                "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                                "enum": [
-                                  "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                                  "ADVISOR_CHECK_TRIGGERED_BY_USER",
-                                  "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-                                ],
-                                "x-order": 1
                               },
                               "schedule_name": {
                                 "description": "Name of the schedule the run belongs to; empty for runs not tied to a schedule.",
@@ -2621,24 +2592,20 @@
                                 "type": "string",
                                 "format": "date-time",
                                 "x-order": 3
+                              },
+                              "triggered_by": {
+                                "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
+                                "type": "string",
+                                "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                                "enum": [
+                                  "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                                  "ADVISOR_CHECK_TRIGGERED_BY_USER",
+                                  "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+                                ]
                               }
-                            },
-                            "x-order": 17
+                            }
                           }
-                        },
-                        "x-order": 11
-                      },
-                      "created_at": {
-                        "description": "When the schedule was created.",
-                        "type": "string",
-                        "format": "date-time",
-                        "x-order": 12
-                      },
-                      "updated_at": {
-                        "description": "When the schedule was last changed.",
-                        "type": "string",
-                        "format": "date-time",
-                        "x-order": 13
+                        }
                       }
                     }
                   },
@@ -2736,18 +2703,6 @@
                   },
                   "x-order": 5
                 },
-                "email_mode": {
-                  "description": "AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.\n\n - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.\n - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.\n - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.",
-                  "type": "string",
-                  "default": "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
-                  "enum": [
-                    "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
-                    "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS",
-                    "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM",
-                    "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
-                  ],
-                  "x-order": 6
-                },
                 "email_addresses": {
                   "description": "Recipients of the CUSTOM email mode, at most 20; ignored in the other modes.",
                   "type": "array",
@@ -2776,6 +2731,17 @@
                     ]
                   },
                   "x-order": 8
+                },
+                "email_mode": {
+                  "description": "AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.\n\n - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.\n - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.\n - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.",
+                  "type": "string",
+                  "default": "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
+                  "enum": [
+                    "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
+                    "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS",
+                    "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM",
+                    "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
+                  ]
                 }
               }
             }
@@ -2836,18 +2802,6 @@
                       },
                       "x-order": 6
                     },
-                    "email_mode": {
-                      "description": "AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.\n\n - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.\n - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.\n - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.",
-                      "type": "string",
-                      "default": "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
-                      "enum": [
-                        "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
-                        "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS",
-                        "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM",
-                        "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
-                      ],
-                      "x-order": 7
-                    },
                     "email_addresses": {
                       "description": "Recipients of the CUSTOM email mode.",
                       "type": "array",
@@ -2883,6 +2837,29 @@
                       "format": "date-time",
                       "x-order": 10
                     },
+                    "created_at": {
+                      "description": "When the schedule was created.",
+                      "type": "string",
+                      "format": "date-time",
+                      "x-order": 12
+                    },
+                    "updated_at": {
+                      "description": "When the schedule was last changed.",
+                      "type": "string",
+                      "format": "date-time",
+                      "x-order": 13
+                    },
+                    "email_mode": {
+                      "description": "AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.\n\n - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.\n - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.\n - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.",
+                      "type": "string",
+                      "default": "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
+                      "enum": [
+                        "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
+                        "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS",
+                        "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM",
+                        "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
+                      ]
+                    },
                     "last_run": {
                       "description": "AdvisorRun is a single execution of Advisor checks. While it is running, its\ntotals cover the checks executed so far.",
                       "type": "object",
@@ -2891,17 +2868,6 @@
                           "description": "ID shared by every insight the run produced.",
                           "type": "string",
                           "x-order": 0
-                        },
-                        "triggered_by": {
-                          "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
-                          "type": "string",
-                          "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                          "enum": [
-                            "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                            "ADVISOR_CHECK_TRIGGERED_BY_USER",
-                            "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-                          ],
-                          "x-order": 1
                         },
                         "started_at": {
                           "description": "When the run began.",
@@ -2946,6 +2912,11 @@
                             "description": "SeverityCount is the number of findings a run produced at a single severity.",
                             "type": "object",
                             "properties": {
+                              "count": {
+                                "type": "integer",
+                                "format": "int32",
+                                "x-order": 1
+                              },
                               "severity": {
                                 "description": "Severity represents severity level of the check result or alert.",
                                 "type": "string",
@@ -2960,31 +2931,11 @@
                                   "SEVERITY_NOTICE",
                                   "SEVERITY_INFO",
                                   "SEVERITY_DEBUG"
-                                ],
-                                "x-order": 0
-                              },
-                              "count": {
-                                "type": "integer",
-                                "format": "int32",
-                                "x-order": 1
+                                ]
                               }
                             }
                           },
                           "x-order": 8
-                        },
-                        "status": {
-                          "description": "AdvisorRunStatus is the state of an Advisor run.\n\n - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.\n - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.\n - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.\n - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.\n - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.",
-                          "type": "string",
-                          "default": "ADVISOR_RUN_STATUS_UNSPECIFIED",
-                          "enum": [
-                            "ADVISOR_RUN_STATUS_UNSPECIFIED",
-                            "ADVISOR_RUN_STATUS_QUEUED",
-                            "ADVISOR_RUN_STATUS_RUNNING",
-                            "ADVISOR_RUN_STATUS_COMPLETED",
-                            "ADVISOR_RUN_STATUS_INTERRUPTED",
-                            "ADVISOR_RUN_STATUS_ABORTED"
-                          ],
-                          "x-order": 9
                         },
                         "planned_checks_count": {
                           "description": "Number of distinct checks the run planned to execute; zero while it is queued.",
@@ -3030,6 +2981,29 @@
                           "format": "date-time",
                           "x-order": 16
                         },
+                        "status": {
+                          "description": "AdvisorRunStatus is the state of an Advisor run.\n\n - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.\n - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.\n - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.\n - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.\n - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.",
+                          "type": "string",
+                          "default": "ADVISOR_RUN_STATUS_UNSPECIFIED",
+                          "enum": [
+                            "ADVISOR_RUN_STATUS_UNSPECIFIED",
+                            "ADVISOR_RUN_STATUS_QUEUED",
+                            "ADVISOR_RUN_STATUS_RUNNING",
+                            "ADVISOR_RUN_STATUS_COMPLETED",
+                            "ADVISOR_RUN_STATUS_INTERRUPTED",
+                            "ADVISOR_RUN_STATUS_ABORTED"
+                          ]
+                        },
+                        "triggered_by": {
+                          "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
+                          "type": "string",
+                          "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                          "enum": [
+                            "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                            "ADVISOR_CHECK_TRIGGERED_BY_USER",
+                            "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+                          ]
+                        },
                         "waited_for_run": {
                           "description": "AdvisorRunReference identifies another Advisor run.",
                           "type": "object",
@@ -3038,17 +3012,6 @@
                               "description": "ID of the run.",
                               "type": "string",
                               "x-order": 0
-                            },
-                            "triggered_by": {
-                              "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
-                              "type": "string",
-                              "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                              "enum": [
-                                "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                                "ADVISOR_CHECK_TRIGGERED_BY_USER",
-                                "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-                              ],
-                              "x-order": 1
                             },
                             "schedule_name": {
                               "description": "Name of the schedule the run belongs to; empty for runs not tied to a schedule.",
@@ -3060,27 +3023,22 @@
                               "type": "string",
                               "format": "date-time",
                               "x-order": 3
+                            },
+                            "triggered_by": {
+                              "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
+                              "type": "string",
+                              "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                              "enum": [
+                                "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                                "ADVISOR_CHECK_TRIGGERED_BY_USER",
+                                "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+                              ]
                             }
-                          },
-                          "x-order": 17
+                          }
                         }
-                      },
-                      "x-order": 11
-                    },
-                    "created_at": {
-                      "description": "When the schedule was created.",
-                      "type": "string",
-                      "format": "date-time",
-                      "x-order": 12
-                    },
-                    "updated_at": {
-                      "description": "When the schedule was last changed.",
-                      "type": "string",
-                      "format": "date-time",
-                      "x-order": 13
+                      }
                     }
-                  },
-                  "x-order": 0
+                  }
                 }
               }
             }
@@ -3183,18 +3141,6 @@
                   },
                   "x-order": 5
                 },
-                "email_mode": {
-                  "description": "AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.\n\n - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.\n - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.\n - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.",
-                  "type": "string",
-                  "default": "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
-                  "enum": [
-                    "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
-                    "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS",
-                    "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM",
-                    "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
-                  ],
-                  "x-order": 6
-                },
                 "email_addresses": {
                   "description": "Recipients of the CUSTOM email mode, at most 20; ignored in the other modes.",
                   "type": "array",
@@ -3223,6 +3169,17 @@
                     ]
                   },
                   "x-order": 8
+                },
+                "email_mode": {
+                  "description": "AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.\n\n - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.\n - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.\n - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.",
+                  "type": "string",
+                  "default": "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
+                  "enum": [
+                    "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
+                    "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS",
+                    "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM",
+                    "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
+                  ]
                 }
               }
             }
@@ -3283,18 +3240,6 @@
                       },
                       "x-order": 6
                     },
-                    "email_mode": {
-                      "description": "AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.\n\n - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.\n - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.\n - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.",
-                      "type": "string",
-                      "default": "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
-                      "enum": [
-                        "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
-                        "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS",
-                        "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM",
-                        "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
-                      ],
-                      "x-order": 7
-                    },
                     "email_addresses": {
                       "description": "Recipients of the CUSTOM email mode.",
                       "type": "array",
@@ -3330,6 +3275,29 @@
                       "format": "date-time",
                       "x-order": 10
                     },
+                    "created_at": {
+                      "description": "When the schedule was created.",
+                      "type": "string",
+                      "format": "date-time",
+                      "x-order": 12
+                    },
+                    "updated_at": {
+                      "description": "When the schedule was last changed.",
+                      "type": "string",
+                      "format": "date-time",
+                      "x-order": 13
+                    },
+                    "email_mode": {
+                      "description": "AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.\n\n - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.\n - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.\n - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.",
+                      "type": "string",
+                      "default": "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
+                      "enum": [
+                        "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED",
+                        "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS",
+                        "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM",
+                        "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
+                      ]
+                    },
                     "last_run": {
                       "description": "AdvisorRun is a single execution of Advisor checks. While it is running, its\ntotals cover the checks executed so far.",
                       "type": "object",
@@ -3338,17 +3306,6 @@
                           "description": "ID shared by every insight the run produced.",
                           "type": "string",
                           "x-order": 0
-                        },
-                        "triggered_by": {
-                          "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
-                          "type": "string",
-                          "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                          "enum": [
-                            "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                            "ADVISOR_CHECK_TRIGGERED_BY_USER",
-                            "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-                          ],
-                          "x-order": 1
                         },
                         "started_at": {
                           "description": "When the run began.",
@@ -3393,6 +3350,11 @@
                             "description": "SeverityCount is the number of findings a run produced at a single severity.",
                             "type": "object",
                             "properties": {
+                              "count": {
+                                "type": "integer",
+                                "format": "int32",
+                                "x-order": 1
+                              },
                               "severity": {
                                 "description": "Severity represents severity level of the check result or alert.",
                                 "type": "string",
@@ -3407,31 +3369,11 @@
                                   "SEVERITY_NOTICE",
                                   "SEVERITY_INFO",
                                   "SEVERITY_DEBUG"
-                                ],
-                                "x-order": 0
-                              },
-                              "count": {
-                                "type": "integer",
-                                "format": "int32",
-                                "x-order": 1
+                                ]
                               }
                             }
                           },
                           "x-order": 8
-                        },
-                        "status": {
-                          "description": "AdvisorRunStatus is the state of an Advisor run.\n\n - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.\n - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.\n - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.\n - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.\n - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.",
-                          "type": "string",
-                          "default": "ADVISOR_RUN_STATUS_UNSPECIFIED",
-                          "enum": [
-                            "ADVISOR_RUN_STATUS_UNSPECIFIED",
-                            "ADVISOR_RUN_STATUS_QUEUED",
-                            "ADVISOR_RUN_STATUS_RUNNING",
-                            "ADVISOR_RUN_STATUS_COMPLETED",
-                            "ADVISOR_RUN_STATUS_INTERRUPTED",
-                            "ADVISOR_RUN_STATUS_ABORTED"
-                          ],
-                          "x-order": 9
                         },
                         "planned_checks_count": {
                           "description": "Number of distinct checks the run planned to execute; zero while it is queued.",
@@ -3477,6 +3419,29 @@
                           "format": "date-time",
                           "x-order": 16
                         },
+                        "status": {
+                          "description": "AdvisorRunStatus is the state of an Advisor run.\n\n - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.\n - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.\n - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.\n - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.\n - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.",
+                          "type": "string",
+                          "default": "ADVISOR_RUN_STATUS_UNSPECIFIED",
+                          "enum": [
+                            "ADVISOR_RUN_STATUS_UNSPECIFIED",
+                            "ADVISOR_RUN_STATUS_QUEUED",
+                            "ADVISOR_RUN_STATUS_RUNNING",
+                            "ADVISOR_RUN_STATUS_COMPLETED",
+                            "ADVISOR_RUN_STATUS_INTERRUPTED",
+                            "ADVISOR_RUN_STATUS_ABORTED"
+                          ]
+                        },
+                        "triggered_by": {
+                          "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
+                          "type": "string",
+                          "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                          "enum": [
+                            "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                            "ADVISOR_CHECK_TRIGGERED_BY_USER",
+                            "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+                          ]
+                        },
                         "waited_for_run": {
                           "description": "AdvisorRunReference identifies another Advisor run.",
                           "type": "object",
@@ -3485,17 +3450,6 @@
                               "description": "ID of the run.",
                               "type": "string",
                               "x-order": 0
-                            },
-                            "triggered_by": {
-                              "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
-                              "type": "string",
-                              "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                              "enum": [
-                                "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
-                                "ADVISOR_CHECK_TRIGGERED_BY_USER",
-                                "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-                              ],
-                              "x-order": 1
                             },
                             "schedule_name": {
                               "description": "Name of the schedule the run belongs to; empty for runs not tied to a schedule.",
@@ -3507,27 +3461,22 @@
                               "type": "string",
                               "format": "date-time",
                               "x-order": 3
+                            },
+                            "triggered_by": {
+                              "description": "AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.\n\n - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.\n - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.",
+                              "type": "string",
+                              "default": "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                              "enum": [
+                                "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED",
+                                "ADVISOR_CHECK_TRIGGERED_BY_USER",
+                                "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+                              ]
                             }
-                          },
-                          "x-order": 17
+                          }
                         }
-                      },
-                      "x-order": 11
-                    },
-                    "created_at": {
-                      "description": "When the schedule was created.",
-                      "type": "string",
-                      "format": "date-time",
-                      "x-order": 12
-                    },
-                    "updated_at": {
-                      "description": "When the schedule was last changed.",
-                      "type": "string",
-                      "format": "date-time",
-                      "x-order": 13
+                      }
                     }
-                  },
-                  "x-order": 0
+                  }
                 }
               }
             }
@@ -3726,17 +3675,6 @@
                         "type": "string",
                         "x-order": 1
                       },
-                      "technology": {
-                        "type": "string",
-                        "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                        "enum": [
-                          "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
-                          "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
-                          "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
-                          "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
-                        ],
-                        "x-order": 2
-                      },
                       "node_name": {
                         "description": "Name of the node the service runs on.",
                         "type": "string",
@@ -3751,6 +3689,16 @@
                         "description": "Cluster of the service.",
                         "type": "string",
                         "x-order": 5
+                      },
+                      "technology": {
+                        "type": "string",
+                        "default": "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                        "enum": [
+                          "ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED",
+                          "ADVISOR_CHECK_TECHNOLOGY_MYSQL",
+                          "ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL",
+                          "ADVISOR_CHECK_TECHNOLOGY_MONGODB"
+                        ]
                       }
                     }
                   },

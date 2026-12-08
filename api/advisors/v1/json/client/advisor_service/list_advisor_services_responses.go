@@ -535,10 +535,6 @@ type ListAdvisorServicesOKBodyServicesItems0 struct {
 	// Name of the service.
 	ServiceName string `json:"service_name,omitempty"`
 
-	// technology
-	// Enum: ["ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED","ADVISOR_CHECK_TECHNOLOGY_MYSQL","ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL","ADVISOR_CHECK_TECHNOLOGY_MONGODB"]
-	Technology *string `json:"technology,omitempty"`
-
 	// Name of the node the service runs on.
 	NodeName string `json:"node_name,omitempty"`
 
@@ -547,6 +543,10 @@ type ListAdvisorServicesOKBodyServicesItems0 struct {
 
 	// Cluster of the service.
 	Cluster string `json:"cluster,omitempty"`
+
+	// technology
+	// Enum: ["ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED","ADVISOR_CHECK_TECHNOLOGY_MYSQL","ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL","ADVISOR_CHECK_TECHNOLOGY_MONGODB"]
+	Technology *string `json:"technology,omitempty"`
 }
 
 // Validate validates this list advisor services OK body services items0

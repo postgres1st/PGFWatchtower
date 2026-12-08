@@ -208,6 +208,12 @@ type UpdateAdvisorScheduleBody struct {
 	// IDs of the services to run the checks against; empty means all services, including ones added later.
 	ServiceIds []string `json:"service_ids"`
 
+	// Recipients of the CUSTOM email mode, at most 20; ignored in the other modes.
+	EmailAddresses []string `json:"email_addresses"`
+
+	// Severities of the emailed findings; empty means the default severities from the Advisor settings. Ignored in the OFF mode.
+	EmailSeverities []*string `json:"email_severities"`
+
 	// AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.
 	//
 	//  - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.
@@ -215,29 +221,62 @@ type UpdateAdvisorScheduleBody struct {
 	//  - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.
 	// Enum: ["ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED","ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS","ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM","ADVISOR_SCHEDULE_EMAIL_MODE_OFF"]
 	EmailMode *string `json:"email_mode,omitempty"`
-
-	// Recipients of the CUSTOM email mode, at most 20; ignored in the other modes.
-	EmailAddresses []string `json:"email_addresses"`
-
-	// Severities of the emailed findings; empty means the default severities from the Advisor settings. Ignored in the OFF mode.
-	EmailSeverities []*string `json:"email_severities"`
 }
 
 // Validate validates this update advisor schedule body
 func (o *UpdateAdvisorScheduleBody) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateEmailMode(formats); err != nil {
+	if err := o.validateEmailSeverities(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateEmailSeverities(formats); err != nil {
+	if err := o.validateEmailMode(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+var updateAdvisorScheduleBodyEmailSeveritiesItemsEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateAdvisorScheduleBodyEmailSeveritiesItemsEnum = append(updateAdvisorScheduleBodyEmailSeveritiesItemsEnum, v)
+	}
+}
+
+func (o *UpdateAdvisorScheduleBody) validateEmailSeveritiesItemsEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateAdvisorScheduleBodyEmailSeveritiesItemsEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *UpdateAdvisorScheduleBody) validateEmailSeverities(formats strfmt.Registry) error {
+	if swag.IsZero(o.EmailSeverities) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(o.EmailSeverities); i++ {
+		if swag.IsZero(o.EmailSeverities[i]) { // not required
+			continue
+		}
+
+		// value enum
+		if err := o.validateEmailSeveritiesItemsEnum("body"+"."+"email_severities"+"."+strconv.Itoa(i), "body", *o.EmailSeverities[i]); err != nil {
+			return err
+		}
+
+	}
+
 	return nil
 }
 
@@ -284,45 +323,6 @@ func (o *UpdateAdvisorScheduleBody) validateEmailMode(formats strfmt.Registry) e
 	// value enum
 	if err := o.validateEmailModeEnum("body"+"."+"email_mode", "body", *o.EmailMode); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-var updateAdvisorScheduleBodyEmailSeveritiesItemsEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		updateAdvisorScheduleBodyEmailSeveritiesItemsEnum = append(updateAdvisorScheduleBodyEmailSeveritiesItemsEnum, v)
-	}
-}
-
-func (o *UpdateAdvisorScheduleBody) validateEmailSeveritiesItemsEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, updateAdvisorScheduleBodyEmailSeveritiesItemsEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *UpdateAdvisorScheduleBody) validateEmailSeverities(formats strfmt.Registry) error {
-	if swag.IsZero(o.EmailSeverities) { // not required
-		return nil
-	}
-
-	for i := 0; i < len(o.EmailSeverities); i++ {
-		if swag.IsZero(o.EmailSeverities[i]) { // not required
-			continue
-		}
-
-		// value enum
-		if err := o.validateEmailSeveritiesItemsEnum("body"+"."+"email_severities"+"."+strconv.Itoa(i), "body", *o.EmailSeverities[i]); err != nil {
-			return err
-		}
-
 	}
 
 	return nil
@@ -707,14 +707,6 @@ type UpdateAdvisorScheduleOKBodySchedule struct {
 	// IDs of the services to run the checks against; empty means all services, including ones added later.
 	ServiceIds []string `json:"service_ids"`
 
-	// AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.
-	//
-	//  - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.
-	//  - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.
-	//  - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.
-	// Enum: ["ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED","ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS","ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM","ADVISOR_SCHEDULE_EMAIL_MODE_OFF"]
-	EmailMode *string `json:"email_mode,omitempty"`
-
 	// Recipients of the CUSTOM email mode.
 	EmailAddresses []string `json:"email_addresses"`
 
@@ -733,6 +725,14 @@ type UpdateAdvisorScheduleOKBodySchedule struct {
 	// Format: date-time
 	UpdatedAt strfmt.DateTime `json:"updated_at,omitempty"`
 
+	// AdvisorScheduleEmailMode selects who the runs of an Advisor schedule are emailed to.
+	//
+	//  - ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS: Email the default recipients from the Advisor settings.
+	//  - ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM: Email the schedule's own recipients.
+	//  - ADVISOR_SCHEDULE_EMAIL_MODE_OFF: Send no email.
+	// Enum: ["ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED","ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS","ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM","ADVISOR_SCHEDULE_EMAIL_MODE_OFF"]
+	EmailMode *string `json:"email_mode,omitempty"`
+
 	// last run
 	LastRun *UpdateAdvisorScheduleOKBodyScheduleLastRun `json:"last_run,omitempty"`
 }
@@ -740,10 +740,6 @@ type UpdateAdvisorScheduleOKBodySchedule struct {
 // Validate validates this update advisor schedule OK body schedule
 func (o *UpdateAdvisorScheduleOKBodySchedule) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateEmailMode(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateEmailSeverities(formats); err != nil {
 		res = append(res, err)
@@ -761,6 +757,10 @@ func (o *UpdateAdvisorScheduleOKBodySchedule) Validate(formats strfmt.Registry) 
 		res = append(res, err)
 	}
 
+	if err := o.validateEmailMode(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := o.validateLastRun(formats); err != nil {
 		res = append(res, err)
 	}
@@ -768,54 +768,6 @@ func (o *UpdateAdvisorScheduleOKBodySchedule) Validate(formats strfmt.Registry) 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var updateAdvisorScheduleOkBodyScheduleTypeEmailModePropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED","ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS","ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM","ADVISOR_SCHEDULE_EMAIL_MODE_OFF"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		updateAdvisorScheduleOkBodyScheduleTypeEmailModePropEnum = append(updateAdvisorScheduleOkBodyScheduleTypeEmailModePropEnum, v)
-	}
-}
-
-const (
-
-	// UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODEUNSPECIFIED captures enum value "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED"
-	UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODEUNSPECIFIED string = "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED"
-
-	// UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODESETTINGS captures enum value "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS"
-	UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODESETTINGS string = "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS"
-
-	// UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODECUSTOM captures enum value "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM"
-	UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODECUSTOM string = "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM"
-
-	// UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODEOFF captures enum value "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
-	UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODEOFF string = "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
-)
-
-// prop value enum
-func (o *UpdateAdvisorScheduleOKBodySchedule) validateEmailModeEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, updateAdvisorScheduleOkBodyScheduleTypeEmailModePropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *UpdateAdvisorScheduleOKBodySchedule) validateEmailMode(formats strfmt.Registry) error {
-	if swag.IsZero(o.EmailMode) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateEmailModeEnum("updateAdvisorScheduleOk"+"."+"schedule"+"."+"email_mode", "body", *o.EmailMode); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -888,6 +840,54 @@ func (o *UpdateAdvisorScheduleOKBodySchedule) validateUpdatedAt(formats strfmt.R
 	}
 
 	if err := validate.FormatOf("updateAdvisorScheduleOk"+"."+"schedule"+"."+"updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var updateAdvisorScheduleOkBodyScheduleTypeEmailModePropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED","ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS","ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM","ADVISOR_SCHEDULE_EMAIL_MODE_OFF"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateAdvisorScheduleOkBodyScheduleTypeEmailModePropEnum = append(updateAdvisorScheduleOkBodyScheduleTypeEmailModePropEnum, v)
+	}
+}
+
+const (
+
+	// UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODEUNSPECIFIED captures enum value "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED"
+	UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODEUNSPECIFIED string = "ADVISOR_SCHEDULE_EMAIL_MODE_UNSPECIFIED"
+
+	// UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODESETTINGS captures enum value "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS"
+	UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODESETTINGS string = "ADVISOR_SCHEDULE_EMAIL_MODE_SETTINGS"
+
+	// UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODECUSTOM captures enum value "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM"
+	UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODECUSTOM string = "ADVISOR_SCHEDULE_EMAIL_MODE_CUSTOM"
+
+	// UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODEOFF captures enum value "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
+	UpdateAdvisorScheduleOKBodyScheduleEmailModeADVISORSCHEDULEEMAILMODEOFF string = "ADVISOR_SCHEDULE_EMAIL_MODE_OFF"
+)
+
+// prop value enum
+func (o *UpdateAdvisorScheduleOKBodySchedule) validateEmailModeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateAdvisorScheduleOkBodyScheduleTypeEmailModePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *UpdateAdvisorScheduleOKBodySchedule) validateEmailMode(formats strfmt.Registry) error {
+	if swag.IsZero(o.EmailMode) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateEmailModeEnum("updateAdvisorScheduleOk"+"."+"schedule"+"."+"email_mode", "body", *o.EmailMode); err != nil {
 		return err
 	}
 
@@ -982,13 +982,6 @@ type UpdateAdvisorScheduleOKBodyScheduleLastRun struct {
 	// ID shared by every insight the run produced.
 	ID string `json:"id,omitempty"`
 
-	// AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.
-	//
-	//  - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.
-	//  - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.
-	// Enum: ["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]
-	TriggeredBy *string `json:"triggered_by,omitempty"`
-
 	// When the run began.
 	// Format: date-time
 	StartedAt strfmt.DateTime `json:"started_at,omitempty"`
@@ -1013,16 +1006,6 @@ type UpdateAdvisorScheduleOKBodyScheduleLastRun struct {
 	// than a map so severity stays a typed enum instead of a free-form key.
 	SeverityCounts []*UpdateAdvisorScheduleOKBodyScheduleLastRunSeverityCountsItems0 `json:"severity_counts"`
 
-	// AdvisorRunStatus is the state of an Advisor run.
-	//
-	//  - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.
-	//  - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.
-	//  - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.
-	//  - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.
-	//  - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.
-	// Enum: ["ADVISOR_RUN_STATUS_UNSPECIFIED","ADVISOR_RUN_STATUS_QUEUED","ADVISOR_RUN_STATUS_RUNNING","ADVISOR_RUN_STATUS_COMPLETED","ADVISOR_RUN_STATUS_INTERRUPTED","ADVISOR_RUN_STATUS_ABORTED"]
-	Status *string `json:"status,omitempty"`
-
 	// Number of distinct checks the run planned to execute; zero while it is queued.
 	PlannedChecksCount int32 `json:"planned_checks_count,omitempty"`
 
@@ -1046,6 +1029,23 @@ type UpdateAdvisorScheduleOKBodyScheduleLastRun struct {
 	// Format: date-time
 	ScheduledFor strfmt.DateTime `json:"scheduled_for,omitempty"`
 
+	// AdvisorRunStatus is the state of an Advisor run.
+	//
+	//  - ADVISOR_RUN_STATUS_QUEUED: The run was requested and waits for the leader to start it.
+	//  - ADVISOR_RUN_STATUS_RUNNING: The run is executing checks.
+	//  - ADVISOR_RUN_STATUS_COMPLETED: The run finished normally.
+	//  - ADVISOR_RUN_STATUS_INTERRUPTED: PMM restarted before the run finished; the insights it saved are kept.
+	//  - ADVISOR_RUN_STATUS_ABORTED: The run stopped before running any check.
+	// Enum: ["ADVISOR_RUN_STATUS_UNSPECIFIED","ADVISOR_RUN_STATUS_QUEUED","ADVISOR_RUN_STATUS_RUNNING","ADVISOR_RUN_STATUS_COMPLETED","ADVISOR_RUN_STATUS_INTERRUPTED","ADVISOR_RUN_STATUS_ABORTED"]
+	Status *string `json:"status,omitempty"`
+
+	// AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.
+	//
+	//  - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.
+	//  - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.
+	// Enum: ["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]
+	TriggeredBy *string `json:"triggered_by,omitempty"`
+
 	// waited for run
 	WaitedForRun *UpdateAdvisorScheduleOKBodyScheduleLastRunWaitedForRun `json:"waited_for_run,omitempty"`
 }
@@ -1053,10 +1053,6 @@ type UpdateAdvisorScheduleOKBodyScheduleLastRun struct {
 // Validate validates this update advisor schedule OK body schedule last run
 func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateTriggeredBy(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateStartedAt(formats); err != nil {
 		res = append(res, err)
@@ -1070,11 +1066,15 @@ func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) Validate(formats strfmt.Reg
 		res = append(res, err)
 	}
 
+	if err := o.validateScheduledFor(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := o.validateStatus(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateScheduledFor(formats); err != nil {
+	if err := o.validateTriggeredBy(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -1085,51 +1085,6 @@ func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) Validate(formats strfmt.Reg
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var updateAdvisorScheduleOkBodyScheduleLastRunTypeTriggeredByPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		updateAdvisorScheduleOkBodyScheduleLastRunTypeTriggeredByPropEnum = append(updateAdvisorScheduleOkBodyScheduleLastRunTypeTriggeredByPropEnum, v)
-	}
-}
-
-const (
-
-	// UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYUNSPECIFIED captures enum value "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED"
-	UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYUNSPECIFIED string = "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED"
-
-	// UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYUSER captures enum value "ADVISOR_CHECK_TRIGGERED_BY_USER"
-	UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYUSER string = "ADVISOR_CHECK_TRIGGERED_BY_USER"
-
-	// UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYSCHEDULER captures enum value "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-	UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYSCHEDULER string = "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
-)
-
-// prop value enum
-func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) validateTriggeredByEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, updateAdvisorScheduleOkBodyScheduleLastRunTypeTriggeredByPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) validateTriggeredBy(formats strfmt.Registry) error {
-	if swag.IsZero(o.TriggeredBy) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateTriggeredByEnum("updateAdvisorScheduleOk"+"."+"schedule"+"."+"last_run"+"."+"triggered_by", "body", *o.TriggeredBy); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -1182,6 +1137,18 @@ func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) validateSeverityCounts(form
 			}
 		}
 
+	}
+
+	return nil
+}
+
+func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) validateScheduledFor(formats strfmt.Registry) error {
+	if swag.IsZero(o.ScheduledFor) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("updateAdvisorScheduleOk"+"."+"schedule"+"."+"last_run"+"."+"scheduled_for", "body", "date-time", o.ScheduledFor.String(), formats); err != nil {
+		return err
 	}
 
 	return nil
@@ -1241,12 +1208,45 @@ func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) validateStatus(formats strf
 	return nil
 }
 
-func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) validateScheduledFor(formats strfmt.Registry) error {
-	if swag.IsZero(o.ScheduledFor) { // not required
+var updateAdvisorScheduleOkBodyScheduleLastRunTypeTriggeredByPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateAdvisorScheduleOkBodyScheduleLastRunTypeTriggeredByPropEnum = append(updateAdvisorScheduleOkBodyScheduleLastRunTypeTriggeredByPropEnum, v)
+	}
+}
+
+const (
+
+	// UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYUNSPECIFIED captures enum value "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED"
+	UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYUNSPECIFIED string = "ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED"
+
+	// UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYUSER captures enum value "ADVISOR_CHECK_TRIGGERED_BY_USER"
+	UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYUSER string = "ADVISOR_CHECK_TRIGGERED_BY_USER"
+
+	// UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYSCHEDULER captures enum value "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+	UpdateAdvisorScheduleOKBodyScheduleLastRunTriggeredByADVISORCHECKTRIGGEREDBYSCHEDULER string = "ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"
+)
+
+// prop value enum
+func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) validateTriggeredByEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateAdvisorScheduleOkBodyScheduleLastRunTypeTriggeredByPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *UpdateAdvisorScheduleOKBodyScheduleLastRun) validateTriggeredBy(formats strfmt.Registry) error {
+	if swag.IsZero(o.TriggeredBy) { // not required
 		return nil
 	}
 
-	if err := validate.FormatOf("updateAdvisorScheduleOk"+"."+"schedule"+"."+"last_run"+"."+"scheduled_for", "body", "date-time", o.ScheduledFor.String(), formats); err != nil {
+	// value enum
+	if err := o.validateTriggeredByEnum("updateAdvisorScheduleOk"+"."+"schedule"+"."+"last_run"+"."+"triggered_by", "body", *o.TriggeredBy); err != nil {
 		return err
 	}
 
@@ -1367,12 +1367,12 @@ UpdateAdvisorScheduleOKBodyScheduleLastRunSeverityCountsItems0 SeverityCount is 
 swagger:model UpdateAdvisorScheduleOKBodyScheduleLastRunSeverityCountsItems0
 */
 type UpdateAdvisorScheduleOKBodyScheduleLastRunSeverityCountsItems0 struct {
+	// count
+	Count int32 `json:"count,omitempty"`
+
 	// Severity represents severity level of the check result or alert.
 	// Enum: ["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]
 	Severity *string `json:"severity,omitempty"`
-
-	// count
-	Count int32 `json:"count,omitempty"`
 }
 
 // Validate validates this update advisor schedule OK body schedule last run severity counts items0
@@ -1483,36 +1483,48 @@ type UpdateAdvisorScheduleOKBodyScheduleLastRunWaitedForRun struct {
 	// ID of the run.
 	RunID string `json:"run_id,omitempty"`
 
-	// AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.
-	//
-	//  - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.
-	//  - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.
-	// Enum: ["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]
-	TriggeredBy *string `json:"triggered_by,omitempty"`
-
 	// Name of the schedule the run belongs to; empty for runs not tied to a schedule.
 	ScheduleName string `json:"schedule_name,omitempty"`
 
 	// When the run began.
 	// Format: date-time
 	StartedAt strfmt.DateTime `json:"started_at,omitempty"`
+
+	// AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.
+	//
+	//  - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.
+	//  - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.
+	// Enum: ["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]
+	TriggeredBy *string `json:"triggered_by,omitempty"`
 }
 
 // Validate validates this update advisor schedule OK body schedule last run waited for run
 func (o *UpdateAdvisorScheduleOKBodyScheduleLastRunWaitedForRun) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateTriggeredBy(formats); err != nil {
+	if err := o.validateStartedAt(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateStartedAt(formats); err != nil {
+	if err := o.validateTriggeredBy(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *UpdateAdvisorScheduleOKBodyScheduleLastRunWaitedForRun) validateStartedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.StartedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("updateAdvisorScheduleOk"+"."+"schedule"+"."+"last_run"+"."+"waited_for_run"+"."+"started_at", "body", "date-time", o.StartedAt.String(), formats); err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -1555,18 +1567,6 @@ func (o *UpdateAdvisorScheduleOKBodyScheduleLastRunWaitedForRun) validateTrigger
 
 	// value enum
 	if err := o.validateTriggeredByEnum("updateAdvisorScheduleOk"+"."+"schedule"+"."+"last_run"+"."+"waited_for_run"+"."+"triggered_by", "body", *o.TriggeredBy); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *UpdateAdvisorScheduleOKBodyScheduleLastRunWaitedForRun) validateStartedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.StartedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("updateAdvisorScheduleOk"+"."+"schedule"+"."+"last_run"+"."+"waited_for_run"+"."+"started_at", "body", "date-time", o.StartedAt.String(), formats); err != nil {
 		return err
 	}
 

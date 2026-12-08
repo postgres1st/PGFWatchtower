@@ -208,7 +208,7 @@ type ChangeSettingsBody struct {
 	// Enable Alerting.
 	EnableAlerting *bool `json:"enable_alerting,omitempty"`
 
-	// PMM Server public address.
+	// Postgres1st WatchTower Server public address.
 	PMMPublicAddress *string `json:"pmm_public_address,omitempty"`
 
 	// Enable Azure Discover.
@@ -223,7 +223,7 @@ type ChangeSettingsBody struct {
 	// Enable Query Analytics for PMM's internal PG database.
 	EnableInternalPgQAN *bool `json:"enable_internal_pg_qan,omitempty"`
 
-	// Enable Operations for MongoDB.
+	// Enable OpenManager.
 	EnableOM *bool `json:"enable_om,omitempty"`
 
 	// A number of full days for Advisor check results history retention, i.e. a multiple of 24h: 2592000s, 43200m, 720h.
@@ -987,7 +987,7 @@ func (o *ChangeSettingsOKBody) UnmarshalBinary(b []byte) error {
 }
 
 /*
-ChangeSettingsOKBodySettings Settings represents PMM Server settings.
+ChangeSettingsOKBodySettings Settings represents Postgres1st WatchTower Server settings.
 swagger:model ChangeSettingsOKBodySettings
 */
 type ChangeSettingsOKBodySettings struct {
@@ -1015,7 +1015,7 @@ type ChangeSettingsOKBodySettings struct {
 	// True if Alerting is enabled.
 	AlertingEnabled bool `json:"alerting_enabled,omitempty"`
 
-	// PMM Server public address.
+	// Postgres1st WatchTower Server public address.
 	PMMPublicAddress string `json:"pmm_public_address,omitempty"`
 
 	// True if Backup Management is enabled.
@@ -1043,7 +1043,7 @@ type ChangeSettingsOKBodySettings struct {
 	// Server process was started, and cannot be changed through ChangeSettings.
 	ExtensionsEnabled bool `json:"extensions_enabled,omitempty"`
 
-	// True if Operations for MongoDB is enabled.
+	// True if OpenManager is enabled.
 	OMEnabled bool `json:"om_enabled,omitempty"`
 
 	// True if Advisor email notifications are enabled.
@@ -1057,6 +1057,10 @@ type ChangeSettingsOKBodySettings struct {
 
 	// Advisor check results history retention.
 	AdvisorHistoryRetention string `json:"advisor_history_retention,omitempty"`
+
+	// Database service types this deployment accepts, as lowercase model identifiers
+	// (e.g. "postgresql"). Clients use it to hide unsupported types.
+	SupportedServiceTypes []string `json:"supported_service_types"`
 
 	// metrics resolutions
 	MetricsResolutions *ChangeSettingsOKBodySettingsMetricsResolutions `json:"metrics_resolutions,omitempty"`

@@ -784,6 +784,14 @@ type GetTopologyOKBodyEnvironmentsItems0ClustersItems0 struct {
 	// same id -- clients must not parse it or assume a derivation.
 	ID string `json:"id,omitempty"`
 
+	// ClusterHealth is a reserved verdict slot, not yet computed by anything.
+	//
+	// UNSPECIFIED is the only value that exists today. It is declared now, alongside the
+	// applyHealth seam in the collector, so a rollup status has a field to land in without a
+	// later schema change -- see the om package's health-pipeline comment.
+	// Enum: ["CLUSTER_HEALTH_UNSPECIFIED"]
+	Health *string `json:"health,omitempty"`
+
 	// ClusterType is the shape buildDocument inferred for one grouped service inventory.
 	//
 	// Inferred, not reconstructed: this package groups services by label and infers a shape
@@ -796,14 +804,6 @@ type GetTopologyOKBodyEnvironmentsItems0ClustersItems0 struct {
 	//  - CLUSTER_TYPE_STANDALONE: Neither: services grouped under one label with no replica-set identity at all.
 	// Enum: ["CLUSTER_TYPE_UNSPECIFIED","CLUSTER_TYPE_REPLICA_SET","CLUSTER_TYPE_SHARDED","CLUSTER_TYPE_STANDALONE"]
 	Type *string `json:"type,omitempty"`
-
-	// ClusterHealth is a reserved verdict slot, not yet computed by anything.
-	//
-	// UNSPECIFIED is the only value that exists today. It is declared now, alongside the
-	// applyHealth seam in the collector, so a rollup status has a field to land in without a
-	// later schema change -- see the om package's health-pipeline comment.
-	// Enum: ["CLUSTER_HEALTH_UNSPECIFIED"]
-	Health *string `json:"health,omitempty"`
 }
 
 // Validate validates this get topology OK body environments items0 clusters items0
@@ -814,11 +814,11 @@ func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0) Validate(formats str
 		res = append(res, err)
 	}
 
-	if err := o.validateType(formats); err != nil {
+	if err := o.validateHealth(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateHealth(formats); err != nil {
+	if err := o.validateType(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -853,6 +853,45 @@ func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0) validateServices(for
 			}
 		}
 
+	}
+
+	return nil
+}
+
+var getTopologyOkBodyEnvironmentsItems0ClustersItems0TypeHealthPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["CLUSTER_HEALTH_UNSPECIFIED"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		getTopologyOkBodyEnvironmentsItems0ClustersItems0TypeHealthPropEnum = append(getTopologyOkBodyEnvironmentsItems0ClustersItems0TypeHealthPropEnum, v)
+	}
+}
+
+const (
+
+	// GetTopologyOKBodyEnvironmentsItems0ClustersItems0HealthCLUSTERHEALTHUNSPECIFIED captures enum value "CLUSTER_HEALTH_UNSPECIFIED"
+	GetTopologyOKBodyEnvironmentsItems0ClustersItems0HealthCLUSTERHEALTHUNSPECIFIED string = "CLUSTER_HEALTH_UNSPECIFIED"
+)
+
+// prop value enum
+func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0) validateHealthEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, getTopologyOkBodyEnvironmentsItems0ClustersItems0TypeHealthPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0) validateHealth(formats strfmt.Registry) error {
+	if swag.IsZero(o.Health) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateHealthEnum("health", "body", *o.Health); err != nil {
+		return err
 	}
 
 	return nil
@@ -900,45 +939,6 @@ func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0) validateType(formats
 
 	// value enum
 	if err := o.validateTypeEnum("type", "body", *o.Type); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-var getTopologyOkBodyEnvironmentsItems0ClustersItems0TypeHealthPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["CLUSTER_HEALTH_UNSPECIFIED"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		getTopologyOkBodyEnvironmentsItems0ClustersItems0TypeHealthPropEnum = append(getTopologyOkBodyEnvironmentsItems0ClustersItems0TypeHealthPropEnum, v)
-	}
-}
-
-const (
-
-	// GetTopologyOKBodyEnvironmentsItems0ClustersItems0HealthCLUSTERHEALTHUNSPECIFIED captures enum value "CLUSTER_HEALTH_UNSPECIFIED"
-	GetTopologyOKBodyEnvironmentsItems0ClustersItems0HealthCLUSTERHEALTHUNSPECIFIED string = "CLUSTER_HEALTH_UNSPECIFIED"
-)
-
-// prop value enum
-func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0) validateHealthEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, getTopologyOkBodyEnvironmentsItems0ClustersItems0TypeHealthPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0) validateHealth(formats strfmt.Registry) error {
-	if swag.IsZero(o.Health) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateHealthEnum("health", "body", *o.Health); err != nil {
 		return err
 	}
 
@@ -1052,34 +1052,11 @@ type GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0 struct {
 	// PRIMARY, SECONDARY or ARBITER, or unset where there is no replica-set state.
 	State *string `json:"state,omitempty"`
 
-	// ServiceStatus is whether the exporter reached a service.
-	//
-	// Two values and no third: this is the exporter's reachability, not the server's health.
-	// "we did not look" is UNSPECIFIED, which the collector never emits.
-	//
-	//  - SERVICE_STATUS_UP: The exporter reached the service.
-	//  - SERVICE_STATUS_DOWN: It did not.
-	// Enum: ["SERVICE_STATUS_UNSPECIFIED","SERVICE_STATUS_UP","SERVICE_STATUS_DOWN"]
-	Status *string `json:"status,omitempty"`
-
 	// CPU percentage, or -1 when not measured.
 	CPUUsagePercent float64 `json:"cpu_usage_percent,omitempty"`
 
 	// Percentage of free connections, or -1 when not measured.
 	ConnectionsFreePercent float64 `json:"connections_free_percent,omitempty"`
-
-	// ProcessRole is what a mongod or mongos is doing in the deployment.
-	//
-	// Not the same axis as replica-set state: a SHARDSVR can be PRIMARY or SECONDARY. This
-	// is the role the process was started in, which is a property of the deployment's shape.
-	//
-	//  - PROCESS_ROLE_MONGOD: A standalone or replica-set member with no sharding role.
-	//  - PROCESS_ROLE_MONGOS: A router.
-	//  - PROCESS_ROLE_CONFIGSVR: A config-server member.
-	//  - PROCESS_ROLE_SHARDSVR: A shard member.
-	//  - PROCESS_ROLE_ARBITER: An arbiter, in a shard or a plain replica set: it votes but holds no data.
-	// Enum: ["PROCESS_ROLE_UNSPECIFIED","PROCESS_ROLE_MONGOD","PROCESS_ROLE_MONGOS","PROCESS_ROLE_CONFIGSVR","PROCESS_ROLE_SHARDSVR","PROCESS_ROLE_ARBITER"]
-	ProcessRole *string `json:"process_role,omitempty"`
 
 	// Seconds this member trails the primary; unset where there is no primary to trail.
 	ReplicationLagSeconds *float64 `json:"replication_lag_seconds,omitempty"`
@@ -1114,19 +1091,34 @@ type GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0 struct {
 	// service that was not up at any point in those 24 hours.
 	// Format: date-time
 	LastUpAt *strfmt.DateTime `json:"last_up_at,omitempty"`
+
+	// ProcessRole is what a mongod or mongos is doing in the deployment.
+	//
+	// Not the same axis as replica-set state: a SHARDSVR can be PRIMARY or SECONDARY. This
+	// is the role the process was started in, which is a property of the deployment's shape.
+	//
+	//  - PROCESS_ROLE_MONGOD: A standalone or replica-set member with no sharding role.
+	//  - PROCESS_ROLE_MONGOS: A router.
+	//  - PROCESS_ROLE_CONFIGSVR: A config-server member.
+	//  - PROCESS_ROLE_SHARDSVR: A shard member.
+	//  - PROCESS_ROLE_ARBITER: An arbiter, in a shard or a plain replica set: it votes but holds no data.
+	// Enum: ["PROCESS_ROLE_UNSPECIFIED","PROCESS_ROLE_MONGOD","PROCESS_ROLE_MONGOS","PROCESS_ROLE_CONFIGSVR","PROCESS_ROLE_SHARDSVR","PROCESS_ROLE_ARBITER"]
+	ProcessRole *string `json:"process_role,omitempty"`
+
+	// ServiceStatus is whether the exporter reached a service.
+	//
+	// Two values and no third: this is the exporter's reachability, not the server's health.
+	// "we did not look" is UNSPECIFIED, which the collector never emits.
+	//
+	//  - SERVICE_STATUS_UP: The exporter reached the service.
+	//  - SERVICE_STATUS_DOWN: It did not.
+	// Enum: ["SERVICE_STATUS_UNSPECIFIED","SERVICE_STATUS_UP","SERVICE_STATUS_DOWN"]
+	Status *string `json:"status,omitempty"`
 }
 
 // Validate validates this get topology OK body environments items0 clusters items0 services items0
 func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateStatus(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateProcessRole(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateObservedAt(formats); err != nil {
 		res = append(res, err)
@@ -1136,51 +1128,38 @@ func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) Valida
 		res = append(res, err)
 	}
 
+	if err := o.validateProcessRole(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateStatus(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
 	return nil
 }
 
-var getTopologyOkBodyEnvironmentsItems0ClustersItems0ServicesItems0TypeStatusPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["SERVICE_STATUS_UNSPECIFIED","SERVICE_STATUS_UP","SERVICE_STATUS_DOWN"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		getTopologyOkBodyEnvironmentsItems0ClustersItems0ServicesItems0TypeStatusPropEnum = append(getTopologyOkBodyEnvironmentsItems0ClustersItems0ServicesItems0TypeStatusPropEnum, v)
-	}
-}
-
-const (
-
-	// GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSUNSPECIFIED captures enum value "SERVICE_STATUS_UNSPECIFIED"
-	GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSUNSPECIFIED string = "SERVICE_STATUS_UNSPECIFIED"
-
-	// GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSUP captures enum value "SERVICE_STATUS_UP"
-	GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSUP string = "SERVICE_STATUS_UP"
-
-	// GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSDOWN captures enum value "SERVICE_STATUS_DOWN"
-	GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSDOWN string = "SERVICE_STATUS_DOWN"
-)
-
-// prop value enum
-func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) validateStatusEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, getTopologyOkBodyEnvironmentsItems0ClustersItems0ServicesItems0TypeStatusPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) validateStatus(formats strfmt.Registry) error {
-	if swag.IsZero(o.Status) { // not required
+func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) validateObservedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.ObservedAt) { // not required
 		return nil
 	}
 
-	// value enum
-	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
+	if err := validate.FormatOf("observed_at", "body", "date-time", o.ObservedAt.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) validateLastUpAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.LastUpAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("last_up_at", "body", "date-time", o.LastUpAt.String(), formats); err != nil {
 		return err
 	}
 
@@ -1241,24 +1220,45 @@ func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) valida
 	return nil
 }
 
-func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) validateObservedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.ObservedAt) { // not required
-		return nil
-	}
+var getTopologyOkBodyEnvironmentsItems0ClustersItems0ServicesItems0TypeStatusPropEnum []any
 
-	if err := validate.FormatOf("observed_at", "body", "date-time", o.ObservedAt.String(), formats); err != nil {
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["SERVICE_STATUS_UNSPECIFIED","SERVICE_STATUS_UP","SERVICE_STATUS_DOWN"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		getTopologyOkBodyEnvironmentsItems0ClustersItems0ServicesItems0TypeStatusPropEnum = append(getTopologyOkBodyEnvironmentsItems0ClustersItems0ServicesItems0TypeStatusPropEnum, v)
+	}
+}
+
+const (
+
+	// GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSUNSPECIFIED captures enum value "SERVICE_STATUS_UNSPECIFIED"
+	GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSUNSPECIFIED string = "SERVICE_STATUS_UNSPECIFIED"
+
+	// GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSUP captures enum value "SERVICE_STATUS_UP"
+	GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSUP string = "SERVICE_STATUS_UP"
+
+	// GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSDOWN captures enum value "SERVICE_STATUS_DOWN"
+	GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0StatusSERVICESTATUSDOWN string = "SERVICE_STATUS_DOWN"
+)
+
+// prop value enum
+func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) validateStatusEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, getTopologyOkBodyEnvironmentsItems0ClustersItems0ServicesItems0TypeStatusPropEnum, true); err != nil {
 		return err
 	}
-
 	return nil
 }
 
-func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) validateLastUpAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.LastUpAt) { // not required
+func (o *GetTopologyOKBodyEnvironmentsItems0ClustersItems0ServicesItems0) validateStatus(formats strfmt.Registry) error {
+	if swag.IsZero(o.Status) { // not required
 		return nil
 	}
 
-	if err := validate.FormatOf("last_up_at", "body", "date-time", o.LastUpAt.String(), formats); err != nil {
+	// value enum
+	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
 		return err
 	}
 

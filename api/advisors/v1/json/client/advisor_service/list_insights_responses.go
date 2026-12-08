@@ -571,16 +571,6 @@ type ListInsightsOKBodyResultsItems0 struct {
 	// Replication set of the monitored service on which the check ran.
 	ReplicationSet string `json:"replication_set,omitempty"`
 
-	// AdvisorCheckResultStatus represents the outcome of an Advisor check run against a service.
-	//
-	//  - ADVISOR_CHECK_RESULT_STATUS_OK: The check ran and found no issue.
-	//  - ADVISOR_CHECK_RESULT_STATUS_FAILED: The check ran and detected an issue.
-	//  - ADVISOR_CHECK_RESULT_STATUS_ERROR: The check could not be executed.
-	//  - ADVISOR_CHECK_RESULT_STATUS_PENDING: The run has planned the check but not executed it yet.
-	//  - ADVISOR_CHECK_RESULT_STATUS_NOT_RUN: The run ended before executing the check.
-	// Enum: ["ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED","ADVISOR_CHECK_RESULT_STATUS_OK","ADVISOR_CHECK_RESULT_STATUS_FAILED","ADVISOR_CHECK_RESULT_STATUS_ERROR","ADVISOR_CHECK_RESULT_STATUS_PENDING","ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"]
-	Status *string `json:"status,omitempty"`
-
 	// Short human-readable summary of the result.
 	Summary string `json:"summary,omitempty"`
 
@@ -593,10 +583,6 @@ type ListInsightsOKBodyResultsItems0 struct {
 	// Output returned by the check run (finding details or execution error).
 	Outcome string `json:"outcome,omitempty"`
 
-	// Severity represents severity level of the check result or alert.
-	// Enum: ["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]
-	Severity *string `json:"severity,omitempty"`
-
 	// Result labels.
 	Labels map[string]string `json:"labels,omitempty"`
 
@@ -604,25 +590,39 @@ type ListInsightsOKBodyResultsItems0 struct {
 	// Format: date-time
 	CheckedAt strfmt.DateTime `json:"checked_at,omitempty"`
 
+	// Cloud region of the node the service runs on, empty when not applicable.
+	Region string `json:"region,omitempty"`
+
+	// Cloud availability zone of the node the service runs on, empty when not applicable.
+	Az string `json:"az,omitempty"`
+
+	// Severity represents severity level of the check result or alert.
+	// Enum: ["SEVERITY_UNSPECIFIED","SEVERITY_EMERGENCY","SEVERITY_ALERT","SEVERITY_CRITICAL","SEVERITY_ERROR","SEVERITY_WARNING","SEVERITY_NOTICE","SEVERITY_INFO","SEVERITY_DEBUG"]
+	Severity *string `json:"severity,omitempty"`
+
+	// AdvisorCheckResultStatus represents the outcome of an Advisor check run against a service.
+	//
+	//  - ADVISOR_CHECK_RESULT_STATUS_OK: The check ran and found no issue.
+	//  - ADVISOR_CHECK_RESULT_STATUS_FAILED: The check ran and detected an issue.
+	//  - ADVISOR_CHECK_RESULT_STATUS_ERROR: The check could not be executed.
+	//  - ADVISOR_CHECK_RESULT_STATUS_PENDING: The run has planned the check but not executed it yet.
+	//  - ADVISOR_CHECK_RESULT_STATUS_NOT_RUN: The run ended before executing the check.
+	// Enum: ["ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED","ADVISOR_CHECK_RESULT_STATUS_OK","ADVISOR_CHECK_RESULT_STATUS_FAILED","ADVISOR_CHECK_RESULT_STATUS_ERROR","ADVISOR_CHECK_RESULT_STATUS_PENDING","ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"]
+	Status *string `json:"status,omitempty"`
+
 	// AdvisorCheckTriggeredBy represents the actor that initiated an Advisor check run.
 	//
 	//  - ADVISOR_CHECK_TRIGGERED_BY_USER: The run was started by a user via the API or UI.
 	//  - ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER: The run was started by the built-in scheduler.
 	// Enum: ["ADVISOR_CHECK_TRIGGERED_BY_UNSPECIFIED","ADVISOR_CHECK_TRIGGERED_BY_USER","ADVISOR_CHECK_TRIGGERED_BY_SCHEDULER"]
 	TriggeredBy *string `json:"triggered_by,omitempty"`
-
-	// Cloud region of the node the service runs on, empty when not applicable.
-	Region string `json:"region,omitempty"`
-
-	// Cloud availability zone of the node the service runs on, empty when not applicable.
-	Az string `json:"az,omitempty"`
 }
 
 // Validate validates this list insights OK body results items0
 func (o *ListInsightsOKBodyResultsItems0) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateStatus(formats); err != nil {
+	if err := o.validateCheckedAt(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -630,7 +630,7 @@ func (o *ListInsightsOKBodyResultsItems0) Validate(formats strfmt.Registry) erro
 		res = append(res, err)
 	}
 
-	if err := o.validateCheckedAt(formats); err != nil {
+	if err := o.validateStatus(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -644,54 +644,12 @@ func (o *ListInsightsOKBodyResultsItems0) Validate(formats strfmt.Registry) erro
 	return nil
 }
 
-var listInsightsOkBodyResultsItems0TypeStatusPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED","ADVISOR_CHECK_RESULT_STATUS_OK","ADVISOR_CHECK_RESULT_STATUS_FAILED","ADVISOR_CHECK_RESULT_STATUS_ERROR","ADVISOR_CHECK_RESULT_STATUS_PENDING","ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		listInsightsOkBodyResultsItems0TypeStatusPropEnum = append(listInsightsOkBodyResultsItems0TypeStatusPropEnum, v)
-	}
-}
-
-const (
-
-	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSUNSPECIFIED captures enum value "ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED"
-	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSUNSPECIFIED string = "ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED"
-
-	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSOK captures enum value "ADVISOR_CHECK_RESULT_STATUS_OK"
-	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSOK string = "ADVISOR_CHECK_RESULT_STATUS_OK"
-
-	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSFAILED captures enum value "ADVISOR_CHECK_RESULT_STATUS_FAILED"
-	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSFAILED string = "ADVISOR_CHECK_RESULT_STATUS_FAILED"
-
-	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSERROR captures enum value "ADVISOR_CHECK_RESULT_STATUS_ERROR"
-	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSERROR string = "ADVISOR_CHECK_RESULT_STATUS_ERROR"
-
-	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSPENDING captures enum value "ADVISOR_CHECK_RESULT_STATUS_PENDING"
-	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSPENDING string = "ADVISOR_CHECK_RESULT_STATUS_PENDING"
-
-	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSNOTRUN captures enum value "ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"
-	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSNOTRUN string = "ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"
-)
-
-// prop value enum
-func (o *ListInsightsOKBodyResultsItems0) validateStatusEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, listInsightsOkBodyResultsItems0TypeStatusPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *ListInsightsOKBodyResultsItems0) validateStatus(formats strfmt.Registry) error {
-	if swag.IsZero(o.Status) { // not required
+func (o *ListInsightsOKBodyResultsItems0) validateCheckedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.CheckedAt) { // not required
 		return nil
 	}
 
-	// value enum
-	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
+	if err := validate.FormatOf("checked_at", "body", "date-time", o.CheckedAt.String(), formats); err != nil {
 		return err
 	}
 
@@ -761,12 +719,54 @@ func (o *ListInsightsOKBodyResultsItems0) validateSeverity(formats strfmt.Regist
 	return nil
 }
 
-func (o *ListInsightsOKBodyResultsItems0) validateCheckedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.CheckedAt) { // not required
+var listInsightsOkBodyResultsItems0TypeStatusPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED","ADVISOR_CHECK_RESULT_STATUS_OK","ADVISOR_CHECK_RESULT_STATUS_FAILED","ADVISOR_CHECK_RESULT_STATUS_ERROR","ADVISOR_CHECK_RESULT_STATUS_PENDING","ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		listInsightsOkBodyResultsItems0TypeStatusPropEnum = append(listInsightsOkBodyResultsItems0TypeStatusPropEnum, v)
+	}
+}
+
+const (
+
+	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSUNSPECIFIED captures enum value "ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED"
+	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSUNSPECIFIED string = "ADVISOR_CHECK_RESULT_STATUS_UNSPECIFIED"
+
+	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSOK captures enum value "ADVISOR_CHECK_RESULT_STATUS_OK"
+	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSOK string = "ADVISOR_CHECK_RESULT_STATUS_OK"
+
+	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSFAILED captures enum value "ADVISOR_CHECK_RESULT_STATUS_FAILED"
+	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSFAILED string = "ADVISOR_CHECK_RESULT_STATUS_FAILED"
+
+	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSERROR captures enum value "ADVISOR_CHECK_RESULT_STATUS_ERROR"
+	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSERROR string = "ADVISOR_CHECK_RESULT_STATUS_ERROR"
+
+	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSPENDING captures enum value "ADVISOR_CHECK_RESULT_STATUS_PENDING"
+	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSPENDING string = "ADVISOR_CHECK_RESULT_STATUS_PENDING"
+
+	// ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSNOTRUN captures enum value "ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"
+	ListInsightsOKBodyResultsItems0StatusADVISORCHECKRESULTSTATUSNOTRUN string = "ADVISOR_CHECK_RESULT_STATUS_NOT_RUN"
+)
+
+// prop value enum
+func (o *ListInsightsOKBodyResultsItems0) validateStatusEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, listInsightsOkBodyResultsItems0TypeStatusPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *ListInsightsOKBodyResultsItems0) validateStatus(formats strfmt.Registry) error {
+	if swag.IsZero(o.Status) { // not required
 		return nil
 	}
 
-	if err := validate.FormatOf("checked_at", "body", "date-time", o.CheckedAt.String(), formats); err != nil {
+	// value enum
+	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
 		return err
 	}
 

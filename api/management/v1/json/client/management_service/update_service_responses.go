@@ -1090,6 +1090,9 @@ type UpdateServiceOKBodyAfter struct {
 	// List of agents related to this service.
 	Agents []*UpdateServiceOKBodyAfterAgentsItems0 `json:"agents"`
 
+	// The service/database version.
+	Version string `json:"version,omitempty"`
+
 	// Service status.
 	//
 	//  - STATUS_UNSPECIFIED: In case we don't support the db vendor yet.
@@ -1098,9 +1101,6 @@ type UpdateServiceOKBodyAfter struct {
 	//  - STATUS_UNKNOWN: The service's status cannot be known (e.g. there are no metrics yet).
 	// Enum: ["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]
 	Status *string `json:"status,omitempty"`
-
-	// The service/database version.
-	Version string `json:"version,omitempty"`
 }
 
 // Validate validates this update service OK body after
@@ -1325,12 +1325,6 @@ type UpdateServiceOKBodyAfterAgentsItems0 struct {
 	// Listen port for scraping metrics.
 	ListenPort int64 `json:"listen_port,omitempty"`
 
-	// Log level for exporters
-	//
-	// - LOG_LEVEL_UNSPECIFIED: Auto
-	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
-	LogLevel *string `json:"log_level,omitempty"`
-
 	// Limit query length in QAN.
 	MaxQueryLength int32 `json:"max_query_length,omitempty"`
 
@@ -1349,7 +1343,7 @@ type UpdateServiceOKBodyAfterAgentsItems0 struct {
 	// True if password for connecting the agent to the database is set.
 	IsPasswordSet bool `json:"is_password_set,omitempty"`
 
-	// The pmm-agent identifier.
+	// The pfw-agent identifier.
 	PMMAgentID string `json:"pmm_agent_id,omitempty"`
 
 	// Path to exec process.
@@ -1409,9 +1403,6 @@ type UpdateServiceOKBodyAfterAgentsItems0 struct {
 	// True if an exporter agent is exposed on all host addresses.
 	ExposeExporter bool `json:"expose_exporter,omitempty"`
 
-	// valkey options
-	ValkeyOptions any `json:"valkey_options,omitempty"`
-
 	// Connection timeout for exporter (if set).
 	ConnectionTimeout string `json:"connection_timeout,omitempty"`
 
@@ -1424,6 +1415,12 @@ type UpdateServiceOKBodyAfterAgentsItems0 struct {
 	// azure options
 	AzureOptions *UpdateServiceOKBodyAfterAgentsItems0AzureOptions `json:"azure_options,omitempty"`
 
+	// Log level for exporters
+	//
+	// - LOG_LEVEL_UNSPECIFIED: Auto
+	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
+	LogLevel *string `json:"log_level,omitempty"`
+
 	// mongo db options
 	MongoDBOptions *UpdateServiceOKBodyAfterAgentsItems0MongoDBOptions `json:"mongo_db_options,omitempty"`
 
@@ -1435,6 +1432,9 @@ type UpdateServiceOKBodyAfterAgentsItems0 struct {
 
 	// rta options
 	RtaOptions *UpdateServiceOKBodyAfterAgentsItems0RtaOptions `json:"rta_options,omitempty"`
+
+	// valkey options
+	ValkeyOptions any `json:"valkey_options,omitempty"`
 }
 
 // Validate validates this update service OK body after agents items0
@@ -1445,15 +1445,15 @@ func (o *UpdateServiceOKBodyAfterAgentsItems0) Validate(formats strfmt.Registry)
 		res = append(res, err)
 	}
 
-	if err := o.validateLogLevel(formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := o.validateUpdatedAt(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if err := o.validateAzureOptions(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateLogLevel(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -1486,6 +1486,41 @@ func (o *UpdateServiceOKBodyAfterAgentsItems0) validateCreatedAt(formats strfmt.
 
 	if err := validate.FormatOf("created_at", "body", "date-time", o.CreatedAt.String(), formats); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (o *UpdateServiceOKBodyAfterAgentsItems0) validateUpdatedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.UpdatedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *UpdateServiceOKBodyAfterAgentsItems0) validateAzureOptions(formats strfmt.Registry) error {
+	if swag.IsZero(o.AzureOptions) { // not required
+		return nil
+	}
+
+	if o.AzureOptions != nil {
+		if err := o.AzureOptions.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("azure_options")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("azure_options")
+			}
+
+			return err
+		}
 	}
 
 	return nil
@@ -1540,41 +1575,6 @@ func (o *UpdateServiceOKBodyAfterAgentsItems0) validateLogLevel(formats strfmt.R
 	// value enum
 	if err := o.validateLogLevelEnum("log_level", "body", *o.LogLevel); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *UpdateServiceOKBodyAfterAgentsItems0) validateUpdatedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.UpdatedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *UpdateServiceOKBodyAfterAgentsItems0) validateAzureOptions(formats strfmt.Registry) error {
-	if swag.IsZero(o.AzureOptions) { // not required
-		return nil
-	}
-
-	if o.AzureOptions != nil {
-		if err := o.AzureOptions.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("azure_options")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("azure_options")
-			}
-
-			return err
-		}
 	}
 
 	return nil
@@ -2128,6 +2128,9 @@ type UpdateServiceOKBodyBefore struct {
 	// List of agents related to this service.
 	Agents []*UpdateServiceOKBodyBeforeAgentsItems0 `json:"agents"`
 
+	// The service/database version.
+	Version string `json:"version,omitempty"`
+
 	// Service status.
 	//
 	//  - STATUS_UNSPECIFIED: In case we don't support the db vendor yet.
@@ -2136,9 +2139,6 @@ type UpdateServiceOKBodyBefore struct {
 	//  - STATUS_UNKNOWN: The service's status cannot be known (e.g. there are no metrics yet).
 	// Enum: ["STATUS_UNSPECIFIED","STATUS_UP","STATUS_DOWN","STATUS_UNKNOWN"]
 	Status *string `json:"status,omitempty"`
-
-	// The service/database version.
-	Version string `json:"version,omitempty"`
 }
 
 // Validate validates this update service OK body before
@@ -2363,12 +2363,6 @@ type UpdateServiceOKBodyBeforeAgentsItems0 struct {
 	// Listen port for scraping metrics.
 	ListenPort int64 `json:"listen_port,omitempty"`
 
-	// Log level for exporters
-	//
-	// - LOG_LEVEL_UNSPECIFIED: Auto
-	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
-	LogLevel *string `json:"log_level,omitempty"`
-
 	// Limit query length in QAN.
 	MaxQueryLength int32 `json:"max_query_length,omitempty"`
 
@@ -2387,7 +2381,7 @@ type UpdateServiceOKBodyBeforeAgentsItems0 struct {
 	// True if password for connecting the agent to the database is set.
 	IsPasswordSet bool `json:"is_password_set,omitempty"`
 
-	// The pmm-agent identifier.
+	// The pfw-agent identifier.
 	PMMAgentID string `json:"pmm_agent_id,omitempty"`
 
 	// Path to exec process.
@@ -2447,9 +2441,6 @@ type UpdateServiceOKBodyBeforeAgentsItems0 struct {
 	// True if an exporter agent is exposed on all host addresses.
 	ExposeExporter bool `json:"expose_exporter,omitempty"`
 
-	// valkey options
-	ValkeyOptions any `json:"valkey_options,omitempty"`
-
 	// Connection timeout for exporter (if set).
 	ConnectionTimeout string `json:"connection_timeout,omitempty"`
 
@@ -2462,6 +2453,12 @@ type UpdateServiceOKBodyBeforeAgentsItems0 struct {
 	// azure options
 	AzureOptions *UpdateServiceOKBodyBeforeAgentsItems0AzureOptions `json:"azure_options,omitempty"`
 
+	// Log level for exporters
+	//
+	// - LOG_LEVEL_UNSPECIFIED: Auto
+	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
+	LogLevel *string `json:"log_level,omitempty"`
+
 	// mongo db options
 	MongoDBOptions *UpdateServiceOKBodyBeforeAgentsItems0MongoDBOptions `json:"mongo_db_options,omitempty"`
 
@@ -2473,6 +2470,9 @@ type UpdateServiceOKBodyBeforeAgentsItems0 struct {
 
 	// rta options
 	RtaOptions *UpdateServiceOKBodyBeforeAgentsItems0RtaOptions `json:"rta_options,omitempty"`
+
+	// valkey options
+	ValkeyOptions any `json:"valkey_options,omitempty"`
 }
 
 // Validate validates this update service OK body before agents items0
@@ -2483,15 +2483,15 @@ func (o *UpdateServiceOKBodyBeforeAgentsItems0) Validate(formats strfmt.Registry
 		res = append(res, err)
 	}
 
-	if err := o.validateLogLevel(formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := o.validateUpdatedAt(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if err := o.validateAzureOptions(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateLogLevel(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -2524,6 +2524,41 @@ func (o *UpdateServiceOKBodyBeforeAgentsItems0) validateCreatedAt(formats strfmt
 
 	if err := validate.FormatOf("created_at", "body", "date-time", o.CreatedAt.String(), formats); err != nil {
 		return err
+	}
+
+	return nil
+}
+
+func (o *UpdateServiceOKBodyBeforeAgentsItems0) validateUpdatedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.UpdatedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *UpdateServiceOKBodyBeforeAgentsItems0) validateAzureOptions(formats strfmt.Registry) error {
+	if swag.IsZero(o.AzureOptions) { // not required
+		return nil
+	}
+
+	if o.AzureOptions != nil {
+		if err := o.AzureOptions.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("azure_options")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("azure_options")
+			}
+
+			return err
+		}
 	}
 
 	return nil
@@ -2578,41 +2613,6 @@ func (o *UpdateServiceOKBodyBeforeAgentsItems0) validateLogLevel(formats strfmt.
 	// value enum
 	if err := o.validateLogLevelEnum("log_level", "body", *o.LogLevel); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *UpdateServiceOKBodyBeforeAgentsItems0) validateUpdatedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.UpdatedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("updated_at", "body", "date-time", o.UpdatedAt.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *UpdateServiceOKBodyBeforeAgentsItems0) validateAzureOptions(formats strfmt.Registry) error {
-	if swag.IsZero(o.AzureOptions) { // not required
-		return nil
-	}
-
-	if o.AzureOptions != nil {
-		if err := o.AzureOptions.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("azure_options")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("azure_options")
-			}
-
-			return err
-		}
 	}
 
 	return nil
@@ -3138,13 +3138,6 @@ type UpdateServiceParamsBodyExternal struct {
 	// Group name of external service.
 	Group *string `json:"group,omitempty"`
 
-	// MetricsMode defines desired metrics mode for agent,
-	// it can be pull, push or auto mode chosen by server.
-	//
-	//  - METRICS_MODE_UNSPECIFIED: Auto
-	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
-	MetricsMode *string `json:"metrics_mode,omitempty"`
-
 	// Skip TLS certificate and hostname validation.
 	TLSSkipVerify *bool `json:"tls_skip_verify,omitempty"`
 
@@ -3153,23 +3146,53 @@ type UpdateServiceParamsBodyExternal struct {
 
 	// custom labels
 	CustomLabels *UpdateServiceParamsBodyExternalCustomLabels `json:"custom_labels,omitempty"`
+
+	// MetricsMode defines desired metrics mode for agent,
+	// it can be pull, push or auto mode chosen by server.
+	//
+	//  - METRICS_MODE_UNSPECIFIED: Auto
+	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
+	MetricsMode *string `json:"metrics_mode,omitempty"`
 }
 
 // Validate validates this update service params body external
 func (o *UpdateServiceParamsBodyExternal) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateMetricsMode(formats); err != nil {
+	if err := o.validateCustomLabels(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateCustomLabels(formats); err != nil {
+	if err := o.validateMetricsMode(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *UpdateServiceParamsBodyExternal) validateCustomLabels(formats strfmt.Registry) error {
+	if swag.IsZero(o.CustomLabels) { // not required
+		return nil
+	}
+
+	if o.CustomLabels != nil {
+		if err := o.CustomLabels.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("body" + "." + "external" + "." + "custom_labels")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("body" + "." + "external" + "." + "custom_labels")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -3213,29 +3236,6 @@ func (o *UpdateServiceParamsBodyExternal) validateMetricsMode(formats strfmt.Reg
 	// value enum
 	if err := o.validateMetricsModeEnum("body"+"."+"external"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *UpdateServiceParamsBodyExternal) validateCustomLabels(formats strfmt.Registry) error {
-	if swag.IsZero(o.CustomLabels) { // not required
-		return nil
-	}
-
-	if o.CustomLabels != nil {
-		if err := o.CustomLabels.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("body" + "." + "external" + "." + "custom_labels")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("body" + "." + "external" + "." + "custom_labels")
-			}
-
-			return err
-		}
 	}
 
 	return nil
@@ -3364,13 +3364,6 @@ type UpdateServiceParamsBodyHaproxy struct {
 	// Replication set name.
 	ReplicationSet *string `json:"replication_set,omitempty"`
 
-	// MetricsMode defines desired metrics mode for agent,
-	// it can be pull, push or auto mode chosen by server.
-	//
-	//  - METRICS_MODE_UNSPECIFIED: Auto
-	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
-	MetricsMode *string `json:"metrics_mode,omitempty"`
-
 	// Skip TLS certificate and hostname validation.
 	TLSSkipVerify *bool `json:"tls_skip_verify,omitempty"`
 
@@ -3379,23 +3372,53 @@ type UpdateServiceParamsBodyHaproxy struct {
 
 	// custom labels
 	CustomLabels *UpdateServiceParamsBodyHaproxyCustomLabels `json:"custom_labels,omitempty"`
+
+	// MetricsMode defines desired metrics mode for agent,
+	// it can be pull, push or auto mode chosen by server.
+	//
+	//  - METRICS_MODE_UNSPECIFIED: Auto
+	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
+	MetricsMode *string `json:"metrics_mode,omitempty"`
 }
 
 // Validate validates this update service params body haproxy
 func (o *UpdateServiceParamsBodyHaproxy) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateMetricsMode(formats); err != nil {
+	if err := o.validateCustomLabels(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateCustomLabels(formats); err != nil {
+	if err := o.validateMetricsMode(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *UpdateServiceParamsBodyHaproxy) validateCustomLabels(formats strfmt.Registry) error {
+	if swag.IsZero(o.CustomLabels) { // not required
+		return nil
+	}
+
+	if o.CustomLabels != nil {
+		if err := o.CustomLabels.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("body" + "." + "haproxy" + "." + "custom_labels")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("body" + "." + "haproxy" + "." + "custom_labels")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -3439,29 +3462,6 @@ func (o *UpdateServiceParamsBodyHaproxy) validateMetricsMode(formats strfmt.Regi
 	// value enum
 	if err := o.validateMetricsModeEnum("body"+"."+"haproxy"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *UpdateServiceParamsBodyHaproxy) validateCustomLabels(formats strfmt.Registry) error {
-	if swag.IsZero(o.CustomLabels) { // not required
-		return nil
-	}
-
-	if o.CustomLabels != nil {
-		if err := o.CustomLabels.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("body" + "." + "haproxy" + "." + "custom_labels")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("body" + "." + "haproxy" + "." + "custom_labels")
-			}
-
-			return err
-		}
 	}
 
 	return nil
@@ -3623,13 +3623,6 @@ type UpdateServiceParamsBodyMongodb struct {
 	// Limit query length in QAN (zero: server-defined; -1: no limit).
 	MaxQueryLength *int32 `json:"max_query_length,omitempty"`
 
-	// MetricsMode defines desired metrics mode for agent,
-	// it can be pull, push or auto mode chosen by server.
-	//
-	//  - METRICS_MODE_UNSPECIFIED: Auto
-	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
-	MetricsMode *string `json:"metrics_mode,omitempty"`
-
 	// Collections limit. Only get Databases and collection stats if the total number of collections in the server
 	// is less than this value. 0: no limit; -1: server-defined.
 	CollectionsLimit *int32 `json:"collections_limit,omitempty"`
@@ -3639,12 +3632,6 @@ type UpdateServiceParamsBodyMongodb struct {
 
 	// Enable collecting histogram bucket metrics from getDiagnosticData.
 	EnableDiagnosticDataHistograms *bool `json:"enable_diagnostic_data_histograms,omitempty"`
-
-	// Log level for exporters
-	//
-	// - LOG_LEVEL_UNSPECIFIED: Auto
-	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
-	LogLevel *string `json:"log_level,omitempty"`
 
 	// Expose the exporter process on all public interfaces.
 	ExposeExporter *bool `json:"expose_exporter,omitempty"`
@@ -3664,6 +3651,19 @@ type UpdateServiceParamsBodyMongodb struct {
 	// environment variable names
 	EnvironmentVariableNames *UpdateServiceParamsBodyMongodbEnvironmentVariableNames `json:"environment_variable_names,omitempty"`
 
+	// Log level for exporters
+	//
+	// - LOG_LEVEL_UNSPECIFIED: Auto
+	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
+	LogLevel *string `json:"log_level,omitempty"`
+
+	// MetricsMode defines desired metrics mode for agent,
+	// it can be pull, push or auto mode chosen by server.
+	//
+	//  - METRICS_MODE_UNSPECIFIED: Auto
+	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
+	MetricsMode *string `json:"metrics_mode,omitempty"`
+
 	// stats collections
 	StatsCollections *UpdateServiceParamsBodyMongodbStatsCollections `json:"stats_collections,omitempty"`
 }
@@ -3671,14 +3671,6 @@ type UpdateServiceParamsBodyMongodb struct {
 // Validate validates this update service params body mongodb
 func (o *UpdateServiceParamsBodyMongodb) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateMetricsMode(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateLogLevel(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateCustomLabels(formats); err != nil {
 		res = append(res, err)
@@ -3692,6 +3684,14 @@ func (o *UpdateServiceParamsBodyMongodb) Validate(formats strfmt.Registry) error
 		res = append(res, err)
 	}
 
+	if err := o.validateLogLevel(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateMetricsMode(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := o.validateStatsCollections(formats); err != nil {
 		res = append(res, err)
 	}
@@ -3699,105 +3699,6 @@ func (o *UpdateServiceParamsBodyMongodb) Validate(formats strfmt.Registry) error
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var updateServiceParamsBodyMongodbTypeMetricsModePropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		updateServiceParamsBodyMongodbTypeMetricsModePropEnum = append(updateServiceParamsBodyMongodbTypeMetricsModePropEnum, v)
-	}
-}
-
-const (
-
-	// UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
-	UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
-
-	// UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
-	UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
-
-	// UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
-	UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
-)
-
-// prop value enum
-func (o *UpdateServiceParamsBodyMongodb) validateMetricsModeEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyMongodbTypeMetricsModePropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *UpdateServiceParamsBodyMongodb) validateMetricsMode(formats strfmt.Registry) error {
-	if swag.IsZero(o.MetricsMode) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateMetricsModeEnum("body"+"."+"mongodb"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-var updateServiceParamsBodyMongodbTypeLogLevelPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		updateServiceParamsBodyMongodbTypeLogLevelPropEnum = append(updateServiceParamsBodyMongodbTypeLogLevelPropEnum, v)
-	}
-}
-
-const (
-
-	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELUNSPECIFIED captures enum value "LOG_LEVEL_UNSPECIFIED"
-	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELUNSPECIFIED string = "LOG_LEVEL_UNSPECIFIED"
-
-	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELFATAL captures enum value "LOG_LEVEL_FATAL"
-	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELFATAL string = "LOG_LEVEL_FATAL"
-
-	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELERROR captures enum value "LOG_LEVEL_ERROR"
-	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELERROR string = "LOG_LEVEL_ERROR"
-
-	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELWARN captures enum value "LOG_LEVEL_WARN"
-	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELWARN string = "LOG_LEVEL_WARN"
-
-	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELINFO captures enum value "LOG_LEVEL_INFO"
-	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELINFO string = "LOG_LEVEL_INFO"
-
-	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELDEBUG captures enum value "LOG_LEVEL_DEBUG"
-	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELDEBUG string = "LOG_LEVEL_DEBUG"
-)
-
-// prop value enum
-func (o *UpdateServiceParamsBodyMongodb) validateLogLevelEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyMongodbTypeLogLevelPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *UpdateServiceParamsBodyMongodb) validateLogLevel(formats strfmt.Registry) error {
-	if swag.IsZero(o.LogLevel) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateLogLevelEnum("body"+"."+"mongodb"+"."+"log_level", "body", *o.LogLevel); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -3865,6 +3766,105 @@ func (o *UpdateServiceParamsBodyMongodb) validateEnvironmentVariableNames(format
 
 			return err
 		}
+	}
+
+	return nil
+}
+
+var updateServiceParamsBodyMongodbTypeLogLevelPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateServiceParamsBodyMongodbTypeLogLevelPropEnum = append(updateServiceParamsBodyMongodbTypeLogLevelPropEnum, v)
+	}
+}
+
+const (
+
+	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELUNSPECIFIED captures enum value "LOG_LEVEL_UNSPECIFIED"
+	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELUNSPECIFIED string = "LOG_LEVEL_UNSPECIFIED"
+
+	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELFATAL captures enum value "LOG_LEVEL_FATAL"
+	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELFATAL string = "LOG_LEVEL_FATAL"
+
+	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELERROR captures enum value "LOG_LEVEL_ERROR"
+	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELERROR string = "LOG_LEVEL_ERROR"
+
+	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELWARN captures enum value "LOG_LEVEL_WARN"
+	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELWARN string = "LOG_LEVEL_WARN"
+
+	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELINFO captures enum value "LOG_LEVEL_INFO"
+	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELINFO string = "LOG_LEVEL_INFO"
+
+	// UpdateServiceParamsBodyMongodbLogLevelLOGLEVELDEBUG captures enum value "LOG_LEVEL_DEBUG"
+	UpdateServiceParamsBodyMongodbLogLevelLOGLEVELDEBUG string = "LOG_LEVEL_DEBUG"
+)
+
+// prop value enum
+func (o *UpdateServiceParamsBodyMongodb) validateLogLevelEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyMongodbTypeLogLevelPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *UpdateServiceParamsBodyMongodb) validateLogLevel(formats strfmt.Registry) error {
+	if swag.IsZero(o.LogLevel) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateLogLevelEnum("body"+"."+"mongodb"+"."+"log_level", "body", *o.LogLevel); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var updateServiceParamsBodyMongodbTypeMetricsModePropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateServiceParamsBodyMongodbTypeMetricsModePropEnum = append(updateServiceParamsBodyMongodbTypeMetricsModePropEnum, v)
+	}
+}
+
+const (
+
+	// UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
+	UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
+
+	// UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
+	UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
+
+	// UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
+	UpdateServiceParamsBodyMongodbMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
+)
+
+// prop value enum
+func (o *UpdateServiceParamsBodyMongodb) validateMetricsModeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyMongodbTypeMetricsModePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *UpdateServiceParamsBodyMongodb) validateMetricsMode(formats strfmt.Registry) error {
+	if swag.IsZero(o.MetricsMode) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateMetricsModeEnum("body"+"."+"mongodb"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
+		return err
 	}
 
 	return nil
@@ -4256,19 +4256,6 @@ type UpdateServiceParamsBodyMysql struct {
 	// Use negative value to disable them.
 	TablestatsGroupTableLimit *int32 `json:"tablestats_group_table_limit,omitempty"`
 
-	// MetricsMode defines desired metrics mode for agent,
-	// it can be pull, push or auto mode chosen by server.
-	//
-	//  - METRICS_MODE_UNSPECIFIED: Auto
-	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
-	MetricsMode *string `json:"metrics_mode,omitempty"`
-
-	// Log level for exporters
-	//
-	// - LOG_LEVEL_UNSPECIFIED: Auto
-	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
-	LogLevel *string `json:"log_level,omitempty"`
-
 	// Expose the exporter process on all public interfaces.
 	ExposeExporter *bool `json:"expose_exporter,omitempty"`
 
@@ -4286,19 +4273,24 @@ type UpdateServiceParamsBodyMysql struct {
 
 	// extra dsn params
 	ExtraDsnParams *UpdateServiceParamsBodyMysqlExtraDsnParams `json:"extra_dsn_params,omitempty"`
+
+	// Log level for exporters
+	//
+	// - LOG_LEVEL_UNSPECIFIED: Auto
+	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
+	LogLevel *string `json:"log_level,omitempty"`
+
+	// MetricsMode defines desired metrics mode for agent,
+	// it can be pull, push or auto mode chosen by server.
+	//
+	//  - METRICS_MODE_UNSPECIFIED: Auto
+	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
+	MetricsMode *string `json:"metrics_mode,omitempty"`
 }
 
 // Validate validates this update service params body mysql
 func (o *UpdateServiceParamsBodyMysql) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateMetricsMode(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateLogLevel(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateCustomLabels(formats); err != nil {
 		res = append(res, err)
@@ -4312,108 +4304,17 @@ func (o *UpdateServiceParamsBodyMysql) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := o.validateLogLevel(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateMetricsMode(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var updateServiceParamsBodyMysqlTypeMetricsModePropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		updateServiceParamsBodyMysqlTypeMetricsModePropEnum = append(updateServiceParamsBodyMysqlTypeMetricsModePropEnum, v)
-	}
-}
-
-const (
-
-	// UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
-	UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
-
-	// UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
-	UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
-
-	// UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
-	UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
-)
-
-// prop value enum
-func (o *UpdateServiceParamsBodyMysql) validateMetricsModeEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyMysqlTypeMetricsModePropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *UpdateServiceParamsBodyMysql) validateMetricsMode(formats strfmt.Registry) error {
-	if swag.IsZero(o.MetricsMode) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateMetricsModeEnum("body"+"."+"mysql"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-var updateServiceParamsBodyMysqlTypeLogLevelPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		updateServiceParamsBodyMysqlTypeLogLevelPropEnum = append(updateServiceParamsBodyMysqlTypeLogLevelPropEnum, v)
-	}
-}
-
-const (
-
-	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELUNSPECIFIED captures enum value "LOG_LEVEL_UNSPECIFIED"
-	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELUNSPECIFIED string = "LOG_LEVEL_UNSPECIFIED"
-
-	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELFATAL captures enum value "LOG_LEVEL_FATAL"
-	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELFATAL string = "LOG_LEVEL_FATAL"
-
-	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELERROR captures enum value "LOG_LEVEL_ERROR"
-	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELERROR string = "LOG_LEVEL_ERROR"
-
-	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELWARN captures enum value "LOG_LEVEL_WARN"
-	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELWARN string = "LOG_LEVEL_WARN"
-
-	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELINFO captures enum value "LOG_LEVEL_INFO"
-	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELINFO string = "LOG_LEVEL_INFO"
-
-	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELDEBUG captures enum value "LOG_LEVEL_DEBUG"
-	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELDEBUG string = "LOG_LEVEL_DEBUG"
-)
-
-// prop value enum
-func (o *UpdateServiceParamsBodyMysql) validateLogLevelEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyMysqlTypeLogLevelPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *UpdateServiceParamsBodyMysql) validateLogLevel(formats strfmt.Registry) error {
-	if swag.IsZero(o.LogLevel) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateLogLevelEnum("body"+"."+"mysql"+"."+"log_level", "body", *o.LogLevel); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -4481,6 +4382,105 @@ func (o *UpdateServiceParamsBodyMysql) validateExtraDsnParams(formats strfmt.Reg
 
 			return err
 		}
+	}
+
+	return nil
+}
+
+var updateServiceParamsBodyMysqlTypeLogLevelPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateServiceParamsBodyMysqlTypeLogLevelPropEnum = append(updateServiceParamsBodyMysqlTypeLogLevelPropEnum, v)
+	}
+}
+
+const (
+
+	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELUNSPECIFIED captures enum value "LOG_LEVEL_UNSPECIFIED"
+	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELUNSPECIFIED string = "LOG_LEVEL_UNSPECIFIED"
+
+	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELFATAL captures enum value "LOG_LEVEL_FATAL"
+	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELFATAL string = "LOG_LEVEL_FATAL"
+
+	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELERROR captures enum value "LOG_LEVEL_ERROR"
+	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELERROR string = "LOG_LEVEL_ERROR"
+
+	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELWARN captures enum value "LOG_LEVEL_WARN"
+	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELWARN string = "LOG_LEVEL_WARN"
+
+	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELINFO captures enum value "LOG_LEVEL_INFO"
+	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELINFO string = "LOG_LEVEL_INFO"
+
+	// UpdateServiceParamsBodyMysqlLogLevelLOGLEVELDEBUG captures enum value "LOG_LEVEL_DEBUG"
+	UpdateServiceParamsBodyMysqlLogLevelLOGLEVELDEBUG string = "LOG_LEVEL_DEBUG"
+)
+
+// prop value enum
+func (o *UpdateServiceParamsBodyMysql) validateLogLevelEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyMysqlTypeLogLevelPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *UpdateServiceParamsBodyMysql) validateLogLevel(formats strfmt.Registry) error {
+	if swag.IsZero(o.LogLevel) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateLogLevelEnum("body"+"."+"mysql"+"."+"log_level", "body", *o.LogLevel); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var updateServiceParamsBodyMysqlTypeMetricsModePropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateServiceParamsBodyMysqlTypeMetricsModePropEnum = append(updateServiceParamsBodyMysqlTypeMetricsModePropEnum, v)
+	}
+}
+
+const (
+
+	// UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
+	UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
+
+	// UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
+	UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
+
+	// UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
+	UpdateServiceParamsBodyMysqlMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
+)
+
+// prop value enum
+func (o *UpdateServiceParamsBodyMysql) validateMetricsModeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyMysqlTypeMetricsModePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *UpdateServiceParamsBodyMysql) validateMetricsMode(formats strfmt.Registry) error {
+	if swag.IsZero(o.MetricsMode) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateMetricsModeEnum("body"+"."+"mysql"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
+		return err
 	}
 
 	return nil
@@ -4778,24 +4778,11 @@ type UpdateServiceParamsBodyPostgresql struct {
 	// unless this field is false.
 	DisableCommentsParsing *bool `json:"disable_comments_parsing,omitempty"`
 
-	// MetricsMode defines desired metrics mode for agent,
-	// it can be pull, push or auto mode chosen by server.
-	//
-	//  - METRICS_MODE_UNSPECIFIED: Auto
-	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
-	MetricsMode *string `json:"metrics_mode,omitempty"`
-
 	// Limit for auto discovery.
 	AutoDiscoveryLimit *int32 `json:"auto_discovery_limit,omitempty"`
 
 	// Maximum number of connections that exporter can open to the database instance.
 	MaxExporterConnections *int32 `json:"max_exporter_connections,omitempty"`
-
-	// Log level for exporters
-	//
-	// - LOG_LEVEL_UNSPECIFIED: Auto
-	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
-	LogLevel *string `json:"log_level,omitempty"`
 
 	// Expose the exporter process on all public interfaces.
 	ExposeExporter *bool `json:"expose_exporter,omitempty"`
@@ -4811,19 +4798,24 @@ type UpdateServiceParamsBodyPostgresql struct {
 
 	// disable collectors
 	DisableCollectors *UpdateServiceParamsBodyPostgresqlDisableCollectors `json:"disable_collectors,omitempty"`
+
+	// Log level for exporters
+	//
+	// - LOG_LEVEL_UNSPECIFIED: Auto
+	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
+	LogLevel *string `json:"log_level,omitempty"`
+
+	// MetricsMode defines desired metrics mode for agent,
+	// it can be pull, push or auto mode chosen by server.
+	//
+	//  - METRICS_MODE_UNSPECIFIED: Auto
+	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
+	MetricsMode *string `json:"metrics_mode,omitempty"`
 }
 
 // Validate validates this update service params body postgresql
 func (o *UpdateServiceParamsBodyPostgresql) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateMetricsMode(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateLogLevel(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateCustomLabels(formats); err != nil {
 		res = append(res, err)
@@ -4833,52 +4825,61 @@ func (o *UpdateServiceParamsBodyPostgresql) Validate(formats strfmt.Registry) er
 		res = append(res, err)
 	}
 
+	if err := o.validateLogLevel(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateMetricsMode(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
 	return nil
 }
 
-var updateServiceParamsBodyPostgresqlTypeMetricsModePropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		updateServiceParamsBodyPostgresqlTypeMetricsModePropEnum = append(updateServiceParamsBodyPostgresqlTypeMetricsModePropEnum, v)
-	}
-}
-
-const (
-
-	// UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
-	UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
-
-	// UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
-	UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
-
-	// UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
-	UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
-)
-
-// prop value enum
-func (o *UpdateServiceParamsBodyPostgresql) validateMetricsModeEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyPostgresqlTypeMetricsModePropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *UpdateServiceParamsBodyPostgresql) validateMetricsMode(formats strfmt.Registry) error {
-	if swag.IsZero(o.MetricsMode) { // not required
+func (o *UpdateServiceParamsBodyPostgresql) validateCustomLabels(formats strfmt.Registry) error {
+	if swag.IsZero(o.CustomLabels) { // not required
 		return nil
 	}
 
-	// value enum
-	if err := o.validateMetricsModeEnum("body"+"."+"postgresql"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
-		return err
+	if o.CustomLabels != nil {
+		if err := o.CustomLabels.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("body" + "." + "postgresql" + "." + "custom_labels")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("body" + "." + "postgresql" + "." + "custom_labels")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (o *UpdateServiceParamsBodyPostgresql) validateDisableCollectors(formats strfmt.Registry) error {
+	if swag.IsZero(o.DisableCollectors) { // not required
+		return nil
+	}
+
+	if o.DisableCollectors != nil {
+		if err := o.DisableCollectors.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("body" + "." + "postgresql" + "." + "disable_collectors")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("body" + "." + "postgresql" + "." + "disable_collectors")
+			}
+
+			return err
+		}
 	}
 
 	return nil
@@ -4938,47 +4939,46 @@ func (o *UpdateServiceParamsBodyPostgresql) validateLogLevel(formats strfmt.Regi
 	return nil
 }
 
-func (o *UpdateServiceParamsBodyPostgresql) validateCustomLabels(formats strfmt.Registry) error {
-	if swag.IsZero(o.CustomLabels) { // not required
-		return nil
+var updateServiceParamsBodyPostgresqlTypeMetricsModePropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
+		panic(err)
 	}
-
-	if o.CustomLabels != nil {
-		if err := o.CustomLabels.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("body" + "." + "postgresql" + "." + "custom_labels")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("body" + "." + "postgresql" + "." + "custom_labels")
-			}
-
-			return err
-		}
+	for _, v := range res {
+		updateServiceParamsBodyPostgresqlTypeMetricsModePropEnum = append(updateServiceParamsBodyPostgresqlTypeMetricsModePropEnum, v)
 	}
+}
 
+const (
+
+	// UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
+	UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
+
+	// UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
+	UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
+
+	// UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
+	UpdateServiceParamsBodyPostgresqlMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
+)
+
+// prop value enum
+func (o *UpdateServiceParamsBodyPostgresql) validateMetricsModeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyPostgresqlTypeMetricsModePropEnum, true); err != nil {
+		return err
+	}
 	return nil
 }
 
-func (o *UpdateServiceParamsBodyPostgresql) validateDisableCollectors(formats strfmt.Registry) error {
-	if swag.IsZero(o.DisableCollectors) { // not required
+func (o *UpdateServiceParamsBodyPostgresql) validateMetricsMode(formats strfmt.Registry) error {
+	if swag.IsZero(o.MetricsMode) { // not required
 		return nil
 	}
 
-	if o.DisableCollectors != nil {
-		if err := o.DisableCollectors.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("body" + "." + "postgresql" + "." + "disable_collectors")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("body" + "." + "postgresql" + "." + "disable_collectors")
-			}
-
-			return err
-		}
+	// value enum
+	if err := o.validateMetricsModeEnum("body"+"."+"postgresql"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
+		return err
 	}
 
 	return nil
@@ -5181,19 +5181,6 @@ type UpdateServiceParamsBodyProxysql struct {
 	// Skip TLS certificate and hostname validation.
 	TLSSkipVerify *bool `json:"tls_skip_verify,omitempty"`
 
-	// MetricsMode defines desired metrics mode for agent,
-	// it can be pull, push or auto mode chosen by server.
-	//
-	//  - METRICS_MODE_UNSPECIFIED: Auto
-	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
-	MetricsMode *string `json:"metrics_mode,omitempty"`
-
-	// Log level for exporters
-	//
-	// - LOG_LEVEL_UNSPECIFIED: Auto
-	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
-	LogLevel *string `json:"log_level,omitempty"`
-
 	// Expose the exporter process on all public interfaces.
 	ExposeExporter *bool `json:"expose_exporter,omitempty"`
 
@@ -5208,19 +5195,24 @@ type UpdateServiceParamsBodyProxysql struct {
 
 	// disable collectors
 	DisableCollectors *UpdateServiceParamsBodyProxysqlDisableCollectors `json:"disable_collectors,omitempty"`
+
+	// Log level for exporters
+	//
+	// - LOG_LEVEL_UNSPECIFIED: Auto
+	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
+	LogLevel *string `json:"log_level,omitempty"`
+
+	// MetricsMode defines desired metrics mode for agent,
+	// it can be pull, push or auto mode chosen by server.
+	//
+	//  - METRICS_MODE_UNSPECIFIED: Auto
+	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
+	MetricsMode *string `json:"metrics_mode,omitempty"`
 }
 
 // Validate validates this update service params body proxysql
 func (o *UpdateServiceParamsBodyProxysql) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := o.validateMetricsMode(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateLogLevel(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := o.validateCustomLabels(formats); err != nil {
 		res = append(res, err)
@@ -5230,52 +5222,61 @@ func (o *UpdateServiceParamsBodyProxysql) Validate(formats strfmt.Registry) erro
 		res = append(res, err)
 	}
 
+	if err := o.validateLogLevel(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateMetricsMode(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
 	return nil
 }
 
-var updateServiceParamsBodyProxysqlTypeMetricsModePropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		updateServiceParamsBodyProxysqlTypeMetricsModePropEnum = append(updateServiceParamsBodyProxysqlTypeMetricsModePropEnum, v)
-	}
-}
-
-const (
-
-	// UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
-	UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
-
-	// UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
-	UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
-
-	// UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
-	UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
-)
-
-// prop value enum
-func (o *UpdateServiceParamsBodyProxysql) validateMetricsModeEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyProxysqlTypeMetricsModePropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *UpdateServiceParamsBodyProxysql) validateMetricsMode(formats strfmt.Registry) error {
-	if swag.IsZero(o.MetricsMode) { // not required
+func (o *UpdateServiceParamsBodyProxysql) validateCustomLabels(formats strfmt.Registry) error {
+	if swag.IsZero(o.CustomLabels) { // not required
 		return nil
 	}
 
-	// value enum
-	if err := o.validateMetricsModeEnum("body"+"."+"proxysql"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
-		return err
+	if o.CustomLabels != nil {
+		if err := o.CustomLabels.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("body" + "." + "proxysql" + "." + "custom_labels")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("body" + "." + "proxysql" + "." + "custom_labels")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (o *UpdateServiceParamsBodyProxysql) validateDisableCollectors(formats strfmt.Registry) error {
+	if swag.IsZero(o.DisableCollectors) { // not required
+		return nil
+	}
+
+	if o.DisableCollectors != nil {
+		if err := o.DisableCollectors.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("body" + "." + "proxysql" + "." + "disable_collectors")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("body" + "." + "proxysql" + "." + "disable_collectors")
+			}
+
+			return err
+		}
 	}
 
 	return nil
@@ -5335,47 +5336,46 @@ func (o *UpdateServiceParamsBodyProxysql) validateLogLevel(formats strfmt.Regist
 	return nil
 }
 
-func (o *UpdateServiceParamsBodyProxysql) validateCustomLabels(formats strfmt.Registry) error {
-	if swag.IsZero(o.CustomLabels) { // not required
-		return nil
+var updateServiceParamsBodyProxysqlTypeMetricsModePropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
+		panic(err)
 	}
-
-	if o.CustomLabels != nil {
-		if err := o.CustomLabels.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("body" + "." + "proxysql" + "." + "custom_labels")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("body" + "." + "proxysql" + "." + "custom_labels")
-			}
-
-			return err
-		}
+	for _, v := range res {
+		updateServiceParamsBodyProxysqlTypeMetricsModePropEnum = append(updateServiceParamsBodyProxysqlTypeMetricsModePropEnum, v)
 	}
+}
 
+const (
+
+	// UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
+	UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
+
+	// UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
+	UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
+
+	// UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
+	UpdateServiceParamsBodyProxysqlMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
+)
+
+// prop value enum
+func (o *UpdateServiceParamsBodyProxysql) validateMetricsModeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyProxysqlTypeMetricsModePropEnum, true); err != nil {
+		return err
+	}
 	return nil
 }
 
-func (o *UpdateServiceParamsBodyProxysql) validateDisableCollectors(formats strfmt.Registry) error {
-	if swag.IsZero(o.DisableCollectors) { // not required
+func (o *UpdateServiceParamsBodyProxysql) validateMetricsMode(formats strfmt.Registry) error {
+	if swag.IsZero(o.MetricsMode) { // not required
 		return nil
 	}
 
-	if o.DisableCollectors != nil {
-		if err := o.DisableCollectors.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("body" + "." + "proxysql" + "." + "disable_collectors")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("body" + "." + "proxysql" + "." + "disable_collectors")
-			}
-
-			return err
-		}
+	// value enum
+	if err := o.validateMetricsModeEnum("body"+"."+"proxysql"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
+		return err
 	}
 
 	return nil
@@ -5587,19 +5587,6 @@ type UpdateServiceParamsBodyValkey struct {
 	// TLS Certificate Key.
 	TLSKey *string `json:"tls_key,omitempty"`
 
-	// MetricsMode defines desired metrics mode for agent,
-	// it can be pull, push or auto mode chosen by server.
-	//
-	//  - METRICS_MODE_UNSPECIFIED: Auto
-	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
-	MetricsMode *string `json:"metrics_mode,omitempty"`
-
-	// Log level for exporters
-	//
-	// - LOG_LEVEL_UNSPECIFIED: Auto
-	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
-	LogLevel *string `json:"log_level,omitempty"`
-
 	// Expose the exporter process on all public interfaces.
 	ExposeExporter *bool `json:"expose_exporter,omitempty"`
 
@@ -5611,13 +5598,26 @@ type UpdateServiceParamsBodyValkey struct {
 
 	// custom labels
 	CustomLabels *UpdateServiceParamsBodyValkeyCustomLabels `json:"custom_labels,omitempty"`
+
+	// Log level for exporters
+	//
+	// - LOG_LEVEL_UNSPECIFIED: Auto
+	// Enum: ["LOG_LEVEL_UNSPECIFIED","LOG_LEVEL_FATAL","LOG_LEVEL_ERROR","LOG_LEVEL_WARN","LOG_LEVEL_INFO","LOG_LEVEL_DEBUG"]
+	LogLevel *string `json:"log_level,omitempty"`
+
+	// MetricsMode defines desired metrics mode for agent,
+	// it can be pull, push or auto mode chosen by server.
+	//
+	//  - METRICS_MODE_UNSPECIFIED: Auto
+	// Enum: ["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]
+	MetricsMode *string `json:"metrics_mode,omitempty"`
 }
 
 // Validate validates this update service params body valkey
 func (o *UpdateServiceParamsBodyValkey) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateMetricsMode(formats); err != nil {
+	if err := o.validateCustomLabels(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -5625,7 +5625,7 @@ func (o *UpdateServiceParamsBodyValkey) Validate(formats strfmt.Registry) error 
 		res = append(res, err)
 	}
 
-	if err := o.validateCustomLabels(formats); err != nil {
+	if err := o.validateMetricsMode(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -5635,46 +5635,24 @@ func (o *UpdateServiceParamsBodyValkey) Validate(formats strfmt.Registry) error 
 	return nil
 }
 
-var updateServiceParamsBodyValkeyTypeMetricsModePropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		updateServiceParamsBodyValkeyTypeMetricsModePropEnum = append(updateServiceParamsBodyValkeyTypeMetricsModePropEnum, v)
-	}
-}
-
-const (
-
-	// UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
-	UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
-
-	// UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
-	UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
-
-	// UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
-	UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
-)
-
-// prop value enum
-func (o *UpdateServiceParamsBodyValkey) validateMetricsModeEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyValkeyTypeMetricsModePropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *UpdateServiceParamsBodyValkey) validateMetricsMode(formats strfmt.Registry) error {
-	if swag.IsZero(o.MetricsMode) { // not required
+func (o *UpdateServiceParamsBodyValkey) validateCustomLabels(formats strfmt.Registry) error {
+	if swag.IsZero(o.CustomLabels) { // not required
 		return nil
 	}
 
-	// value enum
-	if err := o.validateMetricsModeEnum("body"+"."+"valkey"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
-		return err
+	if o.CustomLabels != nil {
+		if err := o.CustomLabels.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("body" + "." + "valkey" + "." + "custom_labels")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("body" + "." + "valkey" + "." + "custom_labels")
+			}
+
+			return err
+		}
 	}
 
 	return nil
@@ -5734,24 +5712,46 @@ func (o *UpdateServiceParamsBodyValkey) validateLogLevel(formats strfmt.Registry
 	return nil
 }
 
-func (o *UpdateServiceParamsBodyValkey) validateCustomLabels(formats strfmt.Registry) error {
-	if swag.IsZero(o.CustomLabels) { // not required
+var updateServiceParamsBodyValkeyTypeMetricsModePropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["METRICS_MODE_UNSPECIFIED","METRICS_MODE_PULL","METRICS_MODE_PUSH"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		updateServiceParamsBodyValkeyTypeMetricsModePropEnum = append(updateServiceParamsBodyValkeyTypeMetricsModePropEnum, v)
+	}
+}
+
+const (
+
+	// UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEUNSPECIFIED captures enum value "METRICS_MODE_UNSPECIFIED"
+	UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEUNSPECIFIED string = "METRICS_MODE_UNSPECIFIED"
+
+	// UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEPULL captures enum value "METRICS_MODE_PULL"
+	UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEPULL string = "METRICS_MODE_PULL"
+
+	// UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEPUSH captures enum value "METRICS_MODE_PUSH"
+	UpdateServiceParamsBodyValkeyMetricsModeMETRICSMODEPUSH string = "METRICS_MODE_PUSH"
+)
+
+// prop value enum
+func (o *UpdateServiceParamsBodyValkey) validateMetricsModeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, updateServiceParamsBodyValkeyTypeMetricsModePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *UpdateServiceParamsBodyValkey) validateMetricsMode(formats strfmt.Registry) error {
+	if swag.IsZero(o.MetricsMode) { // not required
 		return nil
 	}
 
-	if o.CustomLabels != nil {
-		if err := o.CustomLabels.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("body" + "." + "valkey" + "." + "custom_labels")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("body" + "." + "valkey" + "." + "custom_labels")
-			}
-
-			return err
-		}
+	// value enum
+	if err := o.validateMetricsModeEnum("body"+"."+"valkey"+"."+"metrics_mode", "body", *o.MetricsMode); err != nil {
+		return err
 	}
 
 	return nil

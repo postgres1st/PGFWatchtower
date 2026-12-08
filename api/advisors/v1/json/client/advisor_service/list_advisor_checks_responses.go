@@ -541,10 +541,6 @@ type ListAdvisorChecksOKBodyChecksItems0 struct {
 	// Short human-readable summary.
 	Summary string `json:"summary,omitempty"`
 
-	// technology
-	// Enum: ["ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED","ADVISOR_CHECK_TECHNOLOGY_MYSQL","ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL","ADVISOR_CHECK_TECHNOLOGY_MONGODB"]
-	Technology *string `json:"technology,omitempty"`
-
 	// Category the check belongs to.
 	Category string `json:"category,omitempty"`
 
@@ -559,23 +555,57 @@ type ListAdvisorChecksOKBodyChecksItems0 struct {
 
 	// IDs of services for which this check is disabled.
 	DisabledServiceIds []string `json:"disabled_service_ids"`
+
+	// technology
+	// Enum: ["ADVISOR_CHECK_TECHNOLOGY_UNSPECIFIED","ADVISOR_CHECK_TECHNOLOGY_MYSQL","ADVISOR_CHECK_TECHNOLOGY_POSTGRESQL","ADVISOR_CHECK_TECHNOLOGY_MONGODB"]
+	Technology *string `json:"technology,omitempty"`
 }
 
 // Validate validates this list advisor checks OK body checks items0
 func (o *ListAdvisorChecksOKBodyChecksItems0) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateTechnology(formats); err != nil {
+	if err := o.validateQueries(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateQueries(formats); err != nil {
+	if err := o.validateTechnology(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *ListAdvisorChecksOKBodyChecksItems0) validateQueries(formats strfmt.Registry) error {
+	if swag.IsZero(o.Queries) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(o.Queries); i++ {
+		if swag.IsZero(o.Queries[i]) { // not required
+			continue
+		}
+
+		if o.Queries[i] != nil {
+			if err := o.Queries[i].Validate(formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("queries" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("queries" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
 	return nil
 }
 
@@ -622,36 +652,6 @@ func (o *ListAdvisorChecksOKBodyChecksItems0) validateTechnology(formats strfmt.
 	// value enum
 	if err := o.validateTechnologyEnum("technology", "body", *o.Technology); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *ListAdvisorChecksOKBodyChecksItems0) validateQueries(formats strfmt.Registry) error {
-	if swag.IsZero(o.Queries) { // not required
-		return nil
-	}
-
-	for i := 0; i < len(o.Queries); i++ {
-		if swag.IsZero(o.Queries[i]) { // not required
-			continue
-		}
-
-		if o.Queries[i] != nil {
-			if err := o.Queries[i].Validate(formats); err != nil {
-				ve := new(errors.Validation)
-				if stderrors.As(err, &ve) {
-					return ve.ValidateName("queries" + "." + strconv.Itoa(i))
-				}
-				ce := new(errors.CompositeError)
-				if stderrors.As(err, &ce) {
-					return ce.ValidateName("queries" + "." + strconv.Itoa(i))
-				}
-
-				return err
-			}
-		}
-
 	}
 
 	return nil
