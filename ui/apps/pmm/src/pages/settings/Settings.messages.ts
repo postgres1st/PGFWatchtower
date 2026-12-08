@@ -7,6 +7,7 @@ export const Messages = {
     ssh: 'SSH key',
     metrics: 'Metrics resolution',
     advanced: 'Advanced settings',
+    advisors: 'Advisors',
     serviceNow: 'ServiceNow connection',
   },
   advanced: {
@@ -14,7 +15,6 @@ export const Messages = {
       required: 'Required field',
       retentionRange: (min: number, max: number) =>
         `Value should be in the range from ${min} to ${max}`,
-      intervalMin: (min: number) => `Min ${min}`,
     },
     retentionLabel: 'Data retention',
     retentionTooltip:
@@ -27,22 +27,13 @@ export const Messages = {
     telemetryLink: 'https://docs.postgresfirst.com/telemetry',
     telemetryDialogLink: 'What we collect',
     telemetryTooltip:
-      'Sends anonymous usage statistics to help improve Postgres1st WatchTower. No personal or database content is collected.',
+      'Sends anonymous usage statistics to help improve PMM. No personal or database content is collected.',
     telemetrySummaryTitle:
-      'We gather and send the following information to Postgres1st:',
+      'We gather and send the following information to Percona:',
     updatesLabel: 'Check for updates',
     updatesLink: 'https://docs.postgresfirst.com/updates',
     updatesTooltip:
       'Option to check new versions and ability to update Postgres1st WatchTower from UI.',
-    advisorsLabel: 'Advisors',
-    sttRareIntervalLabel: 'Rare',
-    sttStandardIntervalLabel: 'Standard',
-    sttFrequentIntervalLabel: 'Frequent',
-    sttCheckIntervalTooltip:
-      'How often Advisor checks run. Lower values catch issues faster but increase resource usage.',
-    advisorsLink: 'https://docs.postgresfirst.com/advisors',
-    advisorsTooltip:
-      'Run automated checks to identify potential database performance and configuration issues.',
     azureDiscoverLabel: 'Microsoft Azure monitoring',
     azureDiscoverTooltip:
       'Option to enable/disable Microsoft Azure DB instances discovery and monitoring',
@@ -53,9 +44,9 @@ export const Messages = {
     accessControlLink: 'https://docs.postgresfirst.com/roles_permissions',
     openManagerLabel: 'Operations for MongoDB',
     openManagerTooltip:
-      'Fleet management for Percona Server for MongoDB: the health of every MongoDB cluster PMM monitors, the hosts behind them, and provisioning. Appears under MongoDB in the menu. Turning it off hides those pages and stops the periodic collection; nothing already collected is deleted.',
+      'Fleet management for Percona Server for MongoDB: the health of every MongoDB cluster Postgres1st WatchTower monitors, the nodes behind them, and provisioning. Appears under MongoDB in the menu. Turning it off hides those pages and stops the periodic collection; nothing already collected is deleted.',
     openManagerRequiresExtensions:
-      'Needs PMM Extensions, which is not enabled on this server. Enable it first, then turn on Operations for MongoDB.',
+      'Needs Postgres1st WatchTower Extensions, which is not enabled on this server. Enable it first, then turn on Operations for MongoDB.',
     // Said instead of the generic "Settings updated" the first time it is turned
     // on. A toggle that reports success by naming nothing leaves the reader to
     // guess both what they enabled and where it went (P9).
@@ -93,6 +84,43 @@ export const Messages = {
       ' to be used in production environments. They are earlier than a technical preview and change without notice. Read more about feature status',
     developerPreviewLinkText: 'here.',
   },
+  advisors: {
+    validation: {
+      required: 'Fill in this field.',
+      retentionRange: (min: number, max: number) =>
+        `Enter a value from ${min} to ${max}`,
+      emailsRequired:
+        'Add at least one recipient, or turn Advisor notifications off',
+      severitiesRequired:
+        'Select at least one severity, or turn Advisor notifications off',
+      emailInvalid: (email: string) => `Not a valid address: ${email}`,
+      emailsMax: (max: number) => `Enter up to ${max} recipients`,
+    },
+    advisorsLabel: 'Advisors',
+    advisorsLink: 'https://docs.postgresfirst.com/advisors',
+    advisorsTooltip:
+      'Check your services for security, performance and configuration issues. Turn Advisors off to stop all checks and schedules.',
+    advisorRetentionLabel: 'Advisor history retention',
+    advisorRetentionTooltip:
+      'Keep Advisor results long enough to compare runs over time. Postgres1st WatchTower deletes older runs and their results automatically.',
+    retentionUnits: 'days',
+    advisorNotificationsLabel: 'Advisor notifications',
+    advisorNotificationsTooltip:
+      'Get an email report after each Advisor run that finds issues, so you learn about them without opening PMM.',
+    advisorSeveritiesLabel: 'Default severities',
+    advisorSeveritiesTooltip: 'PMM emails only findings at these severities.',
+    advisorEmailsLabel: 'Default recipients',
+    advisorEmailsTooltip: 'Up to 20 addresses, separated by commas or spaces',
+    schedulesOverride:
+      'Each Advisor schedule emails these recipients and severities unless it sets its own. Manage schedules in the',
+    schedulerLink: 'Scheduler',
+    sendTestEmail: 'Send test email',
+    sendTestEmailPending: 'Sending…',
+    sendTestEmailTooltip:
+      'Sends a sample report to the recipients above for the selected severities, unsaved changes included. No checks are run.',
+    sendTestEmailSuccess: (recipients: string) =>
+      `Test email sent to ${recipients}`,
+  },
   metrics: {
     label: 'Metrics resolution',
     link: 'https://docs.postgresfirst.com/metrics_resolution',
@@ -127,7 +155,7 @@ export const Messages = {
   serviceNow: {
     label: 'ServiceNow connection',
     description:
-      "Connect this PMM instance to Percona's ServiceNow to enable features like Support Diagnostics. Once connected, all PMM users can work with your organization's support cases directly from PMM.",
+      "Connect this Postgres1st WatchTower instance to Percona's ServiceNow to enable features like Support Diagnostics. Once connected, all Postgres1st WatchTower users can work with your organization's support cases directly from PMM.",
     // Step 1 — obtaining the credentials. Both links go to the same shortlink:
     // requesting credentials and buying a subscription are the same Support
     // conversation, and the two labels say which one the reader wants.
@@ -145,39 +173,42 @@ export const Messages = {
     endpointLabel: 'ServiceNow endpoint (optional)',
     endpointHelper:
       'Leave it empty to use the default endpoint https://percona.service-now.com',
-    // Copy for the credentials this PMM version's delivery plan is known to
+    // Copy for the credentials this Postgres1st WatchTower version's delivery plan is known to
     // declare. A name not listed here is a side-car build the UI has no copy for, so
     // it falls back to the generic label and helper below.
     secretCopy: {
       sn_api_key: {
         label: 'ServiceNow API key',
-        helper: "Authenticates PMM with Percona's ServiceNow.",
+        helper:
+          "Authenticates Postgres1st WatchTower with Percona's ServiceNow.",
       },
       client_token: {
         label: 'Client token',
-        helper: 'Identifies your PMM instance to ServiceNow.',
+        helper:
+          'Identifies your Postgres1st WatchTower instance to ServiceNow.',
       },
     } as Record<string, { label: string; helper: string }>,
     secretHelper: (name: string) => `Saved as "${name}".`,
     revealSecret: 'Show value',
     hideSecret: 'Hide value',
     noSecrets:
-      "This PMM version's delivery plan declares no credentials, so only the ServiceNow endpoint can be set here.",
+      "This Postgres1st WatchTower version's delivery plan declares no credentials, so only the ServiceNow endpoint can be set here.",
     submit: 'Verify and connect',
     submitting: 'Connecting…',
     cancelRenew: 'Cancel',
-    // The connection as it stands. Only the endpoint is shown: PMM stores no
+    // The connection as it stands. Only the endpoint is shown: Postgres1st WatchTower stores no
     // author or timestamp for a saved setting, so the rest of the design's
     // detail row waits on a side-car endpoint that can answer it.
     connectedTitle: 'ServiceNow connected',
     endpointDetailLabel: 'Endpoint',
     defaultEndpoint: 'https://percona.service-now.com',
     renew: 'Renew credentials',
-    saveSuccess: 'ServiceNow connection to PMM successfully established.',
+    saveSuccess:
+      'ServiceNow connection to Postgres1st WatchTower successfully established.',
     driftedWarning:
-      'The saved credentials no longer match what this PMM version expects. Enter them again to reconnect.',
+      'The saved credentials no longer match what this Postgres1st WatchTower version expects. Enter them again to reconnect.',
     unavailable:
-      "This PMM version doesn't include diagnostics delivery, so there's nothing to connect.",
+      "This Postgres1st WatchTower version doesn't include diagnostics delivery, so there's nothing to connect.",
     retry: 'Try again',
     disconnect: 'Disconnect',
     disconnectTitle: 'Disconnect ServiceNow?',
@@ -202,18 +233,18 @@ export const Messages = {
         error:
           'ServiceNow answered with an error. Check the endpoint, and renew the credentials if it keeps failing.',
         unreachable:
-          "Couldn't reach the ServiceNow endpoint. Check the endpoint and that this PMM server can reach it.",
+          "Couldn't reach the ServiceNow endpoint. Check the endpoint and that this Postgres1st WatchTower server can reach it.",
         ssl_error:
           "The ServiceNow endpoint's certificate couldn't be verified.",
         timeout: "ServiceNow didn't answer in time. Try again.",
         not_configured:
           "There's nothing to test yet — connect ServiceNow first.",
         inputs_drifted:
-          'The saved credentials no longer match what this PMM version expects. Renew them to reconnect.',
+          'The saved credentials no longer match what this Postgres1st WatchTower version expects. Renew them to reconnect.',
         // Not an error and not the operator's doing: this image's delivery plan
         // declares no probe, so there is nothing to reach out to.
         probe_undeclared:
-          "This PMM version doesn't ship a connectivity test for ServiceNow, so there's nothing to check. The saved connection is unaffected.",
+          "This Postgres1st WatchTower version doesn't ship a connectivity test for ServiceNow, so there's nothing to check. The saved connection is unaffected.",
       } satisfies Record<ConnectivityStatus, string>,
       unknown: {
         reachable: 'ServiceNow answered. This connection works.',
@@ -225,7 +256,7 @@ export const Messages = {
       // answers a question they did not ask.
       errors: {
         forbidden:
-          "Your account isn't allowed to test this connection. A PMM administrator can run it.",
+          "Your account isn't allowed to test this connection. A Postgres1st WatchTower administrator can run it.",
         unauthenticated:
           "Your session isn't valid for this action anymore. Reload the page and try again.",
         unreachable:
@@ -240,7 +271,7 @@ export const Messages = {
     },
     errors: {
       forbidden:
-        "Your account isn't allowed to change this connection. A PMM administrator has to save it.",
+        "Your account isn't allowed to change this connection. A Postgres1st WatchTower administrator has to save it.",
       unauthenticated:
         "Your session isn't valid for this action anymore. Reload the page and try again.",
       unreachable:

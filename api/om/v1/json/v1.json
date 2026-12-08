@@ -1194,7 +1194,7 @@
                         "description": "Mongods running that PMM has no service for.",
                         "type": "array",
                         "items": {
-                          "description": "UnregisteredMongod is a mongod found running that PMM has no service for.\n\nThe arbiter case, mostly: PMM registers no service for an arbiter, so nothing else\nin OM would report the process at all. Also what stands in the way of installing\nanything over a port that is already taken.",
+                          "description": "UnregisteredMongod is a mongod found running that PMM has no service for.\n\nMost often an arbiter that was not added to PMM, which nothing else in OM would\nreport at all. Also what stands in the way of installing anything over a port that\nis already taken.",
                           "type": "object",
                           "properties": {
                             "port": {
@@ -1413,6 +1413,14 @@
                         "type": "boolean",
                         "x-order": 15
                       },
+                      "supported_mongodb_versions": {
+                        "description": "The MongoDB versions, as major.minor and oldest first, that Operations installs onto\nthis node's OS release. Empty when it installs none there, the release is not known,\nor PMM could not read the supported releases; automation_blocked_reasons says which.",
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "x-order": 16
+                      },
                       "executor": {
                         "description": "InventoryExecutor reports whether PMM Extensions can run anything on a host.\n\nThree flags rather than one, because \"orphaned\" hid three different problems with\nthree different fixes: never onboarded (registered false), onboarded and down\n(reachable false), and up with a broken raw_exec driver (driver_healthy false). This\nis PMM Extensions' own knowledge rather than probe output, so it is filled in for every host\non every sweep, including hosts no probe reached.",
                         "type": "object",
@@ -1601,7 +1609,7 @@
                       "description": "Mongods running that PMM has no service for.",
                       "type": "array",
                       "items": {
-                        "description": "UnregisteredMongod is a mongod found running that PMM has no service for.\n\nThe arbiter case, mostly: PMM registers no service for an arbiter, so nothing else\nin OM would report the process at all. Also what stands in the way of installing\nanything over a port that is already taken.",
+                        "description": "UnregisteredMongod is a mongod found running that PMM has no service for.\n\nMost often an arbiter that was not added to PMM, which nothing else in OM would\nreport at all. Also what stands in the way of installing anything over a port that\nis already taken.",
                         "type": "object",
                         "properties": {
                           "port": {
@@ -1820,6 +1828,14 @@
                       "type": "boolean",
                       "x-order": 15
                     },
+                    "supported_mongodb_versions": {
+                      "description": "The MongoDB versions, as major.minor and oldest first, that Operations installs onto\nthis node's OS release. Empty when it installs none there, the release is not known,\nor PMM could not read the supported releases; automation_blocked_reasons says which.",
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "x-order": 16
+                    },
                     "executor": {
                       "description": "InventoryExecutor reports whether PMM Extensions can run anything on a host.\n\nThree flags rather than one, because \"orphaned\" hid three different problems with\nthree different fixes: never onboarded (registered false), onboarded and down\n(reachable false), and up with a broken raw_exec driver (driver_healthy false). This\nis PMM Extensions' own knowledge rather than probe output, so it is filled in for every host\non every sweep, including hosts no probe reached.",
                       "type": "object",
@@ -2029,7 +2045,7 @@
                   "x-order": 1
                 },
                 "mongodb_version": {
-                  "description": "The MongoDB version to install, e.g. \"7.0.8\". Only the major version\nselects the install source; PSMDB does not ship parallel repos per minor\nversion.",
+                  "description": "The MongoDB version to install, e.g. \"7.0.8\". Only the major version\nselects the install source; PSMDB does not ship parallel repos per minor\nversion. Every node's OS release has to support it, as each node's\nInventoryHost.supported_mongodb_versions lists.",
                   "type": "string",
                   "x-order": 2
                 },
@@ -3423,7 +3439,7 @@
                                     "x-order": 20
                                   },
                                   "process_role": {
-                                    "description": "ProcessRole is what a mongod or mongos is doing in the deployment.\n\nNot the same axis as replica-set state: a SHARDSVR can be PRIMARY or SECONDARY. This\nis the role the process was started in, which is a property of the deployment's shape.\n\n - PROCESS_ROLE_MONGOD: A standalone or replica-set member with no sharding role.\n - PROCESS_ROLE_MONGOS: A router.\n - PROCESS_ROLE_CONFIGSVR: A config-server member.\n - PROCESS_ROLE_SHARDSVR: A shard member.",
+                                    "description": "ProcessRole is what a mongod or mongos is doing in the deployment.\n\nNot the same axis as replica-set state: a SHARDSVR can be PRIMARY or SECONDARY. This\nis the role the process was started in, which is a property of the deployment's shape.\n\n - PROCESS_ROLE_MONGOD: A standalone or replica-set member with no sharding role.\n - PROCESS_ROLE_MONGOS: A router.\n - PROCESS_ROLE_CONFIGSVR: A config-server member.\n - PROCESS_ROLE_SHARDSVR: A shard member.\n - PROCESS_ROLE_ARBITER: An arbiter, in a shard or a plain replica set: it votes but holds no data.",
                                     "type": "string",
                                     "default": "PROCESS_ROLE_UNSPECIFIED",
                                     "enum": [
@@ -3431,7 +3447,8 @@
                                       "PROCESS_ROLE_MONGOD",
                                       "PROCESS_ROLE_MONGOS",
                                       "PROCESS_ROLE_CONFIGSVR",
-                                      "PROCESS_ROLE_SHARDSVR"
+                                      "PROCESS_ROLE_SHARDSVR",
+                                      "PROCESS_ROLE_ARBITER"
                                     ]
                                   },
                                   "status": {
@@ -4106,7 +4123,7 @@
   },
   "tags": [
     {
-      "description": "OmService provides the OpenManager topology and health API.",
+      "description": "OmService provides the Operations for MongoDB topology and health API.",
       "name": "OmService"
     }
   ]

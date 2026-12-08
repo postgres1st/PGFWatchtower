@@ -9,7 +9,6 @@ This is the simplest and most efficient way to install Postgres1st WatchTower wi
 
     - [Deploy on Podman](../install-pmm/install-pmm-server/deployment-options/podman/index.md)
     - [Deploy based on a Docker image](../install-pmm/install-pmm-server/deployment-options/docker/index.md)
-    - [Deploy on Virtual Appliance](../install-pmm/install-pmm-server/deployment-options/virtual/index.md)
     - [Deploy on Kubernetes/OpenShift via Helm](../install-pmm/install-pmm-server/deployment-options/helm/index.md)
     - [Run a Postgres1st WatchTower instance hosted at AWS Marketplace](../install-pmm/install-pmm-server/deployment-options/aws/deploy_aws.md)
 

@@ -262,7 +262,7 @@ func TestExporterConfigsFailClosedWithoutACredential(t *testing.T) {
 		}},
 		{"postgres_exporter", models.PostgresExporterType, func(a *models.Agent) (*agentv1.SetStateRequest_AgentProcess, error) {
 			svc := &models.Service{ServiceID: "s", ServiceType: models.PostgreSQLServiceType, Address: pointer.ToString("1.2.3.4"), Port: pointer.ToUint16(5432), DatabaseName: "postgres"}
-			return postgresExporterConfig(node, nil, svc, a, redactSecrets, legacy)
+			return postgresExporterConfig(node, nil, svc, a, redactSecrets, legacy, "")
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
