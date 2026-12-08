@@ -6,10 +6,10 @@
 %global commit		      ad4af6808bcd361284e8eb8cd1f36b1e98e32bce
 %global shortcommit	    %(c=%{commit}; echo ${c:0:7})
 %define build_timestamp %(date -u +"%y%m%d%H%M")
-%define release         27
+%define release         28
 %define rpm_release     %{release}.%{build_timestamp}.%{shortcommit}%{?dist}
 
-%define clickhouse_datasource_version 4.19.0
+%define clickhouse_datasource_version 4.20.0
 %define polystat_panel_version        2.1.16
 
 %ifarch x86_64

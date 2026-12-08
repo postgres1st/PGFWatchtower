@@ -6,20 +6,20 @@ providing the primary user interface for PostgreSQL monitoring and query analyti
 See [`ui/README.md`](../../README.md) for prerequisites and setup, and
 [`ui/AGENTS.md`](../../AGENTS.md) for the architecture and routing overview.
 
-# Locally testing @percona/percona-ui
+# Locally testing @percona/peak-ui
 
-`@percona/percona-ui` is a normal npm dependency (see `package.json`). To iterate on the library and Postgres1st WatchTower together, `yarn link` an in-progress checkout against this app. The recipe depends on whether you're running `make dev` on the host or `make run-ui` inside the Postgres1st WatchTower devcontainer.
+`@percona/peak-ui` is a normal npm dependency (see `package.json`). To iterate on the library and Postgres1st WatchTower together, `yarn link` an in-progress checkout against this app. The recipe depends on whether you're running `make dev` on the host or `make run-ui` inside the Postgres1st WatchTower devcontainer.
 
 In both cases:
 
-- Check out the lib from https://github.com/percona/percona-ui.
+- Check out the lib from https://github.com/percona/peak-ui.
 - After linking, **uncomment** the `exclude` block in `vite.config.ts` so Vite stops pre-bundling the linked package:
   ```ts
-  // exclude: ['@percona/percona-ui'],
+  // exclude: ['@percona/peak-ui'],
   ```
 - When you're done, **comment the `exclude` block back**, then from `ui/apps/pmm`:
   ```bash
-  yarn unlink @percona/percona-ui
+  yarn unlink @percona/peak-ui
   yarn install --force
   ```
 - Restarting the dev server between linking/unlinking is advised.
@@ -27,7 +27,7 @@ In both cases:
 ## Host-local flow (`make dev`)
 
 - From the lib folder on the host: `pnpm build:watch` and `yarn link`.
-- From `ui/apps/pmm` on the host: `yarn link @percona/percona-ui`.
+- From `ui/apps/pmm` on the host: `yarn link @percona/peak-ui`.
 - Any change in the lib triggers a rebuild and HMR in Postgres1st WatchTower.
 
 ## Devcontainer flow (`make run-ui`)
@@ -36,16 +36,16 @@ The host's `yarn link` global registry isn't visible inside the devcontainer, so
 
 **Bind-mount a host checkout** — keeps the lib editable from your host IDE:
 
-1. Clone `percona-ui` alongside `pmm` on the host (so it sits at `../percona-ui` relative to the repo root).
+1. Clone `peak-ui` alongside `pmm` on the host (so it sits at `../peak-ui` relative to the repo root).
 2. Uncomment the volume mapping in `docker-compose.dev.yml`
-3. `make env-up` (or `make env-up-rebuild` if the container was already running) then `make env` from the host.
+3. Run `make env-up` then `make env` from the host.
 4. Inside the container:
    ```bash
-   cd /root/go/src/github.com/percona/percona-ui
+   cd /root/go/src/github.com/percona/peak-ui
    yarn install
    yarn link
    pnpm build:watch &       # leave the watcher running
    cd /root/go/src/github.com/percona/pmm/ui/apps/pmm
-   yarn link @percona/percona-ui
+   yarn link @percona/peak-ui
    ```
 5. Uncomment the `exclude` block in `vite.config.ts`, then back at the repo root: `make run-ui`.

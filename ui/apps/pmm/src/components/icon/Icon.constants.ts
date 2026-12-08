@@ -44,21 +44,9 @@ export const DYNAMIC_ICON_IMPORT_MAP = {
   'status-at-risk': () => import('icons/status-at-risk.svg?react'),
   'status-down': () => import('icons/status-down.svg?react'),
   'status-updating': () => import('icons/status-updating.svg?react'),
-  'arrow-link': () => import('icons/arrow-link.svg?react'),
-  'bottom-panel-close': () => import('icons/bottom-panel-close.svg?react'),
-  'collapse-content': () => import('icons/collapse-content.svg?react'),
-  'expand-content': () => import('icons/expand-content.svg?react'),
-  'dynamic-feed': () => import('icons/dynamic-feed.svg?react'),
-  'bottom-panel-open': () => import('icons/bottom-panel-open.svg?react'),
-  'electric-bolt': () => import('icons/electric-bolt.svg?react'),
-  'electric-bolt-off': () => import('icons/electric-bolt-off.svg?react'),
-  'play-arrow': () => import('icons/play-arrow.svg?react'),
-  pause: () => import('icons/pause.svg?react'),
-  refresh: () => import('icons/refresh.svg?react'),
-  'file-download': () => import('icons/file-download.svg?react'),
-  // todo: move to percona-ui
+  // todo: move to peak-ui
   'emergency-home': () => import('icons/emergency-home.svg?react'),
-  // todo: move to percona-ui
+  // todo: move to peak-ui
   'chat-info-outlined': () => import('icons/chat-info-outlined.svg?react'),
 };
 
