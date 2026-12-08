@@ -30,7 +30,7 @@ vi.mock('hooks/api/useSettings', async (importOriginal) => ({
 }));
 
 const DEEP_LINK = '/graph/d/node-cpu?viewPanel=22';
-const RETURN_TO_KEY = 'pmm-ui.auth.returnTo';
+const RETURN_TO_KEY = 'pfw-ui.auth.returnTo';
 
 let renderedLocations: string[] = [];
 
@@ -111,7 +111,7 @@ describe('AuthProvider', () => {
     Object.defineProperty(window, 'location', {
       value: {
         ...originalLocation,
-        pathname: '/pmm-ui/graph/d/node-cpu',
+        pathname: '/pfw-ui/graph/d/node-cpu',
         search: '?viewPanel=22',
         hash: '',
         replace: replaceMock,

@@ -150,7 +150,6 @@ func TestImports(t *testing.T) {
 
 	// just to add them to packages.dot
 	for _, service := range []string{
-		"github.com/percona/pmm/managed",
 		"github.com/percona/pmm/managed/cmd/pfw-managed-init",
 		"github.com/percona/pmm/managed/cmd/pfw-managed-starlark",
 		"github.com/percona/pmm/managed/services/agents/grpc",

@@ -360,7 +360,7 @@ func TestValkeyExporterConfig(t *testing.T) {
 					require.Equal(t, "[[", actual.TemplateLeftDelim)
 					require.Equal(t, "]]", actual.TemplateRightDelim)
 					require.Contains(t, actual.Args, tc.expected)
-					require.Contains(t, actual.Args, "--web.listen-address=0.0.0.0:[[ .listen_port ]]")
+					require.Contains(t, actual.Args, "--web.listen-address=127.0.0.1:[[ .listen_port ]]")
 					require.NotContains(t, strings.Join(actual.Args, " "), "{{")
 				})
 			}

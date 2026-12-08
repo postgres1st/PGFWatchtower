@@ -22,7 +22,7 @@ describe('sign in / sign out', () => {
 
   it('remembers the current page when the user signs in explicitly', () => {
     // The anchor bypasses redirectToLogin(), which is where this would otherwise be recorded.
-    atPath('/pmm-ui/graph/d/node-cpu');
+    atPath('/pfw-ui/graph/d/node-cpu');
 
     NAV_SIGN_IN.onClick?.();
 
@@ -36,7 +36,7 @@ describe('sign in / sign out', () => {
 
   it('remembers the page even moments after the shell restored the user to it', () => {
     // A restore arms the bounce guard; a deliberate click on that same page must still register.
-    atPath('/pmm-ui/graph/d/node-cpu');
+    atPath('/pfw-ui/graph/d/node-cpu');
     NAV_SIGN_IN.onClick?.();
     consumeReturnTo();
 
@@ -46,7 +46,7 @@ describe('sign in / sign out', () => {
   });
 
   it('forgets the page when the user signs out', () => {
-    atPath('/pmm-ui/graph/d/node-cpu');
+    atPath('/pfw-ui/graph/d/node-cpu');
     NAV_SIGN_IN.onClick?.();
 
     NAV_SIGN_OUT.onClick?.();

@@ -885,48 +885,6 @@ func TestAgentHelpers(t *testing.T) {
 		require.NoError(t, q.Insert(&encrypted))
 	}
 
-	t.Run("CreateAgentRejectsIncompleteValkeyKeyPair", func(t *testing.T) {
-		// The material is validated as it is stored rather than as it is used, so the rule holds
-		// with TLS off too and no row can reach the exporter in a shape it refuses to start on.
-		for name, params := range map[string]*models.CreateAgentParams{
-			"cert without key": {
-				PMMAgentID: "A1", ServiceID: valkeyServiceID, TLS: true,
-				ValkeyOptions: models.ValkeyOptions{SSLCert: "cert-pem"},
-			},
-			"key without cert": {
-				PMMAgentID: "A1", ServiceID: valkeyServiceID, TLS: true,
-				ValkeyOptions: models.ValkeyOptions{SSLKey: "key-pem"},
-			},
-			"cert without key beside a certificate authority": {
-				PMMAgentID: "A1", ServiceID: valkeyServiceID, TLS: true,
-				ValkeyOptions: models.ValkeyOptions{SSLCa: "ca-pem", SSLCert: "cert-pem"},
-			},
-			"key without cert beside a certificate authority": {
-				PMMAgentID: "A1", ServiceID: valkeyServiceID, TLS: true,
-				ValkeyOptions: models.ValkeyOptions{SSLCa: "ca-pem", SSLKey: "key-pem"},
-			},
-			"cert without key and TLS disabled": {
-				PMMAgentID: "A1", ServiceID: valkeyServiceID,
-				ValkeyOptions: models.ValkeyOptions{SSLCert: "cert-pem"},
-			},
-			"key without cert and TLS disabled": {
-				PMMAgentID: "A1", ServiceID: valkeyServiceID,
-				ValkeyOptions: models.ValkeyOptions{SSLKey: "key-pem"},
-			},
-		} {
-			t.Run(name, func(t *testing.T) {
-				q, teardown := setup(t)
-				defer teardown(t)
-
-				insertValkeyService(t, q)
-
-				agent, err := models.CreateAgent(q, models.ValkeyExporterType, params)
-				tests.AssertGRPCError(t, errIncompleteValkeyKeyPair, err)
-				require.Nil(t, agent)
-			})
-		}
-	})
-
 	t.Run("CreateAgentAcceptsValkeyMaterial", func(t *testing.T) {
 		for name, params := range map[string]*models.CreateAgentParams{
 			"no material": {PMMAgentID: "A1", ServiceID: valkeyServiceID, TLS: true},

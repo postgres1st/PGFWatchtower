@@ -345,7 +345,7 @@ func TestThresholdOverridesFollowTargetRemoval(t *testing.T) {
 		})
 		require.NoError(t, err)
 
-		service, err := models.AddNewService(q, models.MySQLServiceType, &models.AddDBMSServiceParams{
+		service, err := models.AddNewService(q, models.PostgreSQLServiceType, &models.AddDBMSServiceParams{
 			ServiceName: "doomed-service",
 			NodeID:      node.NodeID,
 			Address:     new("127.0.0.1"),
@@ -380,7 +380,7 @@ func TestThresholdOverridesFollowTargetRemoval(t *testing.T) {
 		})
 		require.NoError(t, err)
 
-		service, err := models.AddNewService(q, models.MySQLServiceType, &models.AddDBMSServiceParams{
+		service, err := models.AddNewService(q, models.PostgreSQLServiceType, &models.AddDBMSServiceParams{
 			ServiceName: "cascade-service",
 			NodeID:      node.NodeID,
 			Address:     new("127.0.0.1"),
@@ -417,7 +417,7 @@ func TestThresholdOverridesFollowTargetRemoval(t *testing.T) {
 		})
 		require.NoError(t, err)
 
-		service, err := models.AddNewService(q, models.MySQLServiceType, &models.AddDBMSServiceParams{
+		service, err := models.AddNewService(q, models.PostgreSQLServiceType, &models.AddDBMSServiceParams{
 			ServiceName: "clustered-service",
 			NodeID:      node.NodeID,
 			Cluster:     "prod",

@@ -53,7 +53,7 @@ export const getSessionExpiryCookie = () =>
 export const redirectToLogin = () => {
   // Single choke point for every bounce to login, so the requested URL is always remembered.
   // Grafana's own ?redirectTo= is not used: it replays client-side on a later page load, which
-  // under the /pmm-ui redirect happens inside the iframe and leaves the shell's URL behind.
+  // under the /pfw-ui redirect happens inside the iframe and leaves the shell's URL behind.
   //
   // Safe to call repeatedly - AuthProvider calls it once per render until the browser navigates,
   // and saveReturnTo() is idempotent.

@@ -38,7 +38,7 @@ describe('OmPage', () => {
   });
 
   it('keeps the banner for a browser that dismissed the old one', () => {
-    localStorage.setItem('pmm-ui.om.technicalPreviewDismissed', 'true');
+    localStorage.setItem('pfw-ui.om.technicalPreviewDismissed', 'true');
 
     render(<OmPage>content</OmPage>);
 

@@ -10,7 +10,7 @@ import {
 } from 'lib/constants';
 import { GRAFANA_DIRECT_PATHS } from '@pmm/shared/fixtures';
 
-const RETURN_TO_KEY = 'pmm-ui.auth.returnTo';
+const RETURN_TO_KEY = 'pfw-ui.auth.returnTo';
 const GRAFANA_REDIRECT_TO_KEY = 'redirectTo';
 
 const at = (pathname: string, search = '', hash = '') => ({
@@ -33,24 +33,24 @@ describe('auth.returnTo', () => {
   });
 
   it('saves the shell-relative path with query and hash', () => {
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu', '?viewPanel=22', '#panel-22'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu', '?viewPanel=22', '#panel-22'));
 
     expect(consumeReturnTo()).toBe('/graph/d/node-cpu?viewPanel=22#panel-22');
   });
 
   it('saves native PMM UI pages, not just Grafana routes', () => {
-    saveReturnTo(at('/pmm-ui/settings/advanced'));
+    saveReturnTo(at('/pfw-ui/settings/advanced'));
 
     expect(consumeReturnTo()).toBe('/settings/advanced');
   });
 
-  it('keeps a later /pmm-ui segment intact', () => {
-    saveReturnTo(at('/pmm-ui/graph/d/pmm-ui-dashboard'));
+  it('keeps a later /pfw-ui segment intact', () => {
+    saveReturnTo(at('/pfw-ui/graph/d/pfw-ui-dashboard'));
 
-    expect(consumeReturnTo()).toBe('/graph/d/pmm-ui-dashboard');
+    expect(consumeReturnTo()).toBe('/graph/d/pfw-ui-dashboard');
   });
 
-  it.each(['/pmm-ui', '/pmm-ui/', '/pmm-ui/graph', '/pmm-ui/graph/'])(
+  it.each(['/pfw-ui', '/pfw-ui/', '/pfw-ui/graph', '/pfw-ui/graph/'])(
     'does not save %s — nothing to restore',
     (pathname) => {
       saveReturnTo(at(pathname));
@@ -60,7 +60,7 @@ describe('auth.returnTo', () => {
   );
 
   // Shared with nginx and the compat plugin via @pmm/shared, so the three cannot drift apart.
-  it.each(GRAFANA_DIRECT_PATHS.map((path) => `/pmm-ui${path}`))(
+  it.each(GRAFANA_DIRECT_PATHS.map((path) => `/pfw-ui${path}`))(
     'does not save Grafana direct route %s',
     (pathname) => {
       saveReturnTo(at(pathname));
@@ -75,14 +75,14 @@ describe('auth.returnTo', () => {
       writable: true,
     });
 
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu', '?render=1'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu', '?render=1'));
 
     expect(consumeReturnTo()).toBeNull();
   });
 
   it("drops Grafana's own redirectTo on save and on consume", () => {
     sessionStorage.setItem(GRAFANA_REDIRECT_TO_KEY, '/d/somewhere-else');
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
     expect(sessionStorage.getItem(GRAFANA_REDIRECT_TO_KEY)).toBeNull();
 
     sessionStorage.setItem(GRAFANA_REDIRECT_TO_KEY, '/d/somewhere-else');
@@ -91,7 +91,7 @@ describe('auth.returnTo', () => {
   });
 
   it('returns the target once and only once', () => {
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
 
     expect(consumeReturnTo()).toBe('/graph/d/node-cpu');
     expect(consumeReturnTo()).toBeNull();
@@ -103,7 +103,7 @@ describe('auth.returnTo', () => {
 
   it('expires a target past the TTL', () => {
     vi.useFakeTimers();
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
 
     vi.advanceTimersByTime(AUTH_RETURN_TO_TTL_MS + 1);
 
@@ -112,7 +112,7 @@ describe('auth.returnTo', () => {
 
   it('keeps a target that is still inside the TTL', () => {
     vi.useFakeTimers();
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
 
     vi.advanceTimersByTime(AUTH_RETURN_TO_TTL_MS - 1);
 
@@ -155,7 +155,7 @@ describe('auth.returnTo', () => {
 
   it('round-trips a target whose query contains ..', () => {
     saveReturnTo(
-      at('/pmm-ui/graph/d/node-cpu', '?viewPanel=22&var-version=1..2')
+      at('/pfw-ui/graph/d/node-cpu', '?viewPanel=22&var-version=1..2')
     );
 
     expect(consumeReturnTo()).toBe(
@@ -164,7 +164,7 @@ describe('auth.returnTo', () => {
   });
 
   it('does not save a percent-encoded Grafana auth route', () => {
-    saveReturnTo(at('/pmm-ui/graph/%6Cogin'));
+    saveReturnTo(at('/pfw-ui/graph/%6Cogin'));
 
     expect(consumeReturnTo()).toBeNull();
   });
@@ -206,7 +206,7 @@ describe('auth.returnTo', () => {
     it('does not throw while saving', () => {
       breakStorage();
 
-      expect(() => saveReturnTo(at('/pmm-ui/graph/d/node-cpu'))).not.toThrow();
+      expect(() => saveReturnTo(at('/pfw-ui/graph/d/node-cpu'))).not.toThrow();
     });
 
     it('does not throw while consuming, and restores nothing', () => {
@@ -218,10 +218,10 @@ describe('auth.returnTo', () => {
   });
 
   it('does not re-save the target it just restored', () => {
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
     expect(consumeReturnTo()).toBe('/graph/d/node-cpu');
 
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
 
     expect(consumeReturnTo()).toBeNull();
   });
@@ -229,43 +229,43 @@ describe('auth.returnTo', () => {
   it('remembers the restored page again once the loop window has passed', () => {
     // Restore a deep link, work there a while, then have the session expire on that same page.
     vi.useFakeTimers();
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
     expect(consumeReturnTo()).toBe('/graph/d/node-cpu');
 
     vi.advanceTimersByTime(AUTH_RETURN_TO_LOOP_WINDOW_MS + 1);
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
 
     expect(consumeReturnTo()).toBe('/graph/d/node-cpu');
   });
 
   it('still refuses an immediate bounce back off the restored page', () => {
     vi.useFakeTimers();
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
     expect(consumeReturnTo()).toBe('/graph/d/node-cpu');
 
     vi.advanceTimersByTime(AUTH_RETURN_TO_LOOP_WINDOW_MS - 1);
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
 
     expect(consumeReturnTo()).toBeNull();
   });
 
   it('still saves a different target after a restore', () => {
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
     consumeReturnTo();
 
-    saveReturnTo(at('/pmm-ui/graph/d/node-memory'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-memory'));
 
     expect(consumeReturnTo()).toBe('/graph/d/node-memory');
   });
 
   it('reaches the same verdict however many times it is called', () => {
     // AuthProvider calls this once per render, so the verdict must not depend on the render count.
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
     consumeReturnTo();
 
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
-    saveReturnTo(at('/pmm-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
+    saveReturnTo(at('/pfw-ui/graph/d/node-cpu'));
 
     expect(consumeReturnTo()).toBeNull();
   });

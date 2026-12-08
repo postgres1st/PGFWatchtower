@@ -95,7 +95,7 @@ describe('redirectToLogin', () => {
     Object.defineProperty(window, 'location', {
       value: {
         ...originalLocation,
-        pathname: '/pmm-ui/graph/d/node-cpu',
+        pathname: '/pfw-ui/graph/d/node-cpu',
         search: '',
         hash: '',
         replace,

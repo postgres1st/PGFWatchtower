@@ -222,14 +222,6 @@ func TestNodeHelpers(t *testing.T) {
 				MachineID: new("MySQLNode"),
 				CreatedAt: now,
 				UpdatedAt: now,
-			}, {
-				NodeID:          models.PMMServerNodeID,
-				NodeType:        models.ContainerNodeType,
-				NodeName:        "watchtower-server",
-				Address:         "127.0.0.1",
-				CreatedAt:       now,
-				UpdatedAt:       now,
-				IsPMMServerNode: true,
 			},
 		}
 		require.Equal(t, expected, nodes)

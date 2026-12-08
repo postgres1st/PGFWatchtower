@@ -308,8 +308,9 @@ func TestNodeExporterConfig(t *testing.T) {
 		t.Parallel()
 		node := &models.Node{}
 		exporter := &models.Agent{
-			AgentID:   "agent-id",
-			AgentType: models.NodeExporterType,
+			AgentID:       "agent-id",
+			AgentType:     models.NodeExporterType,
+			AgentPassword: pointer.ToString("agent-password"),
 			ExporterOptions: models.ExporterOptions{
 				// arp is disabled by us already, dmi is not passed by us at all,
 				// netstat.fields is a flag of the netstat collector, not a collector
@@ -400,8 +401,9 @@ func TestNodeExporterConfig(t *testing.T) {
 		t.Parallel()
 		node := &models.Node{}
 		exporter := &models.Agent{
-			AgentID:   "agent-id",
-			AgentType: models.NodeExporterType,
+			AgentID:       "agent-id",
+			AgentType:     models.NodeExporterType,
+			AgentPassword: pointer.ToString("agent-password"),
 			ExporterOptions: models.ExporterOptions{
 				DisabledCollectors: []string{"textfile", "textfile.hr"},
 			},
@@ -494,8 +496,9 @@ func TestNodeExporterConfig(t *testing.T) {
 		t.Parallel()
 		node := &models.Node{}
 		exporter := &models.Agent{
-			AgentID:   "agent-id",
-			AgentType: models.NodeExporterType,
+			AgentID:       "agent-id",
+			AgentType:     models.NodeExporterType,
+			AgentPassword: pointer.ToString("agent-password"),
 			ExporterOptions: models.ExporterOptions{
 				// cpu is default-on and passed by us, arp is default-on and disabled by us already
 				DisabledCollectors: []string{"cpu", "cpu", "arp", "arp"},
@@ -518,8 +521,9 @@ func TestNodeExporterConfig(t *testing.T) {
 			Distro: "darwin",
 		}
 		exporter := &models.Agent{
-			AgentID:   "agent-id",
-			AgentType: models.NodeExporterType,
+			AgentID:       "agent-id",
+			AgentType:     models.NodeExporterType,
+			AgentPassword: pointer.ToString("agent-password"),
 			ExporterOptions: models.ExporterOptions{
 				DisabledCollectors: []string{"cpu", "diskstats"},
 			},

@@ -19,6 +19,13 @@ vi.mock('notistack', () => ({
   enqueueSnackbar,
 }));
 
+// The Updates feature is flag-disabled in the shipped app; force it on here to
+// cover the enabled path.
+vi.mock('lib/constants', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('lib/constants')>();
+  return { ...actual, UPDATES_ENABLED: true };
+});
+
 // captured verbatim from a live PMM 3.8.0 server with updates disabled
 const DISABLED_ERROR_BODY = {
   error: 'PMM updates are disabled',

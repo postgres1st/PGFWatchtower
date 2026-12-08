@@ -158,7 +158,7 @@ describe('AdvancedSettingsForm: Operations for MongoDB', () => {
       getByText(m.openManagerEnabled, { exact: false });
       expect(
         getByRole('link', { name: m.openManagerEnabledAction })
-      ).toHaveAttribute('href', '/pmm-ui/operations');
+      ).toHaveAttribute('href', '/pfw-ui/operations');
     });
 
     // Saving an unrelated field while it is already on must not tell someone

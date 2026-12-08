@@ -7,8 +7,8 @@ import {
   PMM_BASE_PATH,
 } from 'lib/constants';
 
-const RETURN_TO_KEY = 'pmm-ui.auth.returnTo';
-const RETURN_TO_LAST_KEY = 'pmm-ui.auth.returnTo.last';
+const RETURN_TO_KEY = 'pfw-ui.auth.returnTo';
+const RETURN_TO_LAST_KEY = 'pfw-ui.auth.returnTo.last';
 
 /**
  * Grafana's own post-login target. The shell owns post-login navigation, so this is always
@@ -24,7 +24,7 @@ type StoredPath = {
 
 const NOTHING_TO_RESTORE = ['/', ...GRAFANA_HOME_PATHS];
 
-/** Targets are shell-relative (no /pmm-ui), ready to hand to navigate() under that basename. */
+/** Targets are shell-relative (no /pfw-ui), ready to hand to navigate() under that basename. */
 export const isRestorableReturnTo = (target: string) => {
   // Raw, before any normalisation: collapsing slashes first would launder //evil.com into
   // /evil.com.
@@ -77,7 +77,7 @@ const toShellRelative = ({
   search,
   hash,
 }: Pick<Location, 'pathname' | 'search' | 'hash'>) => {
-  // slice, not replace: a later "/pmm-ui" inside the path must not be eaten.
+  // slice, not replace: a later "/pfw-ui" inside the path must not be eaten.
   const relative = pathname.startsWith(PMM_BASE_PATH)
     ? pathname.slice(PMM_BASE_PATH.length) || '/'
     : pathname;
