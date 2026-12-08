@@ -33,6 +33,8 @@ import (
 )
 
 func TestRunPlan(t *testing.T) {
+	skipIfServiceTypeUnsupported(t, models.MySQLServiceType)
+
 	sqlDB := testdb.Open(t, models.SetupFixtures, nil)
 	t.Cleanup(func() {
 		require.NoError(t, sqlDB.Close())
@@ -253,6 +255,8 @@ func TestRunPlan(t *testing.T) {
 // A scheduled run copies its schedule's scope, which can name services deleted
 // since; neither those nor a service deleted mid-run make the run fail.
 func TestRunScopeWithDeletedServices(t *testing.T) {
+	skipIfServiceTypeUnsupported(t, models.MySQLServiceType)
+
 	sqlDB := testdb.Open(t, models.SetupFixtures, nil)
 	t.Cleanup(func() {
 		require.NoError(t, sqlDB.Close())

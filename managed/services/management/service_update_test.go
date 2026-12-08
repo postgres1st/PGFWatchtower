@@ -92,6 +92,7 @@ func (m *updateServiceMocks) expectConnectionCheck() {
 
 func addTestMongoDB(ctx context.Context, t *testing.T, s *ManagementService, m *updateServiceMocks) string {
 	t.Helper()
+	skipIfServiceTypeUnsupported(t, models.MongoDBServiceType)
 
 	m.state.On("RequestStateUpdate", ctx, models.PMMServerAgentID).Once()
 	m.vc.On("RequestSoftwareVersionsUpdate").Once()

@@ -282,6 +282,8 @@ func runAllChecks(t *testing.T, s *Service) *models.AdvisorRun {
 }
 
 func TestChecksForServices(t *testing.T) {
+	skipIfServiceTypeUnsupported(t, models.MySQLServiceType)
+
 	sqlDB := testdb.Open(t, models.SkipFixtures, nil)
 	t.Cleanup(func() {
 		require.NoError(t, sqlDB.Close())
@@ -528,6 +530,8 @@ func TestUserAdvisorChecks(t *testing.T) {
 }
 
 func TestTestAdvisorCheck(t *testing.T) {
+	skipIfServiceTypeUnsupported(t, models.MySQLServiceType)
+
 	sqlDB := testdb.Open(t, models.SkipFixtures, nil)
 	t.Cleanup(func() {
 		require.NoError(t, sqlDB.Close())
@@ -868,6 +872,8 @@ func TestFindTargets(t *testing.T) {
 }
 
 func TestFindTargetsSkipsOnlyInternalPostgreSQL(t *testing.T) {
+	skipIfServiceTypeUnsupported(t, models.MySQLServiceType)
+
 	// NOTE: no t.Parallel() - testdb.Open recreates a single shared database, so concurrent
 	// testdb tests collide.
 	sqlDB := testdb.Open(t, models.SetupFixtures, nil)
@@ -895,6 +901,8 @@ func TestFindTargetsSkipsOnlyInternalPostgreSQL(t *testing.T) {
 }
 
 func TestListTestTargets(t *testing.T) {
+	skipIfServiceTypeUnsupported(t, models.MySQLServiceType)
+
 	// NOTE: no t.Parallel() - testdb.Open recreates a single shared database, so concurrent
 	// testdb tests collide.
 	sqlDB := testdb.Open(t, models.SetupFixtures, nil)
@@ -928,6 +936,8 @@ func TestListTestTargets(t *testing.T) {
 }
 
 func TestListServices(t *testing.T) {
+	skipIfServiceTypeUnsupported(t, models.MySQLServiceType)
+
 	// NOTE: no t.Parallel() - testdb.Open recreates a single shared database, so concurrent
 	// testdb tests collide.
 	sqlDB := testdb.Open(t, models.SetupFixtures, nil)
