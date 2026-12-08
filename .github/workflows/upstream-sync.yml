@@ -1,7 +1,7 @@
 name: Upstream sync
 
-# Merges postgres1st/pfm (the PMM mirror) into a sync/<date> branch, runs the prune
-# script and opens a pull request. Manual, or run it after the mirror updates.
+# Merges percona/pmm main (read directly; no mirror) into a sync/<date> branch, runs the
+# prune script and opens a pull request. Weekly, or manual.
 #
 # GitHub does not start workflows for a pull request opened with the built-in token.
 # Add a fine-grained token as the repository secret PFW_SYNC_TOKEN (contents and pull
@@ -53,7 +53,7 @@ jobs:
           if [ -n "$existing" ]; then echo "PR #$existing already open"; exit 0; fi
           gh pr create --base main --head "$BRANCH" \
             --title "Sync upstream PMM ($(date -u +%Y-%m-%d))" \
-            --body "Automated upstream sync: pfm main merged, prune re-applied.
+            --body "Automated upstream sync: percona/pmm main merged, prune re-applied.
 
           Review \`prune/REPORT.md\` and the upstream changelog. **Merge with 'Create a merge commit'**, not squash or rebase, so the next sync has a common ancestor."
 
