@@ -50,7 +50,7 @@ jobs:
         run: |
           # Tests write under /srv (alerting templates, key files, rules).
           sudo mkdir -p /srv
-          sudo chmod 777 /srv
+          sudo chown "$(id -u):$(id -g)" /srv
           echo -n "ci-test-password" > /srv/.postgres_password
           sudo mkdir -p /opt/postgres1st/watchtower/config
           sudo ln -s "$GITHUB_WORKSPACE/managed/data/advisors" /opt/postgres1st/watchtower/advisors
