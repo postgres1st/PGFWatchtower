@@ -86,7 +86,8 @@ for counsel; the list above is the inventory.
 
 - [ ] Counsel answers recorded above.
 - [ ] Documentation logos removed, or `documentation/` kept out.
-- [ ] Prune v2 remainder (backup, Percona Toolkit labels) and `build/packer/` removed.
+- [ ] Prune v2 remainder (backup, Percona Toolkit labels).
+- [x] `build/packer/` removed (pruned via `prune/paths.txt`; the `10.30.6.9` Percona CI host no longer appears in the tree).
 - [ ] GitHub secret scanning and push protection enabled on the repository.
 - [ ] Branch protection with the required checks (task 14); `CODEOWNERS` added.
 - [ ] `PFW_SYNC_TOKEN` secret added if sync PRs should run CI.
