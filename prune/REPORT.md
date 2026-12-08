@@ -9,6 +9,7 @@ Matched by prune/paths.txt but kept by prune/keep.txt:
 ```
 .github/workflows/admin-tests.yml
 .github/workflows/agent-tests.yml
+.github/workflows/cve-watch.yml
 .github/workflows/dashboards-tests.yml
 .github/workflows/go-build.yml
 .github/workflows/pg-integration.yml
