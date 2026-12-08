@@ -8,10 +8,7 @@ import AddCircle from '@mui/icons-material/AddCircleOutlineOutlined';
 import MoreHoriz from '@mui/icons-material/MoreHorizOutlined';
 import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
 import { Icon } from 'components/icon';
-import {
-  Graph6Icon,
-  NetworkIntelligenceIcon,
-} from '@percona/peak-ui';
+import { Graph6Icon, NetworkIntelligenceIcon } from '@percona/peak-ui';
 
 export const IconMap: Record<string, JSX.Element> = {
   danger: <Dangerous htmlColor="#ff1744" />,
