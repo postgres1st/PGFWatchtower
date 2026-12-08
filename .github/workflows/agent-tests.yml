@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        postgres: ['postgres:16']
+        postgres: ['postgres:14', 'postgres:15', 'postgres:16', 'postgres:17', 'postgres:18']
     env:
       POSTGRES_IMAGE: ${{ matrix.postgres }}
       PG_PRELOADED_LIBS: pg_stat_statements
