@@ -121,7 +121,7 @@ documentation/docs/use/commands/pmm-admin/
 documentation/api/pmm-server-config/
 ```
 
-Assets: `assets/pmm-fav.svg`, `assets/pmm-logo.png`, `assets/pmm-mark.svg`, `css/pmm.css`.
+Assets: `css/pmm.css` (the PMM logo and favicon files were removed with the Percona logos).
 
 **Do not do this with a blanket `sed`.** Not all `pmm-*` strings are stale — some are
 frozen stored and on-the-wire identifiers that must not move (`pmm-agent.log`,
