@@ -31,6 +31,12 @@ jobs:
       fail-fast: false
       matrix:
         postgres: ['postgres:14', 'postgres:15', 'postgres:16', 'postgres:17', 'postgres:18']
+        include:
+          # PostgreSQL 19 went GA on 2026-11-19. Reported but not blocking until it has
+          # passed here for a while; then move it into the list above and drop this entry.
+          - postgres: 'postgres:19'
+            experimental: true
+    continue-on-error: ${{ matrix.experimental == true }}
     env:
       POSTGRES_IMAGE: ${{ matrix.postgres }}
       PG_PRELOADED_LIBS: pg_stat_statements
