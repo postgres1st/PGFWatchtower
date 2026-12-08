@@ -54,7 +54,7 @@ jobs:
         env:
           PFW_ARCH: ${{ matrix.arch }}
         run: |
-          build/scripts/build-pfw-airgap grafana-fe grafana-be pmm-bin \
+          build/scripts/build-pfw-airgap grafana-fe grafana-be pfw-bin \
             exporters rpms closure os-deps
 
       # Exactly the three paths build-pfw-airgap's header says the trusted signing
