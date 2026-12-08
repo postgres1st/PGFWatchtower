@@ -310,8 +310,8 @@ type ListScheduledBackupsDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list scheduled backups default body details items0
-	ListScheduledBackupsDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list scheduled backups default body details items0 additional properties
+	ListScheduledBackupsDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListScheduledBackupsDefaultBodyDetailsItems0) UnmarshalJSON(data []byte
 			}
 			result[k] = toadd
 		}
-		o.ListScheduledBackupsDefaultBodyDetailsItems0 = result
+		o.ListScheduledBackupsDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListScheduledBackupsDefaultBodyDetailsItems0) MarshalJSON() ([]byte, err
 		return nil, err
 	}
 
-	if len(o.ListScheduledBackupsDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListScheduledBackupsDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListScheduledBackupsDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListScheduledBackupsDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -569,14 +569,6 @@ type ListScheduledBackupsOKBodyScheduledBackupsItems0 struct {
 	// Delay between each retry. Should have a suffix in JSON: 2s, 1m, 1h.
 	RetryInterval string `json:"retry_interval,omitempty"`
 
-	// DataModel is a model used for performing a backup.
-	// Enum: ["DATA_MODEL_UNSPECIFIED","DATA_MODEL_PHYSICAL","DATA_MODEL_LOGICAL"]
-	DataModel *string `json:"data_model,omitempty"`
-
-	// BackupMode specifies backup mode.
-	// Enum: ["BACKUP_MODE_UNSPECIFIED","BACKUP_MODE_SNAPSHOT","BACKUP_MODE_INCREMENTAL","BACKUP_MODE_PITR"]
-	Mode *string `json:"mode,omitempty"`
-
 	// Database vendor e.g. PostgreSQL, MongoDB, MySQL.
 	Vendor string `json:"vendor,omitempty"`
 
@@ -590,6 +582,14 @@ type ListScheduledBackupsOKBodyScheduledBackupsItems0 struct {
 
 	// How many artifacts keep. 0 - unlimited.
 	Retention int64 `json:"retention,omitempty"`
+
+	// DataModel is a model used for performing a backup.
+	// Enum: ["DATA_MODEL_UNSPECIFIED","DATA_MODEL_PHYSICAL","DATA_MODEL_LOGICAL"]
+	DataModel *string `json:"data_model,omitempty"`
+
+	// BackupMode specifies backup mode.
+	// Enum: ["BACKUP_MODE_UNSPECIFIED","BACKUP_MODE_SNAPSHOT","BACKUP_MODE_INCREMENTAL","BACKUP_MODE_PITR"]
+	Mode *string `json:"mode,omitempty"`
 }
 
 // Validate validates this list scheduled backups OK body scheduled backups items0
@@ -600,19 +600,19 @@ func (o *ListScheduledBackupsOKBodyScheduledBackupsItems0) Validate(formats strf
 		res = append(res, err)
 	}
 
-	if err := o.validateDataModel(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateMode(formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := o.validateLastRun(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if err := o.validateNextRun(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateDataModel(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateMode(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -628,6 +628,30 @@ func (o *ListScheduledBackupsOKBodyScheduledBackupsItems0) validateStartTime(for
 	}
 
 	if err := validate.FormatOf("start_time", "body", "date-time", o.StartTime.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *ListScheduledBackupsOKBodyScheduledBackupsItems0) validateLastRun(formats strfmt.Registry) error {
+	if swag.IsZero(o.LastRun) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("last_run", "body", "date-time", o.LastRun.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *ListScheduledBackupsOKBodyScheduledBackupsItems0) validateNextRun(formats strfmt.Registry) error {
+	if swag.IsZero(o.NextRun) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("next_run", "body", "date-time", o.NextRun.String(), formats); err != nil {
 		return err
 	}
 
@@ -721,30 +745,6 @@ func (o *ListScheduledBackupsOKBodyScheduledBackupsItems0) validateMode(formats 
 
 	// value enum
 	if err := o.validateModeEnum("mode", "body", *o.Mode); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListScheduledBackupsOKBodyScheduledBackupsItems0) validateLastRun(formats strfmt.Registry) error {
-	if swag.IsZero(o.LastRun) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("last_run", "body", "date-time", o.LastRun.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListScheduledBackupsOKBodyScheduledBackupsItems0) validateNextRun(formats strfmt.Registry) error {
-	if swag.IsZero(o.NextRun) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("next_run", "body", "date-time", o.NextRun.String(), formats); err != nil {
 		return err
 	}
 

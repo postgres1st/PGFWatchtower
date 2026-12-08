@@ -21,14 +21,50 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"sync"
 
+	"github.com/sirupsen/logrus"
 	"gopkg.in/reform.v1"
 )
 
-func encryptionKeyPath() string {
-	customKeyPath := os.Getenv("PMM_ENCRYPTION_KEY_PATH")
+var legacyKeyWarning sync.Once
+
+// KeyPath returns the path the server reads the encryption key from.
+func KeyPath() string {
+	customKeyPath := os.Getenv(CustomEncryptionKeyPathEnvVar)
 	if customKeyPath != "" {
 		return customKeyPath
+	}
+
+	if isTest() {
+		return "./encryption.key"
+	}
+
+	_, err := os.Stat(DefaultEncryptionKeyPath)
+	if !os.IsNotExist(err) {
+		return DefaultEncryptionKeyPath
+	}
+
+	// Adopt the pre-rebrand key rather than generate a new one over the top of a host
+	// that already has data encrypted with it.
+	_, lerr := os.Stat(LegacyEncryptionKeyPath)
+	switch {
+	case lerr == nil:
+		legacyKeyWarning.Do(func() {
+			logrus.Warnf("Encryption: using the pre-rebrand key at %s. "+
+				"Stop the server and rename it to %s when convenient.",
+				LegacyEncryptionKeyPath, DefaultEncryptionKeyPath)
+		})
+
+		return LegacyEncryptionKeyPath
+	case !os.IsNotExist(lerr):
+		// Cannot tell whether the pre-rebrand key exists. Falling through would GENERATE
+		// one, re-keying a host whose data may be encrypted with a key sitting right there
+		// unreadable. Refuse instead: an operator can fix a permission error, but not a
+		// silent re-key.
+		logrus.Panicf("Encryption: cannot determine whether %s exists (%v); "+
+			"refusing to generate a new key, which would make any data "+
+			"encrypted with it unrecoverable", LegacyEncryptionKeyPath, lerr)
 	}
 
 	return DefaultEncryptionKeyPath

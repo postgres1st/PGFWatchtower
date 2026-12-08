@@ -90,7 +90,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -156,7 +156,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -239,7 +239,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -265,6 +265,26 @@
             "schema": {
               "type": "object",
               "properties": {
+                "mongodb_explain": {
+                  "type": "object",
+                  "properties": {
+                    "pmm_agent_id": {
+                      "description": "pfw-agent ID where to run this Action.",
+                      "type": "string",
+                      "x-order": 0
+                    },
+                    "service_id": {
+                      "description": "Service ID for this Action. Required.",
+                      "type": "string",
+                      "x-order": 1
+                    },
+                    "query": {
+                      "description": "Query. Required.",
+                      "type": "string",
+                      "x-order": 2
+                    }
+                  }
+                },
                 "mysql_explain": {
                   "type": "object",
                   "properties": {
@@ -296,8 +316,7 @@
                       "type": "string",
                       "x-order": 4
                     }
-                  },
-                  "x-order": 0
+                  }
                 },
                 "mysql_explain_json": {
                   "type": "object",
@@ -330,8 +349,7 @@
                       "type": "string",
                       "x-order": 4
                     }
-                  },
-                  "x-order": 1
+                  }
                 },
                 "mysql_explain_traditional_json": {
                   "type": "object",
@@ -364,34 +382,7 @@
                       "type": "string",
                       "x-order": 4
                     }
-                  },
-                  "x-order": 2
-                },
-                "mysql_show_index": {
-                  "type": "object",
-                  "properties": {
-                    "pmm_agent_id": {
-                      "description": "pfw-agent ID where to run this Action.",
-                      "type": "string",
-                      "x-order": 0
-                    },
-                    "service_id": {
-                      "description": "Service ID for this Action. Required.",
-                      "type": "string",
-                      "x-order": 1
-                    },
-                    "table_name": {
-                      "description": "Table name. Required. May additionally contain a database name.",
-                      "type": "string",
-                      "x-order": 2
-                    },
-                    "database": {
-                      "description": "Database name. Required if not given in the table_name field.",
-                      "type": "string",
-                      "x-order": 3
-                    }
-                  },
-                  "x-order": 3
+                  }
                 },
                 "mysql_show_create_table": {
                   "type": "object",
@@ -416,8 +407,32 @@
                       "type": "string",
                       "x-order": 3
                     }
-                  },
-                  "x-order": 4
+                  }
+                },
+                "mysql_show_index": {
+                  "type": "object",
+                  "properties": {
+                    "pmm_agent_id": {
+                      "description": "pfw-agent ID where to run this Action.",
+                      "type": "string",
+                      "x-order": 0
+                    },
+                    "service_id": {
+                      "description": "Service ID for this Action. Required.",
+                      "type": "string",
+                      "x-order": 1
+                    },
+                    "table_name": {
+                      "description": "Table name. Required. May additionally contain a database name.",
+                      "type": "string",
+                      "x-order": 2
+                    },
+                    "database": {
+                      "description": "Database name. Required if not given in the table_name field.",
+                      "type": "string",
+                      "x-order": 3
+                    }
+                  }
                 },
                 "mysql_show_table_status": {
                   "type": "object",
@@ -442,8 +457,7 @@
                       "type": "string",
                       "x-order": 3
                     }
-                  },
-                  "x-order": 5
+                  }
                 },
                 "postgres_show_create_table": {
                   "type": "object",
@@ -468,8 +482,7 @@
                       "type": "string",
                       "x-order": 3
                     }
-                  },
-                  "x-order": 6
+                  }
                 },
                 "postgres_show_index": {
                   "type": "object",
@@ -494,29 +507,7 @@
                       "type": "string",
                       "x-order": 3
                     }
-                  },
-                  "x-order": 7
-                },
-                "mongodb_explain": {
-                  "type": "object",
-                  "properties": {
-                    "pmm_agent_id": {
-                      "description": "pfw-agent ID where to run this Action.",
-                      "type": "string",
-                      "x-order": 0
-                    },
-                    "service_id": {
-                      "description": "Service ID for this Action. Required.",
-                      "type": "string",
-                      "x-order": 1
-                    },
-                    "query": {
-                      "description": "Query. Required.",
-                      "type": "string",
-                      "x-order": 2
-                    }
-                  },
-                  "x-order": 8
+                  }
                 },
                 "pt_mongodb_summary": {
                   "type": "object",
@@ -532,8 +523,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 9
+                  }
                 },
                 "pt_mysql_summary": {
                   "type": "object",
@@ -549,8 +539,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 10
+                  }
                 },
                 "pt_postgres_summary": {
                   "type": "object",
@@ -566,8 +555,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 11
+                  }
                 }
               }
             }
@@ -579,6 +567,21 @@
             "schema": {
               "type": "object",
               "properties": {
+                "mongodb_explain": {
+                  "type": "object",
+                  "properties": {
+                    "action_id": {
+                      "description": "Unique Action ID.",
+                      "type": "string",
+                      "x-order": 0
+                    },
+                    "pmm_agent_id": {
+                      "description": "pfw-agent ID where to this Action was started.",
+                      "type": "string",
+                      "x-order": 1
+                    }
+                  }
+                },
                 "mysql_explain": {
                   "type": "object",
                   "properties": {
@@ -592,8 +595,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 0
+                  }
                 },
                 "mysql_explain_json": {
                   "type": "object",
@@ -608,8 +610,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 1
+                  }
                 },
                 "mysql_explain_traditional_json": {
                   "type": "object",
@@ -624,24 +625,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 2
-                },
-                "mysql_show_index": {
-                  "type": "object",
-                  "properties": {
-                    "action_id": {
-                      "description": "Unique Action ID.",
-                      "type": "string",
-                      "x-order": 0
-                    },
-                    "pmm_agent_id": {
-                      "description": "pfw-agent ID where to this Action was started.",
-                      "type": "string",
-                      "x-order": 1
-                    }
-                  },
-                  "x-order": 3
+                  }
                 },
                 "mysql_show_create_table": {
                   "type": "object",
@@ -656,8 +640,22 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 4
+                  }
+                },
+                "mysql_show_index": {
+                  "type": "object",
+                  "properties": {
+                    "action_id": {
+                      "description": "Unique Action ID.",
+                      "type": "string",
+                      "x-order": 0
+                    },
+                    "pmm_agent_id": {
+                      "description": "pfw-agent ID where to this Action was started.",
+                      "type": "string",
+                      "x-order": 1
+                    }
+                  }
                 },
                 "mysql_show_table_status": {
                   "type": "object",
@@ -672,8 +670,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 5
+                  }
                 },
                 "postgresql_show_create_table": {
                   "type": "object",
@@ -688,8 +685,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 6
+                  }
                 },
                 "postgresql_show_index": {
                   "type": "object",
@@ -704,24 +700,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 7
-                },
-                "mongodb_explain": {
-                  "type": "object",
-                  "properties": {
-                    "action_id": {
-                      "description": "Unique Action ID.",
-                      "type": "string",
-                      "x-order": 0
-                    },
-                    "pmm_agent_id": {
-                      "description": "pfw-agent ID where to this Action was started.",
-                      "type": "string",
-                      "x-order": 1
-                    }
-                  },
-                  "x-order": 8
+                  }
                 },
                 "pt_mongodb_summary": {
                   "type": "object",
@@ -737,8 +716,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 9
+                  }
                 },
                 "pt_mysql_summary": {
                   "type": "object",
@@ -754,8 +732,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 10
+                  }
                 },
                 "pt_postgres_summary": {
                   "type": "object",
@@ -771,8 +748,7 @@
                       "type": "string",
                       "x-order": 1
                     }
-                  },
-                  "x-order": 11
+                  }
                 }
               }
             }
@@ -801,7 +777,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }

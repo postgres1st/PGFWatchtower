@@ -96,7 +96,8 @@ repository, [postgres1st/pfm](https://github.com/postgres1st/pfm), and remain av
 its releases page together with the matching source. Later releases are published from this
 repository.
 
-## Licensing
+<details>
+<summary><b>Backup and restore: MongoDB with point-in-time recovery, MySQL in Technical Preview</b></summary>
 
 Postgres1st WatchTower is built on Percona Monitoring and Management and Grafana, and everything Postgres1st
 builds is licensed under the **GNU Affero General Public License, version 3**.

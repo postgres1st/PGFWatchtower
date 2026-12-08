@@ -32,7 +32,7 @@ func requireNoDuplicateFlags(t *testing.T, flags []string) {
 	t.Helper()
 	s := make(map[string]struct{})
 	for _, f := range flags {
-		name := strings.Split(f, "=")[0]
+		name, _, _ := strings.Cut(f, "=")
 		if after, ok := strings.CutPrefix(name, "--no-"); ok { // kingpin's --no-<name> disables --<name>
 			name = "--" + after
 		}
@@ -254,7 +254,7 @@ func TestExporterConfigsFailClosedWithoutACredential(t *testing.T) {
 		}},
 		{"mysqld_exporter", models.MySQLdExporterType, func(a *models.Agent) (*agentv1.SetStateRequest_AgentProcess, error) {
 			svc := &models.Service{ServiceID: "s", ServiceType: models.MySQLServiceType, Address: pointer.ToString("1.2.3.4"), Port: pointer.ToUint16(3306)}
-			return mysqldExporterConfig(node, svc, a, redactSecrets, legacy)
+			return mysqldExporterConfig(node, nil, svc, a, redactSecrets, legacy)
 		}},
 		{"proxysql_exporter", models.ProxySQLExporterType, func(a *models.Agent) (*agentv1.SetStateRequest_AgentProcess, error) {
 			svc := &models.Service{ServiceID: "s", ServiceType: models.ProxySQLServiceType, Address: pointer.ToString("1.2.3.4"), Port: pointer.ToUint16(6032)}
@@ -262,7 +262,7 @@ func TestExporterConfigsFailClosedWithoutACredential(t *testing.T) {
 		}},
 		{"postgres_exporter", models.PostgresExporterType, func(a *models.Agent) (*agentv1.SetStateRequest_AgentProcess, error) {
 			svc := &models.Service{ServiceID: "s", ServiceType: models.PostgreSQLServiceType, Address: pointer.ToString("1.2.3.4"), Port: pointer.ToUint16(5432), DatabaseName: "postgres"}
-			return postgresExporterConfig(node, svc, a, redactSecrets, legacy)
+			return postgresExporterConfig(node, nil, svc, a, redactSecrets, legacy)
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -274,4 +274,13 @@ func TestExporterConfigsFailClosedWithoutACredential(t *testing.T) {
 			require.Nil(t, cfg)
 		})
 	}
+}
+
+// models cannot import the agent API, so it spells the TLS text file names out a second
+// time. Renaming one of them on either side breaks every already-deployed agent, which
+// this package can see because it is the one that puts the names on the wire.
+func TestTLSFileNamesMatchAgentAPI(t *testing.T) {
+	assert.Equal(t, agentv1.TLSCaFileName, models.TLSCaFileName)
+	assert.Equal(t, agentv1.TLSCertFileName, models.TLSCertFileName)
+	assert.Equal(t, agentv1.TLSKeyFileName, models.TLSKeyFileName)
 }

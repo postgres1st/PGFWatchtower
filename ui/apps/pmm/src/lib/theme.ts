@@ -1,7 +1,27 @@
 import type { PaletteMode, ThemeOptions } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { deepmerge } from '@mui/utils';
 import { pmmThemeOptions } from '@percona/peak-ui';
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+// Same rules as MUI's deepmerge: plain objects merge key by key, anything else
+// (arrays included) is replaced by the source value. `@mui/utils` is not a
+// direct dependency of this workspace package, so it cannot be imported here.
+const deepmerge = <T extends object>(target: T, source: object): T => {
+  const output: Record<string, unknown> = { ...(target as object) };
+
+  Object.entries(source).forEach(([key, value]) => {
+    const current = output[key];
+
+    output[key] =
+      isPlainObject(current) && isPlainObject(value)
+        ? deepmerge(current, value)
+        : value;
+  });
+
+  return output as T;
+};
 
 /**
  * Postgres1st brand theme.

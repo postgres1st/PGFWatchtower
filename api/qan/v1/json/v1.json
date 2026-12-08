@@ -55,7 +55,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -190,7 +190,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -261,7 +261,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -448,8 +448,7 @@
                                   "format": "float",
                                   "x-order": 7
                                 }
-                              },
-                              "x-order": 0
+                              }
                             }
                           }
                         },
@@ -988,7 +987,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -1056,7 +1055,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -1134,7 +1133,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -1229,19 +1228,6 @@
                         "type": "string",
                         "x-order": 0
                       },
-                      "example_type": {
-                        "description": "ExampleType is a type of query example selected for this query class in given period of time.",
-                        "type": "string",
-                        "default": "EXAMPLE_TYPE_UNSPECIFIED",
-                        "enum": [
-                          "EXAMPLE_TYPE_UNSPECIFIED",
-                          "EXAMPLE_TYPE_RANDOM",
-                          "EXAMPLE_TYPE_SLOWEST",
-                          "EXAMPLE_TYPE_FASTEST",
-                          "EXAMPLE_TYPE_WITH_ERROR"
-                        ],
-                        "x-order": 1
-                      },
                       "is_truncated": {
                         "type": "integer",
                         "format": "int64",
@@ -1282,6 +1268,18 @@
                           "type": "string"
                         },
                         "x-order": 10
+                      },
+                      "example_type": {
+                        "description": "ExampleType is a type of query example selected for this query class in given period of time.",
+                        "type": "string",
+                        "default": "EXAMPLE_TYPE_UNSPECIFIED",
+                        "enum": [
+                          "EXAMPLE_TYPE_UNSPECIFIED",
+                          "EXAMPLE_TYPE_RANDOM",
+                          "EXAMPLE_TYPE_SLOWEST",
+                          "EXAMPLE_TYPE_FASTEST",
+                          "EXAMPLE_TYPE_WITH_ERROR"
+                        ]
                       }
                     }
                   },
@@ -1314,7 +1312,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -1392,7 +1390,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -1475,7 +1473,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -1595,7 +1593,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -1698,7 +1696,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -2436,8 +2434,7 @@
                       "type": "string",
                       "x-order": 11
                     }
-                  },
-                  "x-order": 5
+                  }
                 }
               }
             }
@@ -2466,7 +2463,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }

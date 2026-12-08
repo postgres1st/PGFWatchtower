@@ -38,17 +38,6 @@
                         "type": "string",
                         "x-order": 0
                       },
-                      "status": {
-                        "type": "string",
-                        "default": "DUMP_STATUS_UNSPECIFIED",
-                        "enum": [
-                          "DUMP_STATUS_UNSPECIFIED",
-                          "DUMP_STATUS_IN_PROGRESS",
-                          "DUMP_STATUS_SUCCESS",
-                          "DUMP_STATUS_ERROR"
-                        ],
-                        "x-order": 1
-                      },
                       "service_names": {
                         "type": "array",
                         "items": {
@@ -75,6 +64,16 @@
                         "description": "This field is set to true if the dump was created with encryption enabled, and false otherwise.",
                         "type": "boolean",
                         "x-order": 6
+                      },
+                      "status": {
+                        "type": "string",
+                        "default": "DUMP_STATUS_UNSPECIFIED",
+                        "enum": [
+                          "DUMP_STATUS_UNSPECIFIED",
+                          "DUMP_STATUS_IN_PROGRESS",
+                          "DUMP_STATUS_SUCCESS",
+                          "DUMP_STATUS_ERROR"
+                        ]
                       }
                     }
                   },
@@ -107,7 +106,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -201,7 +200,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -269,7 +268,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -371,7 +370,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -423,8 +422,7 @@
                       "type": "string",
                       "x-order": 3
                     }
-                  },
-                  "x-order": 1
+                  }
                 }
               }
             }
@@ -461,7 +459,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }

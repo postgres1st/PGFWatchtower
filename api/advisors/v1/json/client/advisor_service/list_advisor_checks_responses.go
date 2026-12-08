@@ -310,8 +310,8 @@ type ListAdvisorChecksDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list advisor checks default body details items0
-	ListAdvisorChecksDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list advisor checks default body details items0 additional properties
+	ListAdvisorChecksDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListAdvisorChecksDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) e
 			}
 			result[k] = toadd
 		}
-		o.ListAdvisorChecksDefaultBodyDetailsItems0 = result
+		o.ListAdvisorChecksDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListAdvisorChecksDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error)
 		return nil, err
 	}
 
-	if len(o.ListAdvisorChecksDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListAdvisorChecksDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListAdvisorChecksDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListAdvisorChecksDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -541,78 +541,30 @@ type ListAdvisorChecksOKBodyChecksItems0 struct {
 	// Short human-readable summary.
 	Summary string `json:"summary,omitempty"`
 
-	// AdvisorCheckInterval represents possible execution interval values for checks.
-	// Enum: ["ADVISOR_CHECK_INTERVAL_UNSPECIFIED","ADVISOR_CHECK_INTERVAL_STANDARD","ADVISOR_CHECK_INTERVAL_FREQUENT","ADVISOR_CHECK_INTERVAL_RARE"]
-	Interval *string `json:"interval,omitempty"`
-
 	// family
 	// Enum: ["ADVISOR_CHECK_FAMILY_UNSPECIFIED","ADVISOR_CHECK_FAMILY_MYSQL","ADVISOR_CHECK_FAMILY_POSTGRESQL","ADVISOR_CHECK_FAMILY_MONGODB"]
 	Family *string `json:"family,omitempty"`
+
+	// AdvisorCheckInterval represents possible execution interval values for checks.
+	// Enum: ["ADVISOR_CHECK_INTERVAL_UNSPECIFIED","ADVISOR_CHECK_INTERVAL_STANDARD","ADVISOR_CHECK_INTERVAL_FREQUENT","ADVISOR_CHECK_INTERVAL_RARE"]
+	Interval *string `json:"interval,omitempty"`
 }
 
 // Validate validates this list advisor checks OK body checks items0
 func (o *ListAdvisorChecksOKBodyChecksItems0) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateInterval(formats); err != nil {
+	if err := o.validateFamily(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := o.validateFamily(formats); err != nil {
+	if err := o.validateInterval(formats); err != nil {
 		res = append(res, err)
 	}
 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-var listAdvisorChecksOkBodyChecksItems0TypeIntervalPropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["ADVISOR_CHECK_INTERVAL_UNSPECIFIED","ADVISOR_CHECK_INTERVAL_STANDARD","ADVISOR_CHECK_INTERVAL_FREQUENT","ADVISOR_CHECK_INTERVAL_RARE"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		listAdvisorChecksOkBodyChecksItems0TypeIntervalPropEnum = append(listAdvisorChecksOkBodyChecksItems0TypeIntervalPropEnum, v)
-	}
-}
-
-const (
-
-	// ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALUNSPECIFIED captures enum value "ADVISOR_CHECK_INTERVAL_UNSPECIFIED"
-	ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALUNSPECIFIED string = "ADVISOR_CHECK_INTERVAL_UNSPECIFIED"
-
-	// ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALSTANDARD captures enum value "ADVISOR_CHECK_INTERVAL_STANDARD"
-	ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALSTANDARD string = "ADVISOR_CHECK_INTERVAL_STANDARD"
-
-	// ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALFREQUENT captures enum value "ADVISOR_CHECK_INTERVAL_FREQUENT"
-	ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALFREQUENT string = "ADVISOR_CHECK_INTERVAL_FREQUENT"
-
-	// ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALRARE captures enum value "ADVISOR_CHECK_INTERVAL_RARE"
-	ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALRARE string = "ADVISOR_CHECK_INTERVAL_RARE"
-)
-
-// prop value enum
-func (o *ListAdvisorChecksOKBodyChecksItems0) validateIntervalEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, listAdvisorChecksOkBodyChecksItems0TypeIntervalPropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *ListAdvisorChecksOKBodyChecksItems0) validateInterval(formats strfmt.Registry) error {
-	if swag.IsZero(o.Interval) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateIntervalEnum("interval", "body", *o.Interval); err != nil {
-		return err
-	}
-
 	return nil
 }
 
@@ -658,6 +610,54 @@ func (o *ListAdvisorChecksOKBodyChecksItems0) validateFamily(formats strfmt.Regi
 
 	// value enum
 	if err := o.validateFamilyEnum("family", "body", *o.Family); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var listAdvisorChecksOkBodyChecksItems0TypeIntervalPropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["ADVISOR_CHECK_INTERVAL_UNSPECIFIED","ADVISOR_CHECK_INTERVAL_STANDARD","ADVISOR_CHECK_INTERVAL_FREQUENT","ADVISOR_CHECK_INTERVAL_RARE"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		listAdvisorChecksOkBodyChecksItems0TypeIntervalPropEnum = append(listAdvisorChecksOkBodyChecksItems0TypeIntervalPropEnum, v)
+	}
+}
+
+const (
+
+	// ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALUNSPECIFIED captures enum value "ADVISOR_CHECK_INTERVAL_UNSPECIFIED"
+	ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALUNSPECIFIED string = "ADVISOR_CHECK_INTERVAL_UNSPECIFIED"
+
+	// ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALSTANDARD captures enum value "ADVISOR_CHECK_INTERVAL_STANDARD"
+	ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALSTANDARD string = "ADVISOR_CHECK_INTERVAL_STANDARD"
+
+	// ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALFREQUENT captures enum value "ADVISOR_CHECK_INTERVAL_FREQUENT"
+	ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALFREQUENT string = "ADVISOR_CHECK_INTERVAL_FREQUENT"
+
+	// ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALRARE captures enum value "ADVISOR_CHECK_INTERVAL_RARE"
+	ListAdvisorChecksOKBodyChecksItems0IntervalADVISORCHECKINTERVALRARE string = "ADVISOR_CHECK_INTERVAL_RARE"
+)
+
+// prop value enum
+func (o *ListAdvisorChecksOKBodyChecksItems0) validateIntervalEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, listAdvisorChecksOkBodyChecksItems0TypeIntervalPropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *ListAdvisorChecksOKBodyChecksItems0) validateInterval(formats strfmt.Registry) error {
+	if swag.IsZero(o.Interval) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateIntervalEnum("interval", "body", *o.Interval); err != nil {
 		return err
 	}
 

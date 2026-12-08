@@ -74,3 +74,8 @@ documentation/docs/assets/pmm-logo.png
 documentation/docs/assets/pmm-fav.svg
 documentation/docs/assets/pmm-mark.svg
 build/packer/**
+
+# Upstream tests for Apps, Extensions and OpenManager navigation, features this build removes.
+ui/apps/pmm/src/contexts/navigation/navigation.provider.test.tsx
+managed/services/management/azure_database_test.go
+managed/services/agents/valkey_test.go

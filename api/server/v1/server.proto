@@ -3,6 +3,7 @@ syntax = "proto3";
 package server.v1;
 
 import "common/common.proto";
+import "extensions/v1/redact.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
@@ -42,7 +43,7 @@ message VersionResponse {
   VersionInfo managed = 3;
   // Postgres1st WatchTower Server distribution method.
   DistributionMethod distribution_method = 4;
-  // TODO Versions and statuses of Grafana, Prometheus, PostgreSQL, qan-api2, ClickHouse, pfw-agent, etc.
+  // TODO Versions and statuses of Grafana, Prometheus, PostgreSQL, qan-api2, ClickHouse, pmm-agent, etc.
 }
 
 message ReadinessRequest {}
@@ -98,6 +99,25 @@ message ListChangeLogsResponse {
 
   // Last check time.
   google.protobuf.Timestamp last_check = 2;
+}
+
+message UpdateStatusRequest {
+  // Authentication token. Accepted from pre-3.9 clients.
+  string auth_token = 1 [
+    deprecated = true,
+    (extensions.v1.sensitive) = REDACT_TYPE_FULL
+  ];
+  // Progress log offset. Accepted from pre-3.9 clients but ignored.
+  uint32 log_offset = 2 [deprecated = true];
+}
+
+message UpdateStatusResponse {
+  // Progress log lines. Always empty, kept so pre-3.9 clients can parse the response.
+  repeated string log_lines = 1 [deprecated = true];
+  // Progress log offset for the next request. Always zero, kept so pre-3.9 clients can parse the response.
+  uint32 log_offset = 2 [deprecated = true];
+  // True once Postgres1st WatchTower Server has finished initializing.
+  bool done = 3;
 }
 
 // MetricsResolutions represents Prometheus exporters metrics resolutions.
@@ -156,9 +176,14 @@ message Settings {
   // Field 20 (update_snooze_duration) was removed when GUI-triggered upgrades were deprecated.
   reserved 20;
   reserved "update_snooze_duration";
+  // True if PMM Extensions is enabled. Read-only: it reports how this PMM
+  // Server process was started, and cannot be changed through ChangeSettings.
+  bool extensions_enabled = 21;
+  // True if OpenManager is enabled.
+  bool om_enabled = 22;
   // Database service types this deployment accepts, as lowercase model identifiers
   // (e.g. "postgresql"). Clients use it to hide unsupported types.
-  repeated string supported_service_types = 21;
+  repeated string supported_service_types = 23;
 }
 
 // ReadOnlySettings represents a stripped-down version of Postgres1st WatchTower Server settings that can be accessed by users of all roles.
@@ -179,9 +204,13 @@ message ReadOnlySettings {
   bool azurediscover_enabled = 7;
   // True if Access Control is enabled.
   bool enable_access_control = 8;
+  // True if PMM Extensions is enabled.
+  bool extensions_enabled = 9;
+  // True if OpenManager is enabled.
+  bool om_enabled = 10;
   // Database service types this deployment accepts, as lowercase model identifiers
   // (e.g. "postgresql"). Clients use it to hide unsupported types.
-  repeated string supported_service_types = 9;
+  repeated string supported_service_types = 11;
 }
 
 message GetSettingsRequest {}
@@ -223,6 +252,8 @@ message ChangeSettingsRequest {
   // Field 15 (update_snooze_duration) was removed when GUI-triggered upgrades were deprecated.
   reserved 15;
   reserved "update_snooze_duration";
+  // Enable OpenManager.
+  optional bool enable_om = 16;
 }
 
 message ChangeSettingsResponse {
@@ -270,6 +301,20 @@ service ServerService {
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
       summary: "Get the changelog"
       description: "Display a changelog comparing the installed version to the latest available version."
+    };
+  }
+  // UpdateStatus returns Postgres1st WatchTower Server initialization status.
+  //
+  // It exists for pre-3.9 clients, which poll it after triggering an update to learn when the
+  // freshly started Postgres1st WatchTower Server has finished initializing. Only the "done" field is meaningful.
+  rpc UpdateStatus(UpdateStatusRequest) returns (UpdateStatusResponse) {
+    option (google.api.http) = {
+      post: "/v1/server/updates:getStatus"
+      body: "*"
+    };
+    option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+      summary: "Update status"
+      description: "Returns Postgres1st WatchTower Server initialization status."
     };
   }
   // GetSettings returns current Postgres1st WatchTower Server settings.

@@ -52,11 +52,16 @@ type ConfigCommand struct {
 	Region            string   `help:"Node region"`
 	Az                string   `help:"Node availability zone"`
 	AgentPassword     string   `help:"Custom password for /metrics endpoint"`
-	Force             bool     `help:"Remove Node with that name with all dependent Services and Agents if one exist"`
+	Force             bool     `help:"Register the Node even if this pmm-agent is registered, removing any existing Node with that name and its Services and Agents"`
 	DisableCollectors []string `help:"Comma-separated list of collector names to exclude from exporter"`
 	CustomLabels      string   `placeholder:"KEY=VALUE,KEY=VALUE,..." help:"Custom user-assigned labels"`
 	BasePath          string   `name:"paths-base" help:"Base path where all binaries, tools and collectors of the Postgres1st WatchTower Agent are located"`
 	LogLinesCount     uint     `help:"Take and return N most recent log lines in logs.zip for each: server, every configured exporters and agents" default:"1024"`
+
+	// Forwarded to `pmm-agent setup`, which has to read the configuration file to tell whether this Node
+	// is already registered. Without the key an encrypted file reads exactly like a damaged one.
+	ConfigFileKeyFile     string `help:"Path to the key file used to encrypt/decrypt the pfw-agent configuration file" env:"PFW_AGENT_CONFIG_FILE_KEY_FILE"`
+	ConfigFileKeyPassword string `help:"Password for the key file (if required)" env:"PFW_AGENT_CONFIG_FILE_KEY_PASSWORD"`
 }
 
 func (cmd *ConfigCommand) args(globals *flags.GlobalFlags) ([]string, bool) {
@@ -105,6 +110,12 @@ func (cmd *ConfigCommand) args(globals *flags.GlobalFlags) ([]string, bool) {
 
 	if cmd.LogLinesCount > 0 {
 		res = append(res, fmt.Sprintf("--log-lines-count=%d", cmd.LogLinesCount))
+	}
+
+	// Before `setup`: this is pmm-agent's own flag, not the subcommand's. The key file password is not
+	// passed here - RunCmd hands it over in the environment, out of the argv every local user can read.
+	if cmd.ConfigFileKeyFile != "" {
+		res = append(res, "--config-file-key-file="+cmd.ConfigFileKeyFile)
 	}
 
 	res = append(res, "setup")
@@ -171,8 +182,11 @@ func (cmd *ConfigCommand) RunCmd(globals *flags.GlobalFlags) (Result, error) {
 	args, switchedToTLS := cmd.args(globals)
 	c := exec.Command("pfw-agent", args...) //nolint:gosec
 	c.Env = append(os.Environ(), serverPasswordEnv(globals)...)
-	// c.Args is logged, not c.Env: the whole point is that the credential is no
-	// longer in the argument list, and debug logs must not put it back.
+	// Credentials travel in the environment, not the argv that `ps` shows to every local
+	// user and the debug line below logs (c.Args is logged, c.Env is not).
+	if cmd.ConfigFileKeyPassword != "" {
+		c.Env = append(c.Env, "PFW_AGENT_CONFIG_FILE_KEY_PASSWORD="+cmd.ConfigFileKeyPassword)
+	}
 	logrus.Debugf("Running: %s", strings.Join(c.Args, " "))
 	b, err := c.Output() // hide pmm-agent's stderr logging
 	res := &configResult{

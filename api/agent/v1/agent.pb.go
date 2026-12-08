@@ -2972,10 +2972,10 @@ type AgentMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	// The responder sets the status field in two situations:
-	//  1. When it received a request with the payload field not set.
-	//     That means that responded is older than the requester, and doesn't know about newer payload types.
-	//     Status code UNIMPLEMENTED (12) is reserved for that case.
-	//  2. When the payload is set, but the request can't be performed due to some error.
+	// 1. When it received a request with the payload field not set.
+	//    That means that responded is older than the requester, and doesn't know about newer payload types.
+	//    Status code UNIMPLEMENTED (12) is reserved for that case.
+	// 2. When the payload is set, but the request can't be performed due to some error.
 	Status *status.Status `protobuf:"bytes,2047,opt,name=status,proto3" json:"status,omitempty"`
 	// Types that are valid to be assigned to Payload:
 	//
@@ -3333,10 +3333,10 @@ type ServerMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	// The responder sets the status field in two situations:
-	//  1. When it received a request with the payload field not set.
-	//     That means that responded is older than the requester, and doesn't know about newer payload types.
-	//     Status code UNIMPLEMENTED (12) is reserved for that case.
-	//  2. When the payload is set, but the request can't be performed due to some error.
+	// 1. When it received a request with the payload field not set.
+	//    That means that responded is older than the requester, and doesn't know about newer payload types.
+	//    Status code UNIMPLEMENTED (12) is reserved for that case.
+	// 2. When the payload is set, but the request can't be performed due to some error.
 	Status *status.Status `protobuf:"bytes,2047,opt,name=status,proto3" json:"status,omitempty"`
 	// Types that are valid to be assigned to Payload:
 	//
@@ -7221,6 +7221,7 @@ var (
 		(*v11.Metadata)(nil),                                           // 104: backup.v1.Metadata
 	}
 )
+
 var file_agent_v1_agent_proto_depIdxs = []int32{
 	44,  // 0: agent.v1.TextFiles.files:type_name -> agent.v1.TextFiles.FilesEntry
 	94,  // 1: agent.v1.Pong.current_time:type_name -> google.protobuf.Timestamp

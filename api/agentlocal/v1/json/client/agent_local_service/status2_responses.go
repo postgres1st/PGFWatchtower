@@ -310,8 +310,8 @@ type Status2DefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// status2 default body details items0
-	Status2DefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// status2 default body details items0 additional properties
+	Status2DefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *Status2DefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error {
 			}
 			result[k] = toadd
 		}
-		o.Status2DefaultBodyDetailsItems0 = result
+		o.Status2DefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o Status2DefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.Status2DefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.Status2DefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.Status2DefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.Status2DefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -608,6 +608,13 @@ type Status2OKBodyAgentsInfoItems0 struct {
 	// agent id
 	AgentID string `json:"agent_id,omitempty"`
 
+	// The current listen port of this Agent (exporter or vmagent).
+	// Zero for other Agent types, or if unknown or not yet supported.
+	ListenPort int64 `json:"listen_port,omitempty"`
+
+	// process exec path
+	ProcessExecPath string `json:"process_exec_path,omitempty"`
+
 	// AgentType describes supported Agent types.
 	// Enum: ["AGENT_TYPE_UNSPECIFIED","AGENT_TYPE_PMM_AGENT","AGENT_TYPE_VM_AGENT","AGENT_TYPE_NODE_EXPORTER","AGENT_TYPE_MYSQLD_EXPORTER","AGENT_TYPE_MONGODB_EXPORTER","AGENT_TYPE_POSTGRES_EXPORTER","AGENT_TYPE_PROXYSQL_EXPORTER","AGENT_TYPE_VALKEY_EXPORTER","AGENT_TYPE_QAN_MYSQL_PERFSCHEMA_AGENT","AGENT_TYPE_QAN_MYSQL_SLOWLOG_AGENT","AGENT_TYPE_QAN_MONGODB_PROFILER_AGENT","AGENT_TYPE_QAN_MONGODB_MONGOLOG_AGENT","AGENT_TYPE_QAN_POSTGRESQL_PGSTATEMENTS_AGENT","AGENT_TYPE_QAN_POSTGRESQL_PGSTATMONITOR_AGENT","AGENT_TYPE_EXTERNAL_EXPORTER","AGENT_TYPE_RDS_EXPORTER","AGENT_TYPE_AZURE_DATABASE_EXPORTER","AGENT_TYPE_NOMAD_AGENT","AGENT_TYPE_RTA_MONGODB_AGENT"]
 	AgentType *string `json:"agent_type,omitempty"`
@@ -623,13 +630,6 @@ type Status2OKBodyAgentsInfoItems0 struct {
 	//  - AGENT_STATUS_UNKNOWN: Agent is not connected, we don't know anything about it's state.
 	// Enum: ["AGENT_STATUS_UNSPECIFIED","AGENT_STATUS_STARTING","AGENT_STATUS_INITIALIZATION_ERROR","AGENT_STATUS_RUNNING","AGENT_STATUS_WAITING","AGENT_STATUS_STOPPING","AGENT_STATUS_DONE","AGENT_STATUS_UNKNOWN"]
 	Status *string `json:"status,omitempty"`
-
-	// The current listen port of this Agent (exporter or vmagent).
-	// Zero for other Agent types, or if unknown or not yet supported.
-	ListenPort int64 `json:"listen_port,omitempty"`
-
-	// process exec path
-	ProcessExecPath string `json:"process_exec_path,omitempty"`
 }
 
 // Validate validates this status2 OK body agents info items0

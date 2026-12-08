@@ -310,8 +310,8 @@ type ListArtifactsDefaultBodyDetailsItems0 struct {
 	// at type
 	AtType string `json:"@type,omitempty"`
 
-	// list artifacts default body details items0
-	ListArtifactsDefaultBodyDetailsItems0 map[string]any `json:"-"`
+	// list artifacts default body details items0 additional properties
+	ListArtifactsDefaultBodyDetailsItems0AdditionalProperties map[string]any `json:"-"`
 }
 
 // UnmarshalJSON unmarshals this object with additional properties from JSON
@@ -346,7 +346,7 @@ func (o *ListArtifactsDefaultBodyDetailsItems0) UnmarshalJSON(data []byte) error
 			}
 			result[k] = toadd
 		}
-		o.ListArtifactsDefaultBodyDetailsItems0 = result
+		o.ListArtifactsDefaultBodyDetailsItems0AdditionalProperties = result
 	}
 
 	return nil
@@ -367,12 +367,12 @@ func (o ListArtifactsDefaultBodyDetailsItems0) MarshalJSON() ([]byte, error) {
 		return nil, err
 	}
 
-	if len(o.ListArtifactsDefaultBodyDetailsItems0) == 0 { // no additional properties
+	if len(o.ListArtifactsDefaultBodyDetailsItems0AdditionalProperties) == 0 { // no additional properties
 		return props, nil
 	}
 
 	// make JSON object for the additional properties
-	additional, err := json.Marshal(o.ListArtifactsDefaultBodyDetailsItems0)
+	additional, err := json.Marshal(o.ListArtifactsDefaultBodyDetailsItems0AdditionalProperties)
 	if err != nil {
 		return nil, err
 	}
@@ -550,21 +550,9 @@ type ListArtifactsOKBodyArtifactsItems0 struct {
 	// Service name.
 	ServiceName string `json:"service_name,omitempty"`
 
-	// DataModel is a model used for performing a backup.
-	// Enum: ["DATA_MODEL_UNSPECIFIED","DATA_MODEL_PHYSICAL","DATA_MODEL_LOGICAL"]
-	DataModel *string `json:"data_model,omitempty"`
-
-	// BackupStatus shows the current status of execution of backup.
-	// Enum: ["BACKUP_STATUS_UNSPECIFIED","BACKUP_STATUS_PENDING","BACKUP_STATUS_IN_PROGRESS","BACKUP_STATUS_PAUSED","BACKUP_STATUS_SUCCESS","BACKUP_STATUS_ERROR","BACKUP_STATUS_DELETING","BACKUP_STATUS_FAILED_TO_DELETE","BACKUP_STATUS_CLEANUP_IN_PROGRESS"]
-	Status *string `json:"status,omitempty"`
-
 	// Artifact creation time.
 	// Format: date-time
 	CreatedAt strfmt.DateTime `json:"created_at,omitempty"`
-
-	// BackupMode specifies backup mode.
-	// Enum: ["BACKUP_MODE_UNSPECIFIED","BACKUP_MODE_SNAPSHOT","BACKUP_MODE_INCREMENTAL","BACKUP_MODE_PITR"]
-	Mode *string `json:"mode,omitempty"`
 
 	// Source database setup type.
 	IsShardedCluster bool `json:"is_sharded_cluster,omitempty"`
@@ -574,25 +562,25 @@ type ListArtifactsOKBodyArtifactsItems0 struct {
 
 	// List of artifact metadata.
 	MetadataList []*ListArtifactsOKBodyArtifactsItems0MetadataListItems0 `json:"metadata_list"`
+
+	// DataModel is a model used for performing a backup.
+	// Enum: ["DATA_MODEL_UNSPECIFIED","DATA_MODEL_PHYSICAL","DATA_MODEL_LOGICAL"]
+	DataModel *string `json:"data_model,omitempty"`
+
+	// BackupMode specifies backup mode.
+	// Enum: ["BACKUP_MODE_UNSPECIFIED","BACKUP_MODE_SNAPSHOT","BACKUP_MODE_INCREMENTAL","BACKUP_MODE_PITR"]
+	Mode *string `json:"mode,omitempty"`
+
+	// BackupStatus shows the current status of execution of backup.
+	// Enum: ["BACKUP_STATUS_UNSPECIFIED","BACKUP_STATUS_PENDING","BACKUP_STATUS_IN_PROGRESS","BACKUP_STATUS_PAUSED","BACKUP_STATUS_SUCCESS","BACKUP_STATUS_ERROR","BACKUP_STATUS_DELETING","BACKUP_STATUS_FAILED_TO_DELETE","BACKUP_STATUS_CLEANUP_IN_PROGRESS"]
+	Status *string `json:"status,omitempty"`
 }
 
 // Validate validates this list artifacts OK body artifacts items0
 func (o *ListArtifactsOKBodyArtifactsItems0) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := o.validateDataModel(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateStatus(formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := o.validateCreatedAt(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := o.validateMode(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -600,9 +588,63 @@ func (o *ListArtifactsOKBodyArtifactsItems0) Validate(formats strfmt.Registry) e
 		res = append(res, err)
 	}
 
+	if err := o.validateDataModel(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateMode(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := o.validateStatus(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (o *ListArtifactsOKBodyArtifactsItems0) validateCreatedAt(formats strfmt.Registry) error {
+	if swag.IsZero(o.CreatedAt) { // not required
+		return nil
+	}
+
+	if err := validate.FormatOf("created_at", "body", "date-time", o.CreatedAt.String(), formats); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (o *ListArtifactsOKBodyArtifactsItems0) validateMetadataList(formats strfmt.Registry) error {
+	if swag.IsZero(o.MetadataList) { // not required
+		return nil
+	}
+
+	for i := 0; i < len(o.MetadataList); i++ {
+		if swag.IsZero(o.MetadataList[i]) { // not required
+			continue
+		}
+
+		if o.MetadataList[i] != nil {
+			if err := o.MetadataList[i].Validate(formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("metadata_list" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("metadata_list" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
 	return nil
 }
 
@@ -645,6 +687,54 @@ func (o *ListArtifactsOKBodyArtifactsItems0) validateDataModel(formats strfmt.Re
 
 	// value enum
 	if err := o.validateDataModelEnum("data_model", "body", *o.DataModel); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+var listArtifactsOkBodyArtifactsItems0TypeModePropEnum []any
+
+func init() {
+	var res []string
+	if err := json.Unmarshal([]byte(`["BACKUP_MODE_UNSPECIFIED","BACKUP_MODE_SNAPSHOT","BACKUP_MODE_INCREMENTAL","BACKUP_MODE_PITR"]`), &res); err != nil {
+		panic(err)
+	}
+	for _, v := range res {
+		listArtifactsOkBodyArtifactsItems0TypeModePropEnum = append(listArtifactsOkBodyArtifactsItems0TypeModePropEnum, v)
+	}
+}
+
+const (
+
+	// ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEUNSPECIFIED captures enum value "BACKUP_MODE_UNSPECIFIED"
+	ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEUNSPECIFIED string = "BACKUP_MODE_UNSPECIFIED"
+
+	// ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODESNAPSHOT captures enum value "BACKUP_MODE_SNAPSHOT"
+	ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODESNAPSHOT string = "BACKUP_MODE_SNAPSHOT"
+
+	// ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEINCREMENTAL captures enum value "BACKUP_MODE_INCREMENTAL"
+	ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEINCREMENTAL string = "BACKUP_MODE_INCREMENTAL"
+
+	// ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEPITR captures enum value "BACKUP_MODE_PITR"
+	ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEPITR string = "BACKUP_MODE_PITR"
+)
+
+// prop value enum
+func (o *ListArtifactsOKBodyArtifactsItems0) validateModeEnum(path, location string, value string) error {
+	if err := validate.EnumCase(path, location, value, listArtifactsOkBodyArtifactsItems0TypeModePropEnum, true); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (o *ListArtifactsOKBodyArtifactsItems0) validateMode(formats strfmt.Registry) error {
+	if swag.IsZero(o.Mode) { // not required
+		return nil
+	}
+
+	// value enum
+	if err := o.validateModeEnum("mode", "body", *o.Mode); err != nil {
 		return err
 	}
 
@@ -709,96 +799,6 @@ func (o *ListArtifactsOKBodyArtifactsItems0) validateStatus(formats strfmt.Regis
 	// value enum
 	if err := o.validateStatusEnum("status", "body", *o.Status); err != nil {
 		return err
-	}
-
-	return nil
-}
-
-func (o *ListArtifactsOKBodyArtifactsItems0) validateCreatedAt(formats strfmt.Registry) error {
-	if swag.IsZero(o.CreatedAt) { // not required
-		return nil
-	}
-
-	if err := validate.FormatOf("created_at", "body", "date-time", o.CreatedAt.String(), formats); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-var listArtifactsOkBodyArtifactsItems0TypeModePropEnum []any
-
-func init() {
-	var res []string
-	if err := json.Unmarshal([]byte(`["BACKUP_MODE_UNSPECIFIED","BACKUP_MODE_SNAPSHOT","BACKUP_MODE_INCREMENTAL","BACKUP_MODE_PITR"]`), &res); err != nil {
-		panic(err)
-	}
-	for _, v := range res {
-		listArtifactsOkBodyArtifactsItems0TypeModePropEnum = append(listArtifactsOkBodyArtifactsItems0TypeModePropEnum, v)
-	}
-}
-
-const (
-
-	// ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEUNSPECIFIED captures enum value "BACKUP_MODE_UNSPECIFIED"
-	ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEUNSPECIFIED string = "BACKUP_MODE_UNSPECIFIED"
-
-	// ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODESNAPSHOT captures enum value "BACKUP_MODE_SNAPSHOT"
-	ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODESNAPSHOT string = "BACKUP_MODE_SNAPSHOT"
-
-	// ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEINCREMENTAL captures enum value "BACKUP_MODE_INCREMENTAL"
-	ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEINCREMENTAL string = "BACKUP_MODE_INCREMENTAL"
-
-	// ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEPITR captures enum value "BACKUP_MODE_PITR"
-	ListArtifactsOKBodyArtifactsItems0ModeBACKUPMODEPITR string = "BACKUP_MODE_PITR"
-)
-
-// prop value enum
-func (o *ListArtifactsOKBodyArtifactsItems0) validateModeEnum(path, location string, value string) error {
-	if err := validate.EnumCase(path, location, value, listArtifactsOkBodyArtifactsItems0TypeModePropEnum, true); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (o *ListArtifactsOKBodyArtifactsItems0) validateMode(formats strfmt.Registry) error {
-	if swag.IsZero(o.Mode) { // not required
-		return nil
-	}
-
-	// value enum
-	if err := o.validateModeEnum("mode", "body", *o.Mode); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (o *ListArtifactsOKBodyArtifactsItems0) validateMetadataList(formats strfmt.Registry) error {
-	if swag.IsZero(o.MetadataList) { // not required
-		return nil
-	}
-
-	for i := 0; i < len(o.MetadataList); i++ {
-		if swag.IsZero(o.MetadataList[i]) { // not required
-			continue
-		}
-
-		if o.MetadataList[i] != nil {
-			if err := o.MetadataList[i].Validate(formats); err != nil {
-				ve := new(errors.Validation)
-				if stderrors.As(err, &ve) {
-					return ve.ValidateName("metadata_list" + "." + strconv.Itoa(i))
-				}
-				ce := new(errors.CompositeError)
-				if stderrors.As(err, &ce) {
-					return ce.ValidateName("metadata_list" + "." + strconv.Itoa(i))
-				}
-
-				return err
-			}
-		}
-
 	}
 
 	return nil

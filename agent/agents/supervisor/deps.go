@@ -20,7 +20,7 @@ var (
 	nodeExporterRegexp         = regexp.MustCompile("node_exporter, version ([!-~]*).*")
 	postgresExporterRegexp     = regexp.MustCompile("postgres_exporter, version ([!-~]*).*")
 	rdsExporterRegexp          = regexp.MustCompile("rds_exporter, version ([!-~]*).*")
-	azureMetricsExporterRegexp = regexp.MustCompile("azure_metrics_exporter, version ([!-~]*).*")
+	azureMetricsExporterRegexp = regexp.MustCompile("azure(?:_metrics)?_exporter, version ([!-~]*).*")
 )
 
 // agentVersioner is a subset of methods of version.Versioner used by this package.
