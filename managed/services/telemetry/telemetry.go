@@ -369,10 +369,6 @@ func (s *Service) makeMetric(ctx context.Context) (*telemetryv1.GenericReport, e
 }
 
 func (s *Service) send(ctx context.Context, report *telemetryv1.ReportRequest) error {
-	if s.config.SaasHostname == "" {
-		return errors.New("telemetry endpoint is not configured")
-	}
-
 	var err error
 	var attempt int
 	for {
