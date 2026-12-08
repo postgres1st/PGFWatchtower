@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
-# Merges the upstream mirror (postgres1st/pfm main) into a new sync/<date> branch and
+# Merges upstream Percona PMM (percona/pmm main) into a new sync/<date> branch and
 # runs the prune script. It never pushes and never opens a pull request; the
 # upstream-sync workflow (or you) does that.
 #
 #   scripts/upstream-sync.sh            merge, prune, commit
 #
 # Environment:
-#   UPSTREAM_URL     default https://github.com/postgres1st/pfm.git
+#   UPSTREAM_URL     default https://github.com/percona/pmm.git
 #   UPSTREAM_BRANCH  default main
 #   BASE_BRANCH      default main (the branch the sync branch starts from)
 #   SYNC_BRANCH      default sync/<UTC date>
@@ -20,7 +20,7 @@ set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
-UPSTREAM_URL=${UPSTREAM_URL:-https://github.com/postgres1st/pfm.git}
+UPSTREAM_URL=${UPSTREAM_URL:-https://github.com/percona/pmm.git}
 UPSTREAM_BRANCH=${UPSTREAM_BRANCH:-main}
 BASE_BRANCH=${BASE_BRANCH:-main}
 SYNC_BRANCH=${SYNC_BRANCH:-sync/$(date -u +%Y-%m-%d)}
@@ -42,7 +42,7 @@ UP=$(git rev-parse FETCH_HEAD)
 
 if ! git merge-base "$BASE_BRANCH" "$UP" >/dev/null 2>&1; then
   echo "No common ancestor between $BASE_BRANCH and upstream $UPSTREAM_BRANCH." >&2
-  echo "The history link commit for pfm 2031dd7 is missing from $BASE_BRANCH." >&2
+  echo "The history link commit for pfm 2031dd7 (the seed) is missing from $BASE_BRANCH." >&2
   exit 1
 fi
 
