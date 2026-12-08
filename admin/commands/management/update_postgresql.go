@@ -172,3 +172,11 @@ func postgresqlSettings(svc *mservice.UpdateServiceOKBodyAfter) []setting {
 		},
 	)
 }
+
+func commentsParsingSettingValue(disabled bool) string {
+	if disabled {
+		return "off"
+	}
+
+	return "on"
+}

@@ -32,7 +32,6 @@ import { RUN_FILTER_PARAMS } from 'pages/advisors/runs/AdvisorRuns.filters';
 import { AdvisorScheduler } from 'pages/advisors/scheduler';
 import { AlertsPage } from 'pages/alerting/status';
 
-
 const router = createBrowserRouter(
   [
     {

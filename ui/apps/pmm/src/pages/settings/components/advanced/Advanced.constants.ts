@@ -11,7 +11,6 @@ export const MIN_DAYS = 1;
 export const MAX_DAYS = 3650;
 export const DEFAULT_DATA_RETENTION = '86400s';
 
-
 export const TECHNICAL_PREVIEW_DOC_URL =
   'https://docs.postgresfirst.com/pmm-feature-status';
 

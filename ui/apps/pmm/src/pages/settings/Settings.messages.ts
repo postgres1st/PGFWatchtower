@@ -179,11 +179,13 @@ export const Messages = {
     secretCopy: {
       sn_api_key: {
         label: 'ServiceNow API key',
-        helper: "Authenticates Postgres1st WatchTower with Percona's ServiceNow.",
+        helper:
+          "Authenticates Postgres1st WatchTower with Percona's ServiceNow.",
       },
       client_token: {
         label: 'Client token',
-        helper: 'Identifies your Postgres1st WatchTower instance to ServiceNow.',
+        helper:
+          'Identifies your Postgres1st WatchTower instance to ServiceNow.',
       },
     } as Record<string, { label: string; helper: string }>,
     secretHelper: (name: string) => `Saved as "${name}".`,
@@ -201,7 +203,8 @@ export const Messages = {
     endpointDetailLabel: 'Endpoint',
     defaultEndpoint: 'https://percona.service-now.com',
     renew: 'Renew credentials',
-    saveSuccess: 'ServiceNow connection to Postgres1st WatchTower successfully established.',
+    saveSuccess:
+      'ServiceNow connection to Postgres1st WatchTower successfully established.',
     driftedWarning:
       'The saved credentials no longer match what this Postgres1st WatchTower version expects. Enter them again to reconnect.',
     unavailable:

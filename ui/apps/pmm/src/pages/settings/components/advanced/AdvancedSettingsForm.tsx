@@ -354,7 +354,10 @@ export const AdvancedSettingsForm: FC<AdvancedSettingsFormProps> = ({
                 alignItems="center"
                 data-testid="advanced-azure-discover"
               >
-                <SwitchInput name="azureDiscover" label={m.azureDiscoverLabel} />
+                <SwitchInput
+                  name="azureDiscover"
+                  label={m.azureDiscoverLabel}
+                />
                 <Tooltip
                   title={
                     <Box data-testid="info-tooltip">
