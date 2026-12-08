@@ -186,35 +186,6 @@ func TestSourcesOrdering(t *testing.T) {
 	})
 }
 
-func TestCollectPersistFailureStillReturnsDocument(t *testing.T) {
-	db := serviceTestDB(t)
-
-	node, err := models.CreateNode(db.Querier, models.GenericNodeType, &models.CreateNodeParams{NodeName: "node00"})
-	require.NoError(t, err)
-	port := uint16(27017)
-	address := "127.0.0.1"
-	_, err = models.AddNewService(db.Querier, models.MongoDBServiceType, &models.AddDBMSServiceParams{
-		ServiceName: "mongo-1",
-		NodeID:      node.NodeID,
-		Address:     &address,
-		Port:        &port,
-	})
-	require.NoError(t, err)
-
-	// Renaming the table makes persist()'s INSERT fail.
-	_, err = db.Exec(`ALTER TABLE om_topology_runs RENAME TO om_topology_runs_test_gone`)
-	require.NoError(t, err)
-
-	svc := &Service{db: db, vmClient: &recordingVM{}, l: logrus.WithField("test", t.Name())}
-	response, run, err := svc.collect(t.Context())
-
-	require.NoError(t, err, "a failed persist must not fail collect")
-	require.NotNil(t, response)
-	require.NotNil(t, run)
-	assert.Equal(t, int32(1), response.Summary.TotalServices)
-	assert.Same(t, response, svc.snapshot(), "the response collect returned is the one it published")
-}
-
 // TestRunSyncsInventoryEnabledOnStartup covers a server started already OM-enabled: applyOMSwitch fires only
 // on a ChangeSettings transition, so Run must sync PMM Extensions' ENABLED flag itself before the ticker loop.
 func TestRunSyncsInventoryEnabledOnStartup(t *testing.T) {

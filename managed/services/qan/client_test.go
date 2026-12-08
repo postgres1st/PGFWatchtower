@@ -530,7 +530,7 @@ func TestClientInventoryCache(t *testing.T) {
 		ServiceID:    "0d350868-4d85-4884-b972-dff130129c23",
 		ServiceType:  models.MySQLServiceType,
 		ServiceName:  "test-mysql",
-		NodeID:       "pmm-server",
+		NodeID:       "watchtower-server",
 		Address:      new("5.6.7.8"),
 		Port:         new(uint16(3306)),
 		CustomLabels: []byte(`{"_service_label": "old"}`),
@@ -539,7 +539,7 @@ func TestClientInventoryCache(t *testing.T) {
 		AgentID:    "6b74c6bf-642d-43f0-bee1-0faddd1a2e28",
 		AgentType:  models.QANMySQLPerfSchemaAgentType,
 		ServiceID:  new(service.ServiceID),
-		PMMAgentID: new("pmm-server"),
+		PMMAgentID: new("watchtower-server"),
 		ListenPort: new(uint16(12345)),
 	}
 	require.NoError(t, db.Insert(service))
@@ -581,7 +581,7 @@ func TestClientInventoryCache(t *testing.T) {
 			ServiceID:   "4f3dbe3b-f5d6-4b1e-9a9e-4d29b2c7f0a1",
 			ServiceType: models.MySQLServiceType,
 			ServiceName: "test-mysql-new",
-			NodeID:      "pmm-server",
+			NodeID:      "watchtower-server",
 			Address:     new("5.6.7.9"),
 			Port:        new(uint16(3306)),
 		}
@@ -589,7 +589,7 @@ func TestClientInventoryCache(t *testing.T) {
 			AgentID:    "a7c1f0e2-9d3b-4c5e-8f6a-1b2c3d4e5f60",
 			AgentType:  models.QANMySQLSlowlogAgentType,
 			ServiceID:  new(newService.ServiceID),
-			PMMAgentID: new("pmm-server"),
+			PMMAgentID: new("watchtower-server"),
 			ListenPort: new(uint16(12346)),
 		}
 		require.NoError(t, db.Insert(newService))

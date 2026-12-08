@@ -46,7 +46,7 @@ func TestIsInternalNode(t *testing.T) {
 		"pmm-pmm-ha-pg-db-instance1-qjjl-0": true,
 		"pmm-pmm-ha-ch-0":                   true,
 		"pmm-ha-0":                          false,
-		"pmm-server":                        false,
+		"watchtower-server":                 false,
 		"":                                  false,
 	} {
 		assert.Equal(t, expected, s.isInternalNode(&models.Node{NodeName: nodeName}), nodeName)
@@ -68,7 +68,7 @@ func TestIsInternalNode(t *testing.T) {
 		assert.False(t, ha.isInternalNode(clientNode))
 
 		singleNode := &ManagementService{}
-		assert.False(t, singleNode.isInternalNode(&models.Node{NodeName: "pmm-server", IsPMMServerNode: true}))
+		assert.False(t, singleNode.isInternalNode(&models.Node{NodeName: "watchtower-server", IsPMMServerNode: true}))
 	})
 }
 
@@ -189,7 +189,7 @@ func TestListNodesMarksInternalNodes(t *testing.T) {
 		isInternal[n.NodeName] = n.IsPmmInternalNode
 	}
 	assert.True(t, isInternal[node.NodeName], node.NodeName)
-	assert.False(t, isInternal["pmm-server"])
+	assert.False(t, isInternal["watchtower-server"])
 }
 
 // TestListNodesMarksPMMServerNodesInternalInHA covers the PMM Server Nodes of an HA deployment,
@@ -241,13 +241,13 @@ func TestListNodesMarksPMMServerNodesInternalInHA(t *testing.T) {
 
 	t.Run("HA hides the PMM Server Node", func(t *testing.T) {
 		isInternal := listNodes(t, true)
-		assert.True(t, isInternal["pmm-server"])
+		assert.True(t, isInternal["watchtower-server"])
 		assert.False(t, isInternal[client.NodeName], client.NodeName)
 	})
 
 	t.Run("a single-node deployment keeps it", func(t *testing.T) {
 		isInternal := listNodes(t, false)
-		assert.False(t, isInternal["pmm-server"])
+		assert.False(t, isInternal["watchtower-server"])
 		assert.False(t, isInternal[client.NodeName], client.NodeName)
 	})
 }

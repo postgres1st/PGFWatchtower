@@ -735,9 +735,10 @@ func TestScrapeConfig(t *testing.T) {
 
 		t.Run("DisabledFileInstances", func(t *testing.T) {
 			agent := &models.Agent{
-				AgentID:    "75bb30d3-ef4a-4147-97a8-621a996611dd",
-				AgentType:  models.MySQLdExporterType,
-				ListenPort: new(uint16(12345)),
+				AgentID:       "75bb30d3-ef4a-4147-97a8-621a996611dd",
+				AgentType:     models.MySQLdExporterType,
+				ListenPort:    new(uint16(12345)),
+				AgentPassword: new("agent-password"),
 				ExporterOptions: models.ExporterOptions{
 					DisabledCollectors: []string{"perf_schema.file_instances"},
 				},
