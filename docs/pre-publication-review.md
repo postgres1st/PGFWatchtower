@@ -29,7 +29,7 @@ becomes public only after counsel signs off (open questions at the end).
 
 ## Secrets
 
-- 66 matches in the tree, all in upstream test data or examples: test certificates and keys under
+- 66 file-and-pattern hits in the tree, all in upstream test data or examples: test certificates and keys under
   `managed/testdata/pg/certs/` and `agent/utils/tests/testdata/mongodb/`, example connection strings
   with throwaway passwords in tests and documentation, and an AWS example key (`AKIA…EXAMPLE`).
 - The `... your private key ...` block in `documentation/docs/install-pmm/install-HA-clustered.md`
@@ -58,7 +58,7 @@ for counsel; the list above is the inventory.
 
 - The root `LICENSE` is AGPL-3.0. `admin/`, `agent/`, `utils/` and `build/docker/client/` carry
   Apache-2.0, as upstream does; the others carry AGPL-3.0. Keep every one of these files.
-- There is no `NOTICE` file. Upstream did not ship one in this tree either. Counsel to confirm
+- There is no `NOTICE` file in this tree. Counsel to confirm
   whether the Apache-2.0 parts need one, and what the AGPL source-offer wording in the UI and
   install guides must say (task 15).
 - No third-party licence report is generated yet (task 15: SBOM and licence report in `release`).
