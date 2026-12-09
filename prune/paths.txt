@@ -98,3 +98,10 @@ documentation/docs/reference/dashboards/dashboard-mongodb-*.md
 documentation/docs/use/mongodb-operations.md
 documentation/api/extensions-tasks/**
 documentation/api/extensions-inventory/**
+
+# --- Percona's release notes ------------------------------------------------------------
+# A different product's history (PMM-NNNN tickets, admin/admin, links to their tracker).
+# Ours are the pfw-*.md files; each sync re-imports these, and the release-claims gate
+# fails while they exist.
+documentation/docs/release-notes/3.*.md
+documentation/docs/release-notes/next.md

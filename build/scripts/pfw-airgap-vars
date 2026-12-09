@@ -27,7 +27,7 @@
 # beta2 is the first release under the pfw-* names; beta1 shipped as pfm-*. RPM sorts
 # 3.9.0~beta1 < 3.9.0~beta2 < 3.9.0, so beta2 -> rc -> GA upgrades in place (verified
 # with rpm.labelCompare). There is deliberately no upgrade path from beta1.
-PFW_VERSION=${PFW_VERSION:-3.9.0~beta2}   # pfw-managed / pfw-client
+PFW_VERSION=${PFW_VERSION:-3.9.0~rc1}   # pfw-managed / pfw-client
 PFW_GRAFANA_VERSION=${PFW_GRAFANA_VERSION:-12.4.5}
 PFW_DIST=${PFW_DIST:-.el9}
 

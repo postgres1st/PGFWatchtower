@@ -33,7 +33,7 @@
 # `~beta1` (tilde, not hyphen): rpm reads it as a pre-release, so this sorts BELOW a
 # plain 3.9.0 and upgrades to the release cleanly. Keep in step with PFW_VERSION in
 # build/scripts/pfw-airgap-vars, which carries the same value for the sibling packages.
-%define full_pfw_version 3.9.0~beta2
+%define full_pfw_version 3.9.0~rc1
 
 # Release carries a build timestamp and the source commit, matching the sibling
 # specs (pfw-managed, percona-dashboards, grafana). Without it every build

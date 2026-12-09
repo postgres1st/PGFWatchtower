@@ -150,7 +150,7 @@
 28	dashboards/dashboards/Insight/Home_Dashboard.json
 47	dashboards/dashboards/Insight/Prometheus_Exporter_Status.json
 29	dashboards/dashboards/Kubernetes (experimental)/Databases_on_Kubernetes.json
-14	dashboards/dashboards/Kubernetes (experimental)/Kubernetes_Cluster_Overview.json
+13	dashboards/dashboards/Kubernetes (experimental)/Kubernetes_Cluster_Overview.json
 14	dashboards/dashboards/OS/CPU_Utilization_Details.json
 4	dashboards/dashboards/OS/Disk_Details.json
 14	dashboards/dashboards/OS/Memory_Details.json
@@ -286,11 +286,6 @@
 2	documentation/docs/reference/pmm_components_and_versions.md
 2	documentation/docs/reference/trademark-policy.md
 1	documentation/docs/reference/ui/ui_components.md
-44	documentation/docs/release-notes/3.10.0.md
-33	documentation/docs/release-notes/3.11.0.md
-25	documentation/docs/release-notes/3.9.0.md
-3	documentation/docs/release-notes/3.9.1.md
-1	documentation/docs/release-notes/next.md
 4	documentation/docs/release-notes/pfmm-3.9.0-beta1.md
 3	documentation/docs/release-notes/pfw-3.9.0-beta2.md
 1	documentation/docs/troubleshoot/checklist.md
