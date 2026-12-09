@@ -184,7 +184,7 @@ func TestPostgresExporterChangeAgent(t *testing.T) {
 		// Expected complete output with all fields and changes
 		expectedOutput := `PostgreSQL Exporter agent configuration updated.
 Agent ID              : test-agent-all-flags
-PMM-Agent ID          : pmm-agent-123
+pfw-agent ID          : pmm-agent-123
 Service ID            : postgres-service-456
 Username              : testuser
 Listen port           : 9187

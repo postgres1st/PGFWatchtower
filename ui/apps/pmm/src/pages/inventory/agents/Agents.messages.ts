@@ -14,7 +14,7 @@ export const Messages = {
     properties: 'Properties',
   },
   agentTypes: {
-    [AgentType.pmmAgent]: 'PMM agent',
+    [AgentType.pmmAgent]: 'pfw-agent',
     [AgentType.nodeExporter]: 'Node exporter',
     [AgentType.mysqldExporter]: 'MySQL exporter',
     [AgentType.mongodbExporter]: 'MongoDB exporter',

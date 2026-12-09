@@ -32,9 +32,9 @@ export const Messages = {
     findings: 'Checks that found an issue',
     queued: 'Waiting to start. This takes up to a minute.',
     interrupted:
-      'PMM restarted, or the HA leader changed, before the run finished. The insights it saved are kept. Any checks it didn\'t reach show as "Not run".',
+      'WatchTower restarted, or the HA leader changed, before the run finished. The insights it saved are kept. Any checks it didn\'t reach show as "Not run".',
     aborted:
-      'The run stopped before any check ran. To find out why, look in the PMM Server logs.',
+      'The run stopped before any check ran. To find out why, look in the Postgres1st WatchTower Server logs.',
     waited: (scheduled: string, waited: string, started: string, who: string) =>
       `Scheduled for ${scheduled} UTC. Started ${waited} late because it waited for ${who}, which started at ${started} UTC.`,
     userRun: 'a user run',

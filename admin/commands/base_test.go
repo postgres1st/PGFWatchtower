@@ -191,7 +191,7 @@ func TestValidateEnvironmentVariableNames(t *testing.T) {
 		{"leading digit", []string{"5VAR"}, nil, "invalid environment variable name: 5VAR"},
 		{"dash", []string{"KRB5-KTNAME"}, nil, "invalid environment variable name: KRB5-KTNAME"},
 		{"assignment", []string{"VAR=value"}, nil, "invalid environment variable name: VAR=value"},
-		{"reserved pmm-agent prefix", []string{"PMM_AGENT_SERVER_PASSWORD"}, nil, "reserved for pmm-agent"},
+		{"reserved pmm-agent prefix", []string{"PMM_AGENT_SERVER_PASSWORD"}, nil, "reserved for pfw-agent"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()

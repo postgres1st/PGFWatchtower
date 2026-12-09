@@ -6,9 +6,9 @@ export const Messages = {
     nodeName: 'Node Name',
     nodeType: 'Node Type',
     services: 'Services',
-    isPmmServerNode: 'PMM Server node',
+    isPmmServerNode: 'Postgres1st WatchTower Server node',
   },
-  pmmServerOnly: 'List PMM Server only nodes',
+  pmmServerOnly: 'List Postgres1st WatchTower Server only nodes',
   noServices: 'No services',
   servicesCount: (count: number) => `${count} services`,
   details: {

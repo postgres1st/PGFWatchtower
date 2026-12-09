@@ -26,7 +26,7 @@ import (
 var changeAgentRDSExporterResultT = commands.ParseTemplate(`
 RDS Exporter agent configuration updated.
 Agent ID                   : {{ .Agent.AgentID }}
-PMM-Agent ID               : {{ .Agent.PMMAgentID }}
+pfw-agent ID               : {{ .Agent.PMMAgentID }}
 Node ID                    : {{ .Agent.NodeID }}
 AWS role ARN               : {{ .Agent.AWSRoleArn }}
 Listen port                : {{ .Agent.ListenPort }}
@@ -73,7 +73,7 @@ type ChangeAgentRDSExporterCommand struct {
 	// AWS credentials
 	AWSAccessKey *string `help:"AWS access key"`
 	AWSSecretKey *string `help:"AWS secret key"`
-	AWSRoleARN   *string `name:"aws-role-arn" help:"AWS IAM role ARN to assume with the pmm-agent ambient credentials; excludes access/secret key; empty clears it"`
+	AWSRoleARN   *string `name:"aws-role-arn" help:"AWS IAM role ARN to assume with the pfw-agent ambient credentials; excludes access/secret key; empty clears it"`
 
 	// RDS-specific options
 	DisableBasicMetrics    *bool `help:"Disable basic metrics"`
@@ -144,7 +144,7 @@ func (cmd *ChangeAgentRDSExporterCommand) RunCmd() (commands.Result, error) {
 			if cmd.AWSAccessKey != nil && *cmd.AWSAccessKey != "" {
 				changes = append(changes, "cleared AWS role ARN")
 			} else {
-				changes = append(changes, "cleared AWS role ARN (the exporter will use the pmm-agent host's ambient AWS credentials)")
+				changes = append(changes, "cleared AWS role ARN (the exporter will use the pfw-agent host's ambient AWS credentials)")
 			}
 		} else {
 			changes = append(changes, "updated AWS role ARN")

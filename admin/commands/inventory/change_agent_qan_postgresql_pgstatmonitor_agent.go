@@ -26,7 +26,7 @@ import (
 var changeAgentQANPostgreSQLPgStatMonitorAgentResultT = commands.ParseTemplate(`
 QAN PostgreSQL PgStatMonitor agent configuration updated.
 Agent ID                     : {{ .Agent.AgentID }}
-PMM-Agent ID                 : {{ .Agent.PMMAgentID }}
+pfw-agent ID                 : {{ .Agent.PMMAgentID }}
 Service ID                   : {{ .Agent.ServiceID }}
 Username                     : {{ .Agent.Username }}
 TLS enabled                  : {{ .Agent.TLS }}

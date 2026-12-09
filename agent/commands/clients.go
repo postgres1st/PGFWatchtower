@@ -265,7 +265,7 @@ func nodeOf(node *nservice.GetNodeOKBody) (serverNode, error) {
 			Address: node.RemoteAzureDatabase.Address,
 		}, nil
 	default:
-		return serverNode{}, errors.New("PMM Server answered with a Node type this pmm-agent does not know")
+		return serverNode{}, errors.New("Postgres1st WatchTower Server answered with a Node type this pfw-agent does not know")
 	}
 }
 

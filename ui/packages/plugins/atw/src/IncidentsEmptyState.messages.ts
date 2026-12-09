@@ -28,5 +28,5 @@ export const Messages = {
     'An incident is a workspace for one support case. Create one, run diagnostic scripts against your monitored databases, and review outputs in Results — nothing is sent until you choose Send.',
   create: 'New incident',
   // Label matches the target: the generic docs root, not a diagnostics page.
-  documentation: 'PMM documentation',
+  documentation: 'WatchTower documentation',
 };

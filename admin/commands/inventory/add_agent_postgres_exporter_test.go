@@ -38,7 +38,7 @@ func TestAddAgentPostgresExporter(t *testing.T) {
 		expected := strings.TrimSpace(`
 Postgres Exporter added.
 Agent ID              : 1
-PMM-Agent ID          : 2
+pfw-agent ID          : 2
 Service ID            : 1
 Username              : username
 Listen port           : 42001

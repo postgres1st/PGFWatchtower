@@ -26,7 +26,7 @@ import (
 var changeAgentNodeExporterResultT = commands.ParseTemplate(`
 Node Exporter agent configuration updated.
 Agent ID              : {{ .Agent.AgentID }}
-PMM-Agent ID          : {{ .Agent.PMMAgentID }}
+pfw-agent ID          : {{ .Agent.PMMAgentID }}
 Listen port           : {{ .Agent.ListenPort }}
 Push metrics enabled  : {{ .Agent.PushMetricsEnabled }}
 Expose exporter       : {{ .Agent.ExposeExporter }}

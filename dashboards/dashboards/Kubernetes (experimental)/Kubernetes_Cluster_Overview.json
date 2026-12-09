@@ -1109,7 +1109,7 @@
             "type": "timeseries"
         },
         {
-            "description": "The health of Custom Resources (CRs) for Clusters - PXC, Percona Server for MongoDB, Percona Distribution for PostgreSQL",
+            "description": "The health of Custom Resources (CRs) for Clusters",
             "fieldConfig": {
                 "defaults": {
                     "color": {

@@ -27,7 +27,7 @@ export const Messages = {
     telemetryLink: 'https://docs.postgresfirst.com/telemetry',
     telemetryDialogLink: 'What we collect',
     telemetryTooltip:
-      'Sends anonymous usage statistics to help improve PMM. No personal or database content is collected.',
+      'Sends anonymous usage statistics to help improve WatchTower. No personal or database content is collected.',
     telemetrySummaryTitle:
       'We gather and send the following information to Percona:',
     updatesLabel: 'Check for updates',
@@ -106,9 +106,9 @@ export const Messages = {
     retentionUnits: 'days',
     advisorNotificationsLabel: 'Advisor notifications',
     advisorNotificationsTooltip:
-      'Get an email report after each Advisor run that finds issues, so you learn about them without opening PMM.',
+      'Get an email report after each Advisor run that finds issues, so you learn about them without opening WatchTower.',
     advisorSeveritiesLabel: 'Default severities',
-    advisorSeveritiesTooltip: 'PMM emails only findings at these severities.',
+    advisorSeveritiesTooltip: 'WatchTower emails only findings at these severities.',
     advisorEmailsLabel: 'Default recipients',
     advisorEmailsTooltip: 'Up to 20 addresses, separated by commas or spaces',
     schedulesOverride:
@@ -155,7 +155,7 @@ export const Messages = {
   serviceNow: {
     label: 'ServiceNow connection',
     description:
-      "Connect this Postgres1st WatchTower instance to Percona's ServiceNow to enable features like Support Diagnostics. Once connected, all Postgres1st WatchTower users can work with your organization's support cases directly from PMM.",
+      "Connect this Postgres1st WatchTower instance to Percona's ServiceNow to enable features like Support Diagnostics. Once connected, all Postgres1st WatchTower users can work with your organization's support cases directly from WatchTower.",
     // Step 1 — obtaining the credentials. Both links go to the same shortlink:
     // requesting credentials and buying a subscription are the same Support
     // conversation, and the two labels say which one the reader wants.
@@ -213,7 +213,7 @@ export const Messages = {
     disconnect: 'Disconnect',
     disconnectTitle: 'Disconnect ServiceNow?',
     disconnectBody:
-      'PMM will forget the stored endpoint and credentials, and Support Diagnostics will stop sending results until they are supplied again.',
+      'WatchTower will forget the stored endpoint and credentials, and Support Diagnostics will stop sending results until they are supplied again.',
     disconnectConfirm: 'Disconnect',
     disconnectCancel: 'Cancel',
     disconnectSuccess: 'ServiceNow connection removed',

@@ -1840,7 +1840,7 @@
         },
         {
             "datasource": "Metrics",
-            "description": "Writes to WAL log files.\\\nA custom query collector is needed for this metric to be populated by the pmm-client node.",
+            "description": "Writes to WAL log files.\\\nA custom query collector is needed for this metric to be populated by the pfw-agent node.",
             "fieldConfig": {
                 "defaults": {
                     "color": {
@@ -2014,7 +2014,7 @@
         },
         {
             "datasource": "Metrics",
-            "description": "Writes to WAL log files, grouped by checkpoint_timeout seconds. If the grouped average is greater than the max_wal_size value, then increasing it should yield less forced checkpointing.\\\nA custom query collector is needed for this metric to be populated by the pmm-client node.",
+            "description": "Writes to WAL log files, grouped by checkpoint_timeout seconds. If the grouped average is greater than the max_wal_size value, then increasing it should yield less forced checkpointing.\\\nA custom query collector is needed for this metric to be populated by the pfw-agent node.",
             "fieldConfig": {
                 "defaults": {
                     "color": {
