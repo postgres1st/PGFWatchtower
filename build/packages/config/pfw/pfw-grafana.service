@@ -55,6 +55,13 @@ EnvironmentFile=/srv/.pfw-secrets/grafana.env
 # and qan-api2's ClickHouse migration is interrupted and left dirty -- unrecoverable
 # without manual intervention. See the note at the top of pfw-qan-api2.service.
 EnvironmentFile=/srv/.pfw-secrets/clickhouse.env
+# The restricted read-only ClickHouse user that grafana's ClickHouse datasource logs in
+# as (see default-users.xml). Without these the datasource connects as "default" and
+# every ClickHouse-backed panel fails authentication. The password is the constant
+# shipped in default-users.xml (sha256 of it); the user is bound to loopback and
+# limited to SELECT on the QAN database.
+Environment=PMM_CLICKHOUSE_DATASOURCE_USER=grafana
+Environment=PMM_CLICKHOUSE_DATASOURCE_PASSWORD=grafana
 ExecStart=/usr/sbin/grafana server \
     --homepath=/usr/share/grafana \
     --config=/etc/grafana/pfw.ini

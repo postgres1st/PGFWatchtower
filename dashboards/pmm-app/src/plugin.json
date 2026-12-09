@@ -3,7 +3,7 @@
   "name": "Postgres1st WatchTower",
   "id": "pmm-app",
   "info": {
-    "description": "Postgres1st Monitoring and Management dashboards",
+    "description": "Postgres1st WatchTower dashboards",
     "author": {
       "name": "Postgres1st"
     },
