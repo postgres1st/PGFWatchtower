@@ -557,29 +557,44 @@ if [ $1 -eq 1 ]; then
     echo "pfw-server installed. Start it with: systemctl start pfw.target"
 fi
 
-# Add the restricted read-only `grafana` user to a ClickHouse users file that predates
-# it. The deploy above is first-install only, because the installed file carries this
-# host's generated credential and copying the packaged one over it would put the shipped
-# constant back. So an upgraded host keeps its old file, grafana's ClickHouse datasource
-# logs in as `grafana`, and every ClickHouse-backed panel fails with code 516. Only the
-# missing block is inserted. `cat >` rewrites the file in place, keeping owner, mode and
-# SELinux label, and ClickHouse reloads its users file on change. Nothing here is fatal.
+# Add the restricted read-only `grafana` user, and the `datasource` profile it refers to,
+# to a ClickHouse users file that predates them. The deploy above is first-install only,
+# because the installed file carries this host's generated credential and copying the
+# packaged one over it would put the shipped constant back. So an upgraded host keeps its
+# old file, grafana's ClickHouse datasource logs in as `grafana`, and every ClickHouse-backed
+# panel fails with code 516. Only the missing blocks are inserted, in one pass, and the file
+# is replaced only when the result holds the user, its profile and a quotas section:
+# ClickHouse refuses to start on a user whose profile or quota does not exist. A host that
+# an earlier build left with the user but no profile is repaired the same way. `cat >`
+# rewrites the file in place, keeping owner, mode and SELinux label, and ClickHouse reloads
+# its users file on change. Nothing here is fatal.
 for f in default-users.xml low-memory-users.xml; do
     src=%{_datadir}/pfw/clickhouse/${f}
     dst=%{_sysconfdir}/clickhouse-server/${f}
-    if [ -f "${src}" ] && [ -f "${dst}" ] && ! grep -q '<grafana>' "${dst}" &&
-       grep -q '</users>' "${dst}"; then
-        blk=$(mktemp) && new=$(mktemp) || continue
-        sed -n '/<grafana>/,/<\/grafana>/p' "${src}" > "${blk}"
-        if [ -s "${blk}" ]; then
-            awk -v bf="${blk}" '/<\/users>/ && !done { while ((getline l < bf) > 0) print l; done = 1 } { print }' \
-                "${dst}" > "${new}" && grep -q '<grafana>' "${new}" && cat "${new}" > "${dst}" || \
-                echo "pfw-server: could not add the grafana user to ${dst}." >&2
-        fi
-        rm -f "${blk}" "${new}"
+    [ -f "${src}" ] && [ -f "${dst}" ] || continue
+    add_user=0
+    add_profile=0
+    grep -q '<grafana>' "${dst}" || add_user=1
+    grep -q '<datasource>' "${dst}" || add_profile=1
+    [ "${add_user}${add_profile}" = "00" ] && continue
+    ublk=$(mktemp) && pblk=$(mktemp) && new=$(mktemp) || continue
+    sed -n '/<grafana>/,/<\/grafana>/p' "${src}" > "${ublk}"
+    sed -n '/<datasource>/,/<\/datasource>/p' "${src}" > "${pblk}"
+    if [ -s "${ublk}" ] && [ -s "${pblk}" ] && grep -q '</users>' "${dst}" &&
+       { [ "${add_profile}" = 0 ] || grep -q '</profiles>' "${dst}"; }; then
+        awk -v ub="${ublk}" -v pb="${pblk}" -v au="${add_user}" -v ap="${add_profile}" '
+            /<\/profiles>/ && ap == 1 && !pd { while ((getline l < pb) > 0) print l; pd = 1 }
+            /<\/users>/ && au == 1 && !ud { while ((getline l < ub) > 0) print l; ud = 1 }
+            { print }' "${dst}" > "${new}" &&
+            grep -q '<grafana>' "${new}" && grep -q '<datasource>' "${new}" &&
+            grep -q '<quotas>' "${new}" && cat "${new}" > "${dst}" || \
+            echo "pfw-server: could not add the grafana user to ${dst}." >&2
+    else
+        echo "pfw-server: ${dst} has no place for the grafana user; left unchanged." >&2
     fi
+    rm -f "${ublk}" "${pblk}" "${new}"
 done
-unset f src dst blk new
+unset f src dst ublk pblk new add_user add_profile
 
 %preun
 %systemd_preun pfw.target
