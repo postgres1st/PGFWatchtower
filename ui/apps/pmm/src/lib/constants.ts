@@ -6,7 +6,7 @@ import {
 import { Severity } from 'types/severity.types';
 import { ManagedServiceType, ServiceType } from 'types/services.types';
 
-export const PMM_TITLE = 'Postgres1st Monitoring and Management';
+export const PMM_TITLE = 'Postgres1st WatchTower';
 
 // Feature flags — flip to true to re-enable.
 export const TOUR_ENABLED = false;

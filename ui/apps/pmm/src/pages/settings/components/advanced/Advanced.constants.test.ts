@@ -27,7 +27,7 @@ describe('FEATURE_MANAGEMENT_SETTINGS (UPDATES_ENABLED=false — shipped)', () =
 
     // Guards against the spread accidentally swallowing its neighbours.
     expect(names).toContain('alerting');
-    expect(names).toContain('backup');
+    expect(names).not.toContain('backup');
     expect(names.length).toBeGreaterThan(1);
   });
 });

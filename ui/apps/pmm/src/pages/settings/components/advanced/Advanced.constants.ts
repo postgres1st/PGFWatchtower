@@ -47,13 +47,6 @@ export const FEATURE_MANAGEMENT_SETTINGS = [
     testId: 'advanced-alerting',
   },
   {
-    name: 'backup' as const,
-    label: Messages.advanced.backupLabel,
-    tooltip: Messages.advanced.backupTooltip,
-    link: Messages.advanced.backupLink,
-    testId: 'advanced-backup',
-  },
-  {
     name: 'enableInternalPgQan' as const,
     label: Messages.advanced.enableInternalPgQanLabel,
     tooltip: Messages.advanced.enableInternalPgQanTooltip,

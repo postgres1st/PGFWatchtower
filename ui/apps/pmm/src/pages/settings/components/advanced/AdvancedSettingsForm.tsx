@@ -28,7 +28,6 @@ import {
   TECHNICAL_PREVIEW_DOC_URL,
   SHOW_TECHNICAL_PREVIEW,
 } from './Advanced.constants';
-import { MAX_LABEL_WIDTH } from '../../Settings.constants';
 import { OM_PATH, PMM_BASE_PATH } from 'lib/constants';
 import { AdvancedSettingsFormProps } from './AdvancedSettingsForm.types';
 import {
@@ -67,8 +66,8 @@ export const AdvancedSettingsForm: FC<AdvancedSettingsFormProps> = ({
 
   const { handleSubmit, reset, resetField, setValue } = methods;
 
-  // Keyed on the saved value, not the draft: otherwise flipping it off would disable
-  // the switch before Apply and leave no way back.
+  // Hidden without Extensions, which this build ships off. Keyed on the saved value,
+  // not the draft, so flipping it off cannot hide the switch before Apply.
   const omSwitchBlocked = !settings.extensionsEnabled && !settings.omEnabled;
 
   const [telemetryDialogOpen, setTelemetryDialogOpen] = useState(false);
@@ -416,58 +415,47 @@ export const AdvancedSettingsForm: FC<AdvancedSettingsFormProps> = ({
           </Stack>
         )}
 
-        <Stack gap={2}>
-          <SettingsFieldLabel
-            data-testid="advanced-developer-preview"
-            label={
-              <>
-                <WarningIcon
-                  color="warning"
-                  sx={{ fontSize: 26, verticalAlign: '-6px' }}
-                />{' '}
-                {m.developerPreviewLegend}
-              </>
-            }
-            description={
-              <>
-                {m.developerPreviewDescription}
-                <strong>{m.developerPreviewWarning}</strong>
-                {m.developerPreviewDescriptionSuffix}{' '}
-              </>
-            }
-            readMoreLink={DEVELOPER_PREVIEW_DOC_URL}
-            readMoreText={m.developerPreviewLinkText}
-          />
-          <Stack
-            gap={0.5}
-            sx={{
-              [`.${formControlLabelClasses.root}`]: {
-                marginRight: 0,
-              },
-            }}
-            data-testid="advanced-open-manager"
-          >
-            {/* `labelCaption` keeps the help tied to the control for a screen reader. */}
-            <SwitchInput
-              name="openManager"
-              label={m.openManagerLabel}
-              labelCaption={m.openManagerTooltip}
-              switchFieldProps={{ disabled: omSwitchBlocked }}
+        {!omSwitchBlocked && (
+          <Stack gap={2}>
+            <SettingsFieldLabel
+              data-testid="advanced-developer-preview"
+              label={
+                <>
+                  <WarningIcon
+                    color="warning"
+                    sx={{ fontSize: 26, verticalAlign: '-6px' }}
+                  />{' '}
+                  {m.developerPreviewLegend}
+                </>
+              }
+              description={
+                <>
+                  {m.developerPreviewDescription}
+                  <strong>{m.developerPreviewWarning}</strong>
+                  {m.developerPreviewDescriptionSuffix}{' '}
+                </>
+              }
+              readMoreLink={DEVELOPER_PREVIEW_DOC_URL}
+              readMoreText={m.developerPreviewLinkText}
             />
-            {/* `validateEnableOm` refuses this server-side; stating it here turns a
-                failed save into a precondition the reader can act on. */}
-            {omSwitchBlocked && (
-              <Typography
-                variant="caption"
-                color="warning.main"
-                maxWidth={MAX_LABEL_WIDTH}
-                data-testid="advanced-open-manager-blocked"
-              >
-                {m.openManagerRequiresExtensions}
-              </Typography>
-            )}
+            <Stack
+              gap={0.5}
+              sx={{
+                [`.${formControlLabelClasses.root}`]: {
+                  marginRight: 0,
+                },
+              }}
+              data-testid="advanced-open-manager"
+            >
+              {/* `labelCaption` keeps the help tied to the control for a screen reader. */}
+              <SwitchInput
+                name="openManager"
+                label={m.openManagerLabel}
+                labelCaption={m.openManagerTooltip}
+              />
+            </Stack>
           </Stack>
-        </Stack>
+        )}
 
         <SettingsSubmitButton testId="advanced-button" />
       </Stack>

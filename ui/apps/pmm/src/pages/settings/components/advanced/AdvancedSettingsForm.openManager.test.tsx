@@ -69,15 +69,13 @@ describe('AdvancedSettingsForm: Operations for MongoDB', () => {
     expect(screen.getByText(m.openManagerTooltip)).toBeInTheDocument();
   });
 
-  // Enabling it without PMM Extensions is refused server-side (validateEnableOm),
-  // so the precondition is stated before Apply rather than discovered after it.
-  it('is disabled, with a reason, when PMM Extensions is off', () => {
+  // Enabling it without Extensions is refused server-side (validateEnableOm), and this
+  // build ships Extensions off, so the section is not offered at all.
+  it('is hidden when Extensions is off', () => {
     renderForm({ extensionsEnabled: false });
 
-    expect(operationsSwitch()).toBeDisabled();
-    expect(
-      screen.getByTestId('advanced-open-manager-blocked')
-    ).toHaveTextContent(m.openManagerRequiresExtensions);
+    expect(screen.queryByTestId('advanced-open-manager')).toBeNull();
+    expect(screen.queryByText(m.developerPreviewLegend)).toBeNull();
   });
 
   // Switching it off needs nothing from Extensions, and validateEnableOm accepts it,
@@ -86,7 +84,6 @@ describe('AdvancedSettingsForm: Operations for MongoDB', () => {
     renderForm({ extensionsEnabled: false, omEnabled: true });
 
     expect(operationsSwitch()).toBeEnabled();
-    expect(screen.queryByTestId('advanced-open-manager-blocked')).toBeNull();
 
     // Flipping it off in the form, before Apply, must not lock it there: the block
     // follows the saved setting, not the draft, so the flip can still be undone.
@@ -96,11 +93,10 @@ describe('AdvancedSettingsForm: Operations for MongoDB', () => {
     expect(operationsSwitch()).toBeEnabled();
   });
 
-  it('is enabled, with no blocking notice, when PMM Extensions is on', () => {
+  it('is enabled when PMM Extensions is on', () => {
     renderForm({ extensionsEnabled: true });
 
     expect(operationsSwitch()).toBeEnabled();
-    expect(screen.queryByTestId('advanced-open-manager-blocked')).toBeNull();
   });
 
   // "Settings updated" names neither what was switched on nor where it went, which

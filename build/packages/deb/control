@@ -8,7 +8,7 @@ Build-Depends: debhelper
 
 Package: pfw-client
 Architecture: any
-Description: Postgres1st Monitoring and Management Client
+Description: Postgres1st WatchTower Client
  Postgres1st WatchTower is an open-source platform for managing and monitoring
  PostgreSQL performance.
  Postgres1st WatchTower is a free and open-source solution that you can run in your own environment for maximum security and

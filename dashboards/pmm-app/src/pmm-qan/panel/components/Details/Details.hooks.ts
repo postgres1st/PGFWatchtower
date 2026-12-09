@@ -34,8 +34,8 @@ export const useDetails = (): [boolean, QueryExampleResponseItem[], DatabasesTyp
           labels,
           tables: [],
         });
-        const examples = result.query_examples;
-        const databaseType = result.query_examples[0].service_type;
+        const examples = result.query_examples ?? [];
+        const databaseType = examples[0]?.service_type;
 
         // clear database type first
         // won't be an issue once we upgrade to React 18 (batched updates)
