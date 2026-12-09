@@ -143,7 +143,7 @@ func TestRDSExporterChangeAgent(t *testing.T) {
 			assert.NotNil(t, result)
 
 			assert.Contains(t, capturedRequestBody, `"aws_role_arn":""`)
-			assert.Contains(t, result.String(), "cleared AWS role ARN (the exporter will use the pmm-agent host's ambient AWS credentials)")
+			assert.Contains(t, result.String(), "cleared AWS role ARN (the exporter will use the pfw-agent host's ambient AWS credentials)")
 		})
 	})
 
@@ -221,7 +221,7 @@ func TestRDSExporterChangeAgent(t *testing.T) {
 		// Expected complete output with all fields and changes
 		expectedOutput := `RDS Exporter agent configuration updated.
 Agent ID                   : test-agent-rds-all-flags
-PMM-Agent ID               : pmm-agent-123
+pfw-agent ID               : pmm-agent-123
 Node ID                    : node-456
 AWS role ARN               : arn:aws:iam::123456789012:role/pmm-monitoring
 Listen port                : 9042

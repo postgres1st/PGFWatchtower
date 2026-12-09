@@ -70,7 +70,7 @@ export const Messages = {
   endpoint: {
     title: 'Metrics endpoint',
     description:
-      'Where PMM scrapes the metrics from. Passwords are never shown.',
+      'Where WatchTower scrapes the metrics from. Passwords are never shown.',
     scheme: 'Scheme',
     metricsPath: 'Metrics path',
     metricsPathPlaceholder: '/metrics',
@@ -97,7 +97,7 @@ export const Messages = {
   qan: {
     title: 'Query Analytics',
     description:
-      'Where PMM reads the queries from. Changing the source replaces the QAN agent.',
+      'Where WatchTower reads the queries from. Changing the source replaces the QAN agent.',
     querySource: 'Query source',
     sources: {
       [QuerySource.none]: 'None',
@@ -109,7 +109,7 @@ export const Messages = {
       [QuerySource.pgstatmonitor]: 'pg_stat_monitor',
     },
     internalPostgresql:
-      'Query Analytics for PMM’s internal PostgreSQL is turned on and off in Settings.',
+      'Query Analytics for WatchTower’s internal PostgreSQL is turned on and off in Settings.',
     cloudNode:
       'On an Amazon RDS or Azure node, only the source that adding the service sets up is available.',
     maxQueryLength: 'Max query length',
@@ -173,7 +173,7 @@ export const Messages = {
     authMode: {
       label: 'Authenticate with',
       description:
-        'An access key, an IAM role assumed from the AWS identity of the pmm-agent host, or whatever credentials that host already provides. These are mutually exclusive.',
+        'An access key, an IAM role assumed from the AWS identity of the pfw-agent host, or whatever credentials that host already provides. These are mutually exclusive.',
       accessKey: 'Access key',
       iamRole: 'IAM role',
       hostCredentials: 'Host credentials',
@@ -184,9 +184,9 @@ export const Messages = {
     awsRoleArn: 'AWS IAM role ARN',
     awsRoleArnPlaceholder: 'arn:aws:iam::123456789012:role/PmmRdsMonitoring',
     awsRoleArnDescription:
-      'The pmm-agent host running this exporter assumes this role using its own AWS identity. PMM stores no access key for it.',
+      'The pfw-agent host running this exporter assumes this role using its own AWS identity. WatchTower stores no access key for it.',
     hostCredentials:
-      'PMM will store no AWS credentials for this service. The exporter uses whatever the pmm-agent host provides - an instance profile, environment variables, or a credentials file. Monitoring stops if that host has none.',
+      'WatchTower will store no AWS credentials for this service. The exporter uses whatever the pfw-agent host provides - an instance profile, environment variables, or a credentials file. Monitoring stops if that host has none.',
     required: 'Required field',
     secretKeyRequired: 'Enter the secret key that goes with this access key',
     invalidRoleArn:
@@ -194,13 +194,13 @@ export const Messages = {
   },
   confirm: {
     description:
-      'Changing existing labels can affect other parts of PMM dependent on it, such as: alerting, data in dashboards, etc. Find more details about it in ',
+      'Changing existing labels can affect other parts of WatchTower dependent on it, such as: alerting, data in dashboards, etc. Find more details about it in ',
     docsLink: 'our documentation',
     settingsDescription:
       'The agents of this service restart with the new settings, so expect a short gap in its metrics and Query Analytics data.',
     skipConnectionCheck: 'Skip the connection check',
     skipConnectionCheckDescription:
-      'Save even if PMM cannot connect to the service with the new settings. This applies to this save only.',
+      'Save even if WatchTower cannot connect to the service with the new settings. This applies to this save only.',
     confirm: 'Confirm and save changes',
     cancel: 'Cancel',
     cluster: {
@@ -215,9 +215,9 @@ export const Messages = {
         'The RDS exporter restarts to pick up the new credentials, so expect a short gap in CloudWatch metrics for this service.',
     },
     hostCredentials: {
-      title: 'PMM will stop storing AWS credentials',
+      title: 'WatchTower will stop storing AWS credentials',
       description:
-        'The exporter will fall back to whatever credentials the pmm-agent host provides. If that host has none, monitoring for this service stops.',
+        'The exporter will fall back to whatever credentials the pfw-agent host provides. If that host has none, monitoring for this service stops.',
     },
   },
 };

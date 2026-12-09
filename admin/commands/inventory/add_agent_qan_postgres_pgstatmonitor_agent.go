@@ -24,7 +24,7 @@ import (
 var addAgentQANPostgreSQLPgStatMonitorAgentResultT = commands.ParseTemplate(`
 PostgreSQL QAN Pg Stat Monitor Agent added.
 Agent ID             : {{ .Agent.AgentID }}
-PMM-Agent ID         : {{ .Agent.PMMAgentID }}
+pfw-agent ID         : {{ .Agent.PMMAgentID }}
 Service ID           : {{ .Agent.ServiceID }}
 Username             : {{ .Agent.Username }}
 TLS enabled          : {{ .Agent.TLS }}

@@ -168,8 +168,8 @@ func SetupClients(globalFlags *flags.GlobalFlags) {
 		if err != nil {
 			// status.ServerURL and err may both carry a password - reported by pmm-agent
 			// in the first case, embedded by url.Parse's own error text in the second.
-			logrus.Fatalf("Invalid Postgres1st WatchTower Server URL '%s' reported by local pmm-agent: %s.\n"+
-				"Please use --server-url flag to specify PMM Server URL.",
+			logrus.Fatalf("Invalid Postgres1st WatchTower Server URL '%s' reported by local pfw-agent: %s.\n"+
+				"Please use --server-url flag to specify Postgres1st WatchTower Server URL.",
 				redactedServerURL(status.ServerURL), sanitizeURLError(err))
 		}
 	} else {

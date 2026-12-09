@@ -266,6 +266,11 @@ so they stay as they are on purpose.
 A *component name* in prose is fine. Verify before changing either: `ls managed/cmd`
 settles it in one command.
 
+`scripts/check-branding.sh` (a step of prune-guard) fails when UI message files, admin CLI,
+agent command and shared utils strings, package metadata or dashboard titles name Percona
+or PMM. An upstream sync can bring such text back; fix the wording, or add a justified line
+to `prune/branding-allow.txt` for text that is correct (an unreachable feature, a flag name).
+
 Note also that this build is **PostgreSQL-only**. `pfw-admin add mysql` (or mongodb,
 proxysql, valkey) is rejected with "not supported by this deployment", so examples using
 those service types are wrong regardless of the binary name.

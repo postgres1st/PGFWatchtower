@@ -40,8 +40,8 @@ func TestValidateName(t *testing.T) {
 		{"leading digit", "5VAR", "invalid environment variable name"},
 		{"dash", "KRB5-KTNAME", "invalid environment variable name"},
 		{"assignment", "VAR=value", "invalid environment variable name"},
-		{"reserved uppercase", "PMM_AGENT_SERVER_PASSWORD", "reserved for pmm-agent"},
-		{"reserved lowercase", "pmm_agent_server_password", "reserved for pmm-agent"},
+		{"reserved uppercase", "PMM_AGENT_SERVER_PASSWORD", "reserved for pfw-agent"},
+		{"reserved lowercase", "pmm_agent_server_password", "reserved for pfw-agent"},
 		{"too long", strings.Repeat("A", MaxNameLength+1), "too long"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -92,7 +92,7 @@ func TestNormalizeNames(t *testing.T) {
 
 		names, err := NormalizeNames([]string{"KRB5_KTNAME", "PMM_AGENT_SERVER_PASSWORD"})
 		require.Error(t, err)
-		assert.Contains(t, err.Error(), "reserved for pmm-agent")
+		assert.Contains(t, err.Error(), "reserved for pfw-agent")
 		assert.Nil(t, names)
 	})
 
@@ -258,7 +258,7 @@ func TestNormalizeNamesAllowing(t *testing.T) {
 			map[string]struct{}{"PMM_AGENT_SERVER_PASSWORD": {}},
 		)
 		require.Error(t, err)
-		assert.Contains(t, err.Error(), "reserved for pmm-agent's own configuration")
+		assert.Contains(t, err.Error(), "reserved for pfw-agent's own configuration")
 		assert.Nil(t, names)
 	})
 
@@ -270,7 +270,7 @@ func TestNormalizeNamesAllowing(t *testing.T) {
 			map[string]struct{}{"pmm_agent_server_password": {}},
 		)
 		require.Error(t, err)
-		assert.Contains(t, err.Error(), "reserved for pmm-agent's own configuration")
+		assert.Contains(t, err.Error(), "reserved for pfw-agent's own configuration")
 		assert.Nil(t, names)
 	})
 

@@ -514,7 +514,7 @@ phase_airgap() {
     note "p_postgresql_accepted registers a uniquely-named service on each call, so"
     note "this control leaves a few extra services behind on the throwaway host"
 
-    hdr "advisor family gate"
+    hdr "advisor technology gate"
     # A real state break using the product's own supported override: widening
     # PFW_DB_TYPES must make the MySQL/MongoDB advisor checks reappear. That proves the
     # advisor filter reads the same allowlist as the Service gate rather than carrying a

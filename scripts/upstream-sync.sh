@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
 #
-# Merges upstream Percona PMM (percona/pmm main) into a new sync/<date> branch and
-# runs the prune script. It never pushes and never opens a pull request; the
-# upstream-sync workflow (or you) does that.
+# Brings the next percona/pmm release into a sync/<tag> branch and runs the prune
+# script. It never pushes and never opens a pull request; the upstream-sync workflow
+# (or you) does that.
 #
-#   scripts/upstream-sync.sh            merge, prune, commit
+# main shares no history with percona/pmm. The `upstream` branch holds one snapshot
+# commit per release, whose tree is exactly the release tag's tree, and main merges
+# those snapshots. This script creates the next snapshot commit (not yet pushed) and
+# merges it into a branch off main.
+#
+#   scripts/upstream-sync.sh
 #
 # Environment:
 #   UPSTREAM_URL     default https://github.com/percona/pmm.git
-#   UPSTREAM_BRANCH  default main
-#   BASE_BRANCH      default main (the branch the sync branch starts from)
-#   SYNC_BRANCH      default sync/<UTC date>
-#   GITHUB_OUTPUT    if set, writes status=<up-to-date|ready|conflict>, branch=<name>
+#   SNAPSHOT_REF     default origin/upstream (the branch of snapshot commits)
+#   BASE_BRANCH      default origin/main (the branch the sync branch starts from)
+#   GITHUB_OUTPUT    if set, writes status=<up-to-date|ready|conflict>, branch, tag, snapshot
 #
 # Exit codes: 0 up to date or ready, 2 conflicts that need a person, 1 anything else.
 # A conflict leaves the merge in progress on the sync branch so you can resolve it;
@@ -21,9 +25,8 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 UPSTREAM_URL=${UPSTREAM_URL:-https://github.com/percona/pmm.git}
-UPSTREAM_BRANCH=${UPSTREAM_BRANCH:-main}
-BASE_BRANCH=${BASE_BRANCH:-main}
-SYNC_BRANCH=${SYNC_BRANCH:-sync/$(date -u +%Y-%m-%d)}
+SNAPSHOT_REF=${SNAPSHOT_REF:-origin/upstream}
+BASE_BRANCH=${BASE_BRANCH:-origin/main}
 
 out() { [ -z "${GITHUB_OUTPUT:-}" ] || echo "$1" >> "$GITHUB_OUTPUT"; }
 
@@ -32,31 +35,39 @@ git config rerere.autoupdate true
 git config user.name  >/dev/null || git config user.name  "pfw-upstream-sync"
 git config user.email >/dev/null || git config user.email "pfw-upstream-sync@users.noreply.github.com"
 
-if git remote get-url upstream >/dev/null 2>&1; then
-  git remote set-url upstream "$UPSTREAM_URL"
-else
-  git remote add upstream "$UPSTREAM_URL"
-fi
-git fetch --quiet upstream "$UPSTREAM_BRANCH"
-UP=$(git rev-parse FETCH_HEAD)
-
-if ! git merge-base "$BASE_BRANCH" "$UP" >/dev/null 2>&1; then
-  echo "No common ancestor between $BASE_BRANCH and upstream $UPSTREAM_BRANCH." >&2
-  echo "The history link commit for pfm 2031dd7 (the seed) is missing from $BASE_BRANCH." >&2
+tip_subject=$(git log -1 --format=%s "$SNAPSHOT_REF")
+tip_tag=$(sed -n 's/^Import percona\/pmm \(v[0-9][0-9.]*\) (upstream snapshot)$/\1/p' <<<"$tip_subject")
+if [ -z "$tip_tag" ]; then
+  echo "Tip of $SNAPSHOT_REF is not a snapshot commit: $tip_subject" >&2
   exit 1
 fi
 
-if git merge-base --is-ancestor "$UP" "$BASE_BRANCH"; then
-  echo "Already up to date with upstream ($UP)."
-  out "status=up-to-date"
-  exit 0
+if git merge-base --is-ancestor "$SNAPSHOT_REF" "$BASE_BRANCH"; then
+  tag=$(git ls-remote --tags --refs "$UPSTREAM_URL" 'v*' |
+    sed 's|.*refs/tags/||' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' |
+    sort -V | awk -v cur="$tip_tag" 'found{print; exit} $0==cur{found=1}')
+  if [ -z "$tag" ]; then
+    echo "Already up to date: $tip_tag is merged and upstream has no newer release."
+    out "status=up-to-date"
+    exit 0
+  fi
+  git fetch --quiet --depth 1 "$UPSTREAM_URL" "refs/tags/$tag:refs/tags/upstream-$tag"
+  snapshot=$(git commit-tree "upstream-$tag^{tree}" -p "$SNAPSHOT_REF" \
+    -m "Import percona/pmm $tag (upstream snapshot)")
+else
+  # The tip snapshot was pushed but never merged into main (its pull request was closed).
+  tag=$tip_tag
+  snapshot=$(git rev-parse "$SNAPSHOT_REF")
 fi
 
-echo "Upstream has $(git rev-list --count "$BASE_BRANCH..$UP") new commit(s); merging into $SYNC_BRANCH."
-git checkout -B "$SYNC_BRANCH" "$BASE_BRANCH"
-out "branch=$SYNC_BRANCH"
+sync_branch=sync/$tag
+echo "Merging percona/pmm $tag ($snapshot) into $sync_branch."
+git checkout -B "$sync_branch" "$BASE_BRANCH"
+out "branch=$sync_branch"
+out "tag=$tag"
+out "snapshot=$snapshot"
 
-if ! git merge --no-ff --no-edit -m "Merge upstream $UPSTREAM_BRANCH ($(git rev-parse --short "$UP")) into $SYNC_BRANCH" "$UP"; then
+if ! git merge --no-ff --no-edit -m "Merge upstream percona/pmm $tag (PostgreSQL only)" "$snapshot"; then
   # Files we pruned and upstream changed: keep them deleted. The prune script would
   # remove them anyway; do it here so only real conflicts are left.
   while IFS= read -r f; do
@@ -82,4 +93,4 @@ if [ -n "$(git status --porcelain)" ]; then
 fi
 
 out "status=ready"
-echo "Ready: $SYNC_BRANCH is $(git rev-list --count "$BASE_BRANCH..HEAD") commit(s) ahead of $BASE_BRANCH."
+echo "Ready: $sync_branch is $(git rev-list --count "$BASE_BRANCH..HEAD") commit(s) ahead of $BASE_BRANCH."

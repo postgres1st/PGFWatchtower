@@ -29,6 +29,9 @@ jobs:
       - name: No new file mentions another database
         run: scripts/check-non-postgres-content.sh
 
+      - name: No customer-visible text names Percona or PMM
+        run: scripts/check-branding.sh
+
       - name: The script is idempotent
         run: |
           scripts/prune-non-postgres.sh

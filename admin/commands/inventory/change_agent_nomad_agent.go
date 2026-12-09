@@ -23,7 +23,7 @@ import (
 var changeAgentNomadAgentResultT = commands.ParseTemplate(`
 Nomad Agent configuration updated.
 Agent ID              : {{ .Agent.AgentID }}
-PMM-Agent ID          : {{ .Agent.PMMAgentID }}
+pfw-agent ID          : {{ .Agent.PMMAgentID }}
 Listen port           : {{ .Agent.ListenPort }}
 
 Disabled              : {{ .Agent.Disabled }}

@@ -886,7 +886,7 @@ func TestRegisterErrorMessage(t *testing.T) {
 			registerDefault(http.StatusUnauthorized, grpcInternal, "Internal server error."),
 			"pmm-server", false,
 		)
-		assert.Equal(t, "Internal server error.\nPlease check PMM Server logs", msg)
+		assert.Equal(t, "Internal server error.\nPlease check Postgres1st WatchTower Server logs", msg)
 	})
 
 	t.Run("access denied", func(t *testing.T) {
@@ -897,7 +897,7 @@ func TestRegisterErrorMessage(t *testing.T) {
 			registerDefault(http.StatusForbidden, grpcPermissionDenied, "Access denied"),
 			"pmm-server", false,
 		)
-		assert.Equal(t, "Access denied\nPlease check that your PMM user has sufficient permissions", msg)
+		assert.Equal(t, "Access denied\nPlease check that your WatchTower user has sufficient permissions", msg)
 	})
 
 	t.Run("node already exists", func(t *testing.T) {
@@ -920,7 +920,7 @@ func TestRegisterErrorMessage(t *testing.T) {
 		}
 
 		msg := registerErrorMessage(certErr, "pmm-server", false)
-		assert.Contains(t, msg, "PMM Server TLS certificate could not be verified")
+		assert.Contains(t, msg, "Postgres1st WatchTower Server TLS certificate could not be verified")
 		assert.Contains(t, msg, `not valid for host 'pmm-server'`)
 		assert.Contains(t, msg, servererror.InsecureTLSFlag)
 	})

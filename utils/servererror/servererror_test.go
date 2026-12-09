@@ -190,21 +190,21 @@ func TestAuthHint(t *testing.T) {
 		"rejected credentials": {401, grpcUnauthenticated, "Please check username and password"},
 		// nginx auth_request accepts 401/403 only, so PMM Server reports internal auth
 		// failures with HTTP 401 too. PMM-15186: those were misreported as bad credentials.
-		"internal error mapped to 401": {401, grpcInternal, "Please check PMM Server logs"},
+		"internal error mapped to 401": {401, grpcInternal, "Please check Postgres1st WatchTower Server logs"},
 		// Older PMM Servers, and responses which never reach the API, carry no code.
 		"401 without a gRPC code": {401, 0, "Please check username and password"},
 		// Unauthenticated is conclusive on its own, whatever the status.
 		"unauthenticated behind another status": {500, grpcUnauthenticated, "Please check username and password"},
 		// A valid user without the required role: nginx serves this as a static 403 body
 		// carrying code 7. Blaming the credentials for it was wrong.
-		"permission denied":                       {403, grpcPermissionDenied, "Please check that your PMM user has sufficient permissions"},
-		"403 without a gRPC code":                 {403, 0, "Please check that your PMM user has sufficient permissions"},
-		"permission denied behind another status": {500, grpcPermissionDenied, "Please check that your PMM user has sufficient permissions"},
+		"permission denied":                       {403, grpcPermissionDenied, "Please check that your WatchTower user has sufficient permissions"},
+		"403 without a gRPC code":                 {403, 0, "Please check that your WatchTower user has sufficient permissions"},
+		"permission denied behind another status": {500, grpcPermissionDenied, "Please check that your WatchTower user has sufficient permissions"},
 		// PMM Server maps errors which are not about permissions onto 403 as well. Those
 		// must still be explained: the CLIs printed a hint for every 403 before, and
 		// requiring a specific gRPC code here silently dropped it.
-		"internal error mapped to 403": {403, grpcInternal, "Please check PMM Server logs"},
-		"unknown code behind 403":      {403, grpcUnknown, "Please check PMM Server logs"},
+		"internal error mapped to 403": {403, grpcInternal, "Please check Postgres1st WatchTower Server logs"},
+		"unknown code behind 403":      {403, grpcUnknown, "Please check Postgres1st WatchTower Server logs"},
 		"not found":                    {404, grpcNotFound, ""},
 		"conflict":                     {409, 6, ""},
 		"success":                      {200, 0, ""},

@@ -148,7 +148,7 @@ func TestNomadAgentChangeAgent(t *testing.T) {
 		output := result.String()
 		expectedOutput := `Nomad Agent configuration updated.
 Agent ID              : test-agent-nomad-comprehensive
-PMM-Agent ID          : pmm-agent-123
+pfw-agent ID          : pmm-agent-123
 Listen port           : 9090
 
 Disabled              : false

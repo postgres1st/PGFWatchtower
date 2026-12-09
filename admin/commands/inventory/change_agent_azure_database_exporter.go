@@ -26,7 +26,7 @@ import (
 var changeAgentAzureDatabaseExporterResultT = commands.ParseTemplate(`
 Azure Database Exporter agent configuration updated.
 Agent ID                    : {{ .Agent.AgentID }}
-PMM-Agent ID                : {{ .Agent.PMMAgentID }}
+pfw-agent ID                : {{ .Agent.PMMAgentID }}
 Node ID                     : {{ .Agent.NodeID }}
 Azure Subscription ID      : {{ .Agent.AzureDatabaseSubscriptionID }}
 Azure Resource Type        : {{ .Agent.AzureDatabaseResourceType }}

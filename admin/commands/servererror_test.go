@@ -47,7 +47,7 @@ func TestServerErrorMessage(t *testing.T) {
 			// PMM-15186 reported this exact response being blamed on the credentials.
 			// The trailing period of the message must not be doubled up.
 			err:      Error{Code: 401, Error: "Internal server error.", GRPCCode: grpcInternal},
-			expected: "Internal server error. Please check PMM Server logs.",
+			expected: "Internal server error. Please check Postgres1st WatchTower Server logs.",
 		},
 		"401 without a gRPC code": {
 			err:      Error{Code: 401, Error: "Unauthorized"},
@@ -59,25 +59,25 @@ func TestServerErrorMessage(t *testing.T) {
 		},
 		"forbidden": {
 			err:      Error{Code: 403, Error: "Access denied", GRPCCode: grpcPermissionDenied},
-			expected: "Access denied. Please check that your PMM user has sufficient permissions.",
+			expected: "Access denied. Please check that your WatchTower user has sufficient permissions.",
 		},
 		"internal error mapped to 403": {
 			err:      Error{Code: 403, Error: "Internal server error.", GRPCCode: grpcInternal},
-			expected: "Internal server error. Please check PMM Server logs.",
+			expected: "Internal server error. Please check Postgres1st WatchTower Server logs.",
 		},
 		"message ending in an ellipsis": {
 			// Only the final period may go: trimming every trailing one truncated
 			// the message.
 			err:      Error{Code: 401, Error: "Waiting for PMM Server...", GRPCCode: grpcInternal},
-			expected: "Waiting for PMM Server... Please check PMM Server logs.",
+			expected: "Waiting for PMM Server... Please check Postgres1st WatchTower Server logs.",
 		},
 		"message ending in a newline": {
 			err:      Error{Code: 401, Error: "Internal server error.\n", GRPCCode: grpcInternal},
-			expected: "Internal server error. Please check PMM Server logs.",
+			expected: "Internal server error. Please check Postgres1st WatchTower Server logs.",
 		},
 		"message ending in a period and a space": {
 			err:      Error{Code: 401, Error: "Internal server error. ", GRPCCode: grpcInternal},
-			expected: "Internal server error. Please check PMM Server logs.",
+			expected: "Internal server error. Please check Postgres1st WatchTower Server logs.",
 		},
 		"empty message": {
 			// The generated payloads omit the message, so the hint must be able to
@@ -131,7 +131,7 @@ func TestGetErrorFromGeneratedResponse(t *testing.T) {
 
 		e := GetError(resp)
 		assert.Equal(t, int32(13), e.GRPCCode)
-		assert.Equal(t, "Internal server error. Please check PMM Server logs.", ServerErrorMessage(e))
+		assert.Equal(t, "Internal server error. Please check Postgres1st WatchTower Server logs.", ServerErrorMessage(e))
 	})
 
 	t.Run("without gRPC code", func(t *testing.T) {
