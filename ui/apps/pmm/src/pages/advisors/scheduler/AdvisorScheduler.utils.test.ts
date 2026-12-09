@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   type AdvisorCheck,
   type AdvisorSchedule,
@@ -198,14 +198,12 @@ describe('formatting', () => {
 });
 
 describe('viewer time zone', () => {
-  const tz = process.env.TZ;
-
   beforeAll(() => {
-    process.env.TZ = 'Asia/Tokyo';
+    vi.stubEnv('TZ', 'Asia/Tokyo');
   });
 
   afterAll(() => {
-    process.env.TZ = tz;
+    vi.unstubAllEnvs();
   });
 
   it('gives the local time and flags another local day', () => {
