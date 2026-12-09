@@ -2,7 +2,8 @@
 
 Release notes for Postgres1st WatchTower.
 
-- [Postgres1st WatchTower 3.9.0 beta2](pfw-3.9.0-beta2.md) — the current release
+- [Postgres1st WatchTower 3.9.0 rc1](pfw-3.9.0-rc1.md) — the current release
+- [Postgres1st WatchTower 3.9.0 beta2](pfw-3.9.0-beta2.md)
 - [PFMM 3.9.0 beta1](pfmm-3.9.0-beta1.md) — 2026-08-07
 
 ## Why the numbering starts at 3.9.0

@@ -362,6 +362,7 @@ nav:
       - troubleshoot/data_issues.md
   - Release notes:
       - Release notes index: release-notes/index.md
+      - "Postgres1st WatchTower 3.9.0 rc1": release-notes/pfw-3.9.0-rc1.md
       - "Postgres1st WatchTower 3.9.0 beta2": release-notes/pfw-3.9.0-beta2.md
       - "Postgres1st WatchTower 3.9.0 beta1 (2026-08-07)": release-notes/pfmm-3.9.0-beta1.md
   - Reference:
