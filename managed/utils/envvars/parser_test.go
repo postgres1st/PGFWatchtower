@@ -138,6 +138,21 @@ func TestEnvVarValidator(t *testing.T) {
 		assert.Nil(t, gotWarns)
 	})
 
+	t.Run("PFW telemetry and updates names", func(t *testing.T) {
+		t.Parallel()
+
+		gotEnvVars, gotErrs, gotWarns := ParseEnvVars([]string{
+			"PFW_ENABLE_TELEMETRY=false",
+			"PFW_ENABLE_UPDATES=false",
+		})
+		assert.Equal(t, &models.ChangeSettingsParams{
+			EnableTelemetry: new(false),
+			EnableUpdates:   new(false),
+		}, gotEnvVars)
+		assert.Nil(t, gotErrs)
+		assert.Nil(t, gotWarns)
+	})
+
 	t.Run("Optional env vars", func(t *testing.T) {
 		t.Parallel()
 

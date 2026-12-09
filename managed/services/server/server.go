@@ -552,11 +552,11 @@ func (s *Server) validateChangeSettingsRequest(ctx context.Context, req *serverv
 	// check request parameters compatibility with environment variables
 
 	if req.EnableUpdates != nil && s.envSettings.EnableUpdates != nil && *req.EnableUpdates != *s.envSettings.EnableUpdates {
-		return status.Error(codes.FailedPrecondition, "Updates are configured via PMM_ENABLE_UPDATES environment variable.")
+		return status.Error(codes.FailedPrecondition, "Updates are configured via PFW_ENABLE_UPDATES environment variable.")
 	}
 
 	if req.EnableTelemetry != nil && s.envSettings.EnableTelemetry != nil && *req.EnableTelemetry != *s.envSettings.EnableTelemetry {
-		return status.Error(codes.FailedPrecondition, "Telemetry is configured via PMM_ENABLE_TELEMETRY environment variable.")
+		return status.Error(codes.FailedPrecondition, "Telemetry is configured via PFW_ENABLE_TELEMETRY environment variable.")
 	}
 
 	if req.EnableInternalPgQan != nil && s.envSettings.EnableInternalPgQAN != nil && *req.EnableInternalPgQan != *s.envSettings.EnableInternalPgQAN {

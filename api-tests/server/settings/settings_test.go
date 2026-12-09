@@ -93,7 +93,7 @@ func TestSettings(t *testing.T) {
 					assert.False(t, resg.Payload.Settings.UpdatesEnabled)
 
 					serverTest.AssertEnvOwnedChangeIsRefused(t,
-						"Updates are configured via PMM_ENABLE_UPDATES environment variable.",
+						"Updates are configured via PFW_ENABLE_UPDATES environment variable.",
 						server.ChangeSettingsBody{EnableUpdates: new(true)})
 				})
 			})
@@ -118,7 +118,7 @@ func TestSettings(t *testing.T) {
 				defer serverTest.RestoreSettingsDefaults(t)
 
 				serverTest.AssertEnvOwnedChangeIsRefused(t,
-					"Telemetry is configured via PMM_ENABLE_TELEMETRY environment variable.",
+					"Telemetry is configured via PFW_ENABLE_TELEMETRY environment variable.",
 					server.ChangeSettingsBody{
 						EnableAdvisor:   new(true),
 						EnableTelemetry: new(true),
@@ -144,7 +144,7 @@ func TestSettings(t *testing.T) {
 				defer serverTest.RestoreSettingsDefaults(t)
 
 				serverTest.AssertEnvOwnedChangeIsRefused(t,
-					"Telemetry is configured via PMM_ENABLE_TELEMETRY environment variable.",
+					"Telemetry is configured via PFW_ENABLE_TELEMETRY environment variable.",
 					server.ChangeSettingsBody{
 						EnableAdvisor:   new(false),
 						EnableTelemetry: new(true),
@@ -179,7 +179,7 @@ func TestSettings(t *testing.T) {
 				defer serverTest.RestoreSettingsDefaults(t)
 
 				serverTest.AssertEnvOwnedChangeIsRefused(t,
-					"Telemetry is configured via PMM_ENABLE_TELEMETRY environment variable.",
+					"Telemetry is configured via PFW_ENABLE_TELEMETRY environment variable.",
 					server.ChangeSettingsBody{EnableTelemetry: new(true)})
 
 				res, err := serverClient.Default.ServerService.ChangeSettings(&server.ChangeSettingsParams{
@@ -306,7 +306,7 @@ func TestSettings(t *testing.T) {
 					defer serverTest.RestoreSettingsDefaults(t)
 
 					serverTest.AssertEnvOwnedChangeIsRefused(t,
-						"Telemetry is configured via PMM_ENABLE_TELEMETRY environment variable.",
+						"Telemetry is configured via PFW_ENABLE_TELEMETRY environment variable.",
 						server.ChangeSettingsBody{EnableTelemetry: new(true)})
 				})
 			})

@@ -882,12 +882,12 @@ supervisord_skip_has_a_runner
 # Environment= line would silently start reporting to Percona on every customer install.
 #
 # PERCONA_TELEMETRY_DISABLE covers the toolkit's own reporting, which is separate from
-# PMM_ENABLE_TELEMETRY and would otherwise survive it being off.
-in_each "telemetry is forced off in the shipped unit" 'PMM_ENABLE_TELEMETRY=false' \
+# PFW_ENABLE_TELEMETRY and would otherwise survive it being off.
+in_each "telemetry is forced off in the shipped unit" 'PFW_ENABLE_TELEMETRY=false' \
         build/packages/config/pfw/pfw-managed.service
 in_each "the third-party telemetry toolkit is disabled too" 'PERCONA_TELEMETRY_DISABLE=1' \
         build/packages/config/pfw/pfw-managed.service
-in_each "auto-update and version broadcast are forced off" 'PMM_ENABLE_UPDATES=false' \
+in_each "auto-update and version broadcast are forced off" 'PFW_ENABLE_UPDATES=false' \
         build/packages/config/pfw/pfw-managed.service
 
 # And nothing in the tests may ask for either to be switched ON. The restore helper used
