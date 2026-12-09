@@ -49,7 +49,7 @@ package is refused, and that only nginx answers off-host.
 
 The gate is asserted in two places, because it is enforced in two: services of an
 unsupported type are rejected at registration, and advisor checks of an unsupported
-family are filtered out of the API listings. The upstream check set is 49 MySQL and 34
+technology are filtered out of the API listings. The upstream check set is 49 MySQL and 34
 MongoDB against 26 PostgreSQL, so without the second the server advertises far more
 coverage than it has. Both defer to `models.IsServiceTypeSupported`, so `PFW_DB_TYPES`
 moves them together -- and the negative control proves that by widening it and watching
