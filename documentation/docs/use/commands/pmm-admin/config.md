@@ -30,7 +30,7 @@ Running it again for a registered pmm-agent keeps its registration, along with t
 - The credentials in `--server-url` only serve to register the Node. A registered pmm-agent keeps its service token, and the command says so when the credentials you gave were not the ones used.
 - The configuration file is left unchanged, so settings it holds which have no `pmm-admin config` flag, such as the ports range or the path to `/proc/mounts`, are kept.
 - If PMM Server cannot be reached, or answers something pmm-agent cannot interpret, the registration is kept, a warning is written to standard error and the command still succeeds, so that a Client can be configured while PMM Server is unavailable.
-- If the configuration file is encrypted, set `PMM_AGENT_CONFIG_FILE_KEY_FILE` in the environment. Without the key the command cannot tell whether the pmm-agent is registered, and stops instead of guessing. See [Encrypt the PMM Client configuration file](../../../admin/security/client_config_encryption.md).
+- If the configuration file is encrypted, set `PFW_AGENT_CONFIG_FILE_KEY_FILE` in the environment. Without the key the command cannot tell whether the pmm-agent is registered, and stops instead of guessing. See [Encrypt the PMM Client configuration file](../../../admin/security/client_config_encryption.md).
 
 ### Syntax
 

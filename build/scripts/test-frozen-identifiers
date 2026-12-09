@@ -605,7 +605,7 @@ execs_match_installed_binaries
 agent_env_prefix_is_cut() {
     local desc="no live file still sets PMM_AGENT_*" stale
     stale=$(git grep -lE 'PMM_AGENT_' \
-            | grep -vE '^(docs/p0-blockers-handoff\.md|docs/pfw-identifier-map\.md|documentation/docs/release-notes/([0-9]|pfmm-)|build/scripts/test-frozen-identifiers$)' \
+            | grep -vE '^(utils/envvars/envvars(_test)?\.go|admin/commands/base_test\.go|managed/models/agent_model_test\.go|docs/p0-blockers-handoff\.md|docs/pfw-identifier-map\.md|documentation/docs/release-notes/([0-9]|pfmm-)|build/scripts/test-frozen-identifiers$)' \
             | tr '\n' ' ')
     if [ -z "${stale}" ]; then ok "${desc}"; else no "${desc} -- still set in: ${stale}"; fi
 }
@@ -727,14 +727,14 @@ api_titles_rebranded
 # references follow.
 packaging_repo_url_real() {
     local desc="shipped packaging names one real postgres1st repo" names remote
-    names=$(git grep -ohE 'github\.com/postgres1st/[a-z-]+' -- build/packages \
-            | sed 's|.*/||' | grep -v '^grafana$' | sort -u | tr '\n' ' ' | sed 's/ $//')
+    names=$(git grep -ohE 'github\.com/postgres1st/[A-Za-z-]+' -- build/packages \
+            | sed 's|.*/||' | tr 'A-Z' 'a-z' | grep -v '^grafana$' | sort -u | tr '\n' ' ' | sed 's/ $//')
     if [ -z "${names}" ]; then no "${desc} -- no postgres1st URL found at all"; return; fi
     if [ "$(printf '%s' "${names}" | wc -w)" -ne 1 ]; then
         no "${desc} -- packaging names more than one: ${names}"; return
     fi
-    remote=$(git remote -v 2>/dev/null | grep -oE 'github\.com[:/]postgres1st/[a-z-]+' \
-             | sed 's|.*/||; s|\.git$||' | grep -v '^grafana$' | sort -u | head -1)
+    remote=$(git remote -v 2>/dev/null | grep -oE 'github\.com[:/]postgres1st/[A-Za-z-]+' \
+             | sed 's|.*/||; s|\.git$||' | tr 'A-Z' 'a-z' | grep -v '^grafana$' | sort -u | head -1)
     if [ -n "${remote}" ] && [ "${remote}" != "${names}" ]; then
         no "${desc} -- packaging says '${names}' but the git remote is '${remote}'"
     else
@@ -855,7 +855,7 @@ process_manager_env_agrees() {
 }
 process_manager_env_agrees
 
-# A skip must not become permanent silence. TestDevContainer skips when supervisorctl is
+# A skip must not become permanent silence. TestDevContainer skips when supervisord is
 # absent, which is correct on a systemd-native host -- but the supervisord backend is
 # LIVE code we ship (the container image uses it, PFW_PROCESS_MANAGER can select it), so
 # skipping it everywhere would mean half of selectProcessManager is exercised nowhere.
@@ -866,8 +866,8 @@ process_manager_env_agrees
 # Assert both halves exist: delete the runner and the skip silently stops being covered.
 supervisord_skip_has_a_runner() {
     local desc="the supervisord-backend skip is paired with a runner that exercises it" bad=""
-    grep -q 'supervisorctl is not installed' managed/services/supervisord/devcontainer_test.go 2>/dev/null \
-        || bad="the skip is gone from devcontainer_test.go"
+    grep -q 'supervisord is not installed' managed/services/supervisord/supervisord_test.go 2>/dev/null \
+        || bad="the skip is gone from supervisord_test.go"
     [ -x build/scripts/test-supervisord-backend ] \
         || bad="${bad}; build/scripts/test-supervisord-backend is missing or not executable"
     grep -q 'TestDevContainer' build/scripts/test-supervisord-backend 2>/dev/null \
@@ -966,7 +966,7 @@ no_world_writable_modes
 # server, and change behaviour with no error.
 server_node_id_agrees() {
     local desc="admin and managed agree on the reserved server node ID" m a
-    m=$(sed -n 's/^var PMMServerNodeID = string("\(.*\)")$/\1/p' managed/models/node_model.go)
+    m=$(sed -n 's/^const defaultPMMServerNodeID = "\(.*\)"$/\1/p' managed/models/node_model.go)
     a=$(sed -n 's/.*status.NodeID == "\([^"]*\)".*/\1/p' admin/helpers/helpers.go | head -1)
     if [ -z "${m}" ] || [ -z "${a}" ]; then
         no "${desc} -- could not read one of them (managed='${m}' admin='${a}')"

@@ -21,9 +21,3 @@ For each reported role, verify whether it needs superuser privileges. If it does
 - On Amazon RDS, revoke the membership: `REVOKE rds_superuser FROM app_user;`
 
 Then grant the role only the privileges that it needs. For common tasks, such as monitoring or reading all data, PostgreSQL provides predefined roles like `pg_monitor` and `pg_read_all_data`. To choose the right privileges, compare the PostgreSQL [role attributes](https://www.postgresql.org/docs/current/role-attributes.html) and [predefined roles](https://www.postgresql.org/docs/current/predefined-roles.html).
-
-## Need more support from Percona?
-
-Percona experts bring years of experience in tackling tough database performance issues and design challenges.
-
-<div data-tf-live="01JKGYABNVYHQ8A91QNW69A9TP"></div><script src="//embed.typeform.com/next/embed.js"></script>
