@@ -1,7 +1,8 @@
 name: Upstream sync
 
-# Merges percona/pmm main (read directly; no mirror) into a sync/<date> branch, runs the
-# prune script and opens a pull request. Weekly, or manual.
+# Imports the next percona/pmm release (read directly; no mirror) as a snapshot commit on
+# the `upstream` branch, merges it into a sync/<tag> branch, runs the prune script and
+# opens a pull request. One release per run. Weekly, or manual.
 #
 # GitHub does not start workflows for a pull request opened with the built-in token.
 # Add a fine-grained token as the repository secret PFW_SYNC_TOKEN (contents and pull
@@ -47,13 +48,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PFW_SYNC_TOKEN || github.token }}
           BRANCH: ${{ steps.sync.outputs.branch }}
+          TAG: ${{ steps.sync.outputs.tag }}
+          SNAPSHOT: ${{ steps.sync.outputs.snapshot }}
         run: |
-          git push --force-with-lease origin "$BRANCH"
           existing=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then echo "PR #$existing already open"; exit 0; fi
+          if [ -n "$existing" ]; then echo "PR #$existing already open; leaving its branch alone"; exit 0; fi
+          git push origin "$SNAPSHOT:refs/heads/upstream"
+          git push --force-with-lease origin "$BRANCH"
           gh pr create --base main --head "$BRANCH" \
-            --title "Sync upstream PMM ($(date -u +%Y-%m-%d))" \
-            --body "Automated upstream sync: percona/pmm main merged, prune re-applied.
+            --title "Sync upstream percona/pmm $TAG" \
+            --body "Automated upstream sync: percona/pmm $TAG imported as a snapshot, merged, prune re-applied.
 
           Review \`prune/REPORT.md\` and the upstream changelog. **Merge with 'Create a merge commit'**, not squash or rebase, so the next sync has a common ancestor."
 
@@ -63,9 +67,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           files=$(git diff --name-only --diff-filter=U | sed 's/^/- /')
-          gh issue create --title "Upstream sync needs manual conflict resolution ($(date -u +%Y-%m-%d))" \
+          gh issue create --title "Upstream sync to ${{ steps.sync.outputs.tag }} needs manual conflict resolution" \
             --body "scripts/upstream-sync.sh hit conflicts in:
 
           $files
 
-          Run \`scripts/upstream-sync.sh\` locally, resolve them (rerere remembers the resolution), run \`scripts/prune-non-postgres.sh\`, then open the PR."
+          Run \`scripts/upstream-sync.sh\` locally (it needs origin/upstream and origin/main fetched), resolve them (rerere remembers the resolution), run \`scripts/prune-non-postgres.sh\`, then push the snapshot (\`git push origin <snapshot>:refs/heads/upstream\`) and open the PR."
