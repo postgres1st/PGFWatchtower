@@ -154,9 +154,9 @@ describe('addDashboardItems', () => {
       addDashboardItems([ServiceType.mongodb], [], undefined, [addOm()])
     );
 
-    expect(menu?.children?.[(menu.children?.length ?? 0) - 1]?.id).toBe(
-      'om'
-    );
+    const items = menu?.children ?? [];
+
+    expect(items[items.length - 1]?.id).toBe('om');
     expect(menu?.children?.length).toBe((NAV_MONGO.children?.length ?? 0) + 1);
   });
 
