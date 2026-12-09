@@ -1,0 +1,35 @@
+Postgres1st WatchTower
+Copyright (C) Postgres1st
+
+Postgres1st WatchTower is a fork of Percona Monitoring and Management (PMM),
+https://github.com/percona/pmm, and contains substantial code from it.
+Copyright (C) Percona LLC and the PMM contributors; their copyright notices are kept
+in the source files.
+
+This product is free software: you can redistribute it and modify it under the terms
+of the GNU Affero General Public License, version 3, as published by the Free Software
+Foundation. The full text is in the LICENSE file. It is distributed without any
+warranty, without even the implied warranty of merchantability or fitness for a
+particular purpose.
+
+Corresponding source
+--------------------
+Every release is accompanied by the exact source tree it was built from
+(pfw-watchtower-source-<tag>.tar.gz) in the release's compliance artifact, together with
+a software bill of materials and a licence report for the Go dependencies. The source is
+also published at https://github.com/postgres1st/PGFWatchtower. If you have a copy of
+the product and cannot find the corresponding source, contact Postgres1st and it will be
+provided.
+
+Bundled components
+------------------
+The server bundle also contains the following, each under its own licence. The licence
+of every installed package is shown by "rpm -qi <package>".
+
+  Grafana (Postgres1st build)   GNU Affero General Public License, version 3
+  ClickHouse                    Apache License, version 2.0
+  VictoriaMetrics               Apache License, version 2.0
+  PostgreSQL                    PostgreSQL License
+
+Third-party Go and JavaScript dependencies are listed with their licences in the
+release's licence report.
