@@ -443,10 +443,11 @@ stage_rpms() {
     if [ "${want_ch}" != "${PFW_CLICKHOUSE_DS_VERSION}" ] || [ "${want_ps}" != "${PFW_POLYSTAT_VERSION}" ]; then
         fail "plugin versions in pfw-airgap-vars (clickhouse ${PFW_CLICKHOUSE_DS_VERSION}, polystat ${PFW_POLYSTAT_VERSION}) differ from percona-dashboards.spec (${want_ch}, ${want_ps})"
     fi
-    local plugin_arch=${PFW_PLUGIN_ARCH}
+    # Same catalog URL and file name as percona-dashboards.spec Source1 (hyphenated platform).
+    local plugin_arch=${PFW_PLUGIN_ARCH//_/-}
     [ -s "${rpmbuild}/SOURCES/grafana-clickhouse-datasource-${PFW_CLICKHOUSE_DS_VERSION}.${plugin_arch}.zip" ] || \
         curl -fsSL -o "${rpmbuild}/SOURCES/grafana-clickhouse-datasource-${PFW_CLICKHOUSE_DS_VERSION}.${plugin_arch}.zip" \
-            "https://github.com/grafana/clickhouse-datasource/releases/download/v${PFW_CLICKHOUSE_DS_VERSION}/grafana-clickhouse-datasource-${PFW_CLICKHOUSE_DS_VERSION}.${plugin_arch}.zip"
+            "https://storage.googleapis.com/grafana-plugins-catalog/grafana-clickhouse-datasource/release/${PFW_CLICKHOUSE_DS_VERSION}/grafana-clickhouse-datasource-${PFW_CLICKHOUSE_DS_VERSION}.${plugin_arch}.zip"
     [ -s "${rpmbuild}/SOURCES/grafana-polystat-panel-${PFW_POLYSTAT_VERSION}.zip" ] || \
         curl -fsSL -o "${rpmbuild}/SOURCES/grafana-polystat-panel-${PFW_POLYSTAT_VERSION}.zip" \
             "https://github.com/grafana/grafana-polystat-panel/releases/download/v${PFW_POLYSTAT_VERSION}/grafana-polystat-panel-${PFW_POLYSTAT_VERSION}.zip"
