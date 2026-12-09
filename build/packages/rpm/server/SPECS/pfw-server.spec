@@ -557,6 +557,30 @@ if [ $1 -eq 1 ]; then
     echo "pfw-server installed. Start it with: systemctl start pfw.target"
 fi
 
+# Add the restricted read-only `grafana` user to a ClickHouse users file that predates
+# it. The deploy above is first-install only, because the installed file carries this
+# host's generated credential and copying the packaged one over it would put the shipped
+# constant back. So an upgraded host keeps its old file, grafana's ClickHouse datasource
+# logs in as `grafana`, and every ClickHouse-backed panel fails with code 516. Only the
+# missing block is inserted. `cat >` rewrites the file in place, keeping owner, mode and
+# SELinux label, and ClickHouse reloads its users file on change. Nothing here is fatal.
+for f in default-users.xml low-memory-users.xml; do
+    src=%{_datadir}/pfw/clickhouse/${f}
+    dst=%{_sysconfdir}/clickhouse-server/${f}
+    if [ -f "${src}" ] && [ -f "${dst}" ] && ! grep -q '<grafana>' "${dst}" &&
+       grep -q '</users>' "${dst}"; then
+        blk=$(mktemp) && new=$(mktemp) || continue
+        sed -n '/<grafana>/,/<\/grafana>/p' "${src}" > "${blk}"
+        if [ -s "${blk}" ]; then
+            awk -v bf="${blk}" '/<\/users>/ && !done { while ((getline l < bf) > 0) print l; done = 1 } { print }' \
+                "${dst}" > "${new}" && grep -q '<grafana>' "${new}" && cat "${new}" > "${dst}" || \
+                echo "pfw-server: could not add the grafana user to ${dst}." >&2
+        fi
+        rm -f "${blk}" "${new}"
+    fi
+done
+unset f src dst blk new
+
 %preun
 %systemd_preun pfw.target
 %systemd_preun pfw-cert-expiry-check.timer
