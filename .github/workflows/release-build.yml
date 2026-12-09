@@ -16,14 +16,13 @@
 # out-of-memory kill or "no space left on device", move that arch to a larger hosted
 # runner or a self-hosted one -- that is the only change needed (`runs-on`).
 #
-# Manual trigger only for now. Once one run has produced a good artifact, uncomment the
-# `push: tags:` trigger below (release tag convention: pfw-v<version>, e.g. pfw-v3.9.1).
+# Runs on a pfw-v<version> tag (e.g. pfw-v3.9.1) or by hand with a commit or tag in `ref`.
 name: Release build (unsigned)
 
 on:
-  # push:
-  #   tags:
-  #     - 'pfw-v[0-9]+.[0-9]+.[0-9]+*'
+  push:
+    tags:
+      - 'pfw-v[0-9]+.[0-9]+.[0-9]+*'
   workflow_dispatch:
     inputs:
       ref:
@@ -45,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || github.ref }}
 
       # Preinstalled SDKs and caches take ~30 GB the build needs. Nothing here is used.
       - name: Free disk space

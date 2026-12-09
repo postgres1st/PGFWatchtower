@@ -53,7 +53,7 @@ install -d -p %{buildroot}%{_sbindir}
 install -d -p %{buildroot}%{_datadir}/pfw-managed
 install -d -p %{buildroot}%{_datadir}/pfw-ui
 install -d -p %{buildroot}/opt/postgres1st/watchtower/dashboards/panels/pmm-compat-app
-install -d -p %{buildroot}/opt/postgres1st/watchtower/{advisors,checks,alerting-templates}
+install -d -p %{buildroot}/opt/postgres1st/watchtower/{checks,alerting-templates}
 
 install -p -m 0755 bin/pfw-managed %{buildroot}%{_sbindir}/pfw-managed
 install -p -m 0755 bin/pfw-encryption-rotation %{buildroot}%{_sbindir}/pfw-encryption-rotation
@@ -65,7 +65,6 @@ cd src/github.com/percona/pmm
 cp -pa ./api/swagger %{buildroot}%{_datadir}/pfw-managed
 cp -pa ./ui/apps/pmm/dist/. %{buildroot}%{_datadir}/pfw-ui
 cp -pa ./ui/apps/pmm-compat/dist/. %{buildroot}/opt/postgres1st/watchtower/dashboards/panels/pmm-compat-app
-cp -pa ./managed/data/advisors/*.yml %{buildroot}/opt/postgres1st/watchtower/advisors/
 cp -pa ./managed/data/checks/*.yml %{buildroot}/opt/postgres1st/watchtower/checks/
 cp -pa ./managed/data/alerting-templates/*.yml %{buildroot}/opt/postgres1st/watchtower/alerting-templates/
 
@@ -91,10 +90,8 @@ exit 0
 %dir %attr(0755, root, root) /opt/postgres1st
 %dir %attr(0755, root, root) /opt/postgres1st/watchtower
 %attr(-, pfw, root) /opt/postgres1st/watchtower/dashboards/panels/pmm-compat-app
-%dir %attr(0755, pfw, pfw) /opt/postgres1st/watchtower/advisors
 %dir %attr(0755, pfw, pfw) /opt/postgres1st/watchtower/checks
 %dir %attr(0755, pfw, pfw) /opt/postgres1st/watchtower/alerting-templates
-%attr(0644, pfw, root) /opt/postgres1st/watchtower/advisors/*.yml
 %attr(0644, pfw, root) /opt/postgres1st/watchtower/checks/*.yml
 %attr(0644, pfw, root) /opt/postgres1st/watchtower/alerting-templates/*.yml
 

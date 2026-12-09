@@ -141,7 +141,7 @@ esac
 PFW_OUT=${PFW_OUT:-${repo_dir:-.}/build/.pfw-airgap-${PFW_ARCH}}
 
 # --- grafana dashboard plugins (percona-dashboards.spec Source1/Source2) ------
-PFW_CLICKHOUSE_DS_VERSION=4.19.0
+PFW_CLICKHOUSE_DS_VERSION=4.21.3
 PFW_POLYSTAT_VERSION=2.1.16
 
 # --- third-party repos the dependency closure is resolved against -------------
@@ -172,9 +172,9 @@ PFW_SIGN_KEY=${PFW_SIGN_KEY-contact@postgresfirst.com}
 PFW_SIGN_KEY_FILE=${PFW_SIGN_KEY_FILE:-RPM-GPG-KEY-postgres1st}
 
 # --- toolchain images ---------------------------------------------------------
-# Must satisfy: pmm go.mod (go 1.26.5), grafana go.mod (1.25.9) and .nvmrc
+# Must satisfy: pmm go.mod (go 1.27.4), grafana go.mod (1.25.9) and .nvmrc
 # (node >=22 <25); the pmm UI needs node >=22 with yarn classic.
-PFW_GO_IMAGE=${PFW_GO_IMAGE:-golang:1.26.10}
+PFW_GO_IMAGE=${PFW_GO_IMAGE:-golang:1.27.4}
 PFW_NODE_IMAGE=${PFW_NODE_IMAGE:-node:24}
 PFW_UI_NODE_IMAGE=${PFW_UI_NODE_IMAGE:-node:22}
 # Tag is bumped whenever the image's package list changes -- build_rpmbuilder_image()
