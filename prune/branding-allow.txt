@@ -16,7 +16,6 @@ ui/apps/pmm/src/om/OmPage.messages.ts
 ui/apps/pmm/src/pages/settings/Settings.messages.ts:Fleet management for Percona
 
 # Telemetry wording: shipped units force telemetry off. Open question for counsel.
-ui/apps/pmm/src/pages/settings/Settings.messages.ts:send the following information to Percona
 
 # Our own documentation slug and a flag name that scripts already pass.
 ui/apps/pmm/src/pages/settings/Settings.messages.ts:qan-pmm-server

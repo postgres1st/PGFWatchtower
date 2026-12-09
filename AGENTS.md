@@ -252,6 +252,7 @@ binaries are `pfw-admin` and `pfw-agent`, so user-facing text naming `pmm-admin`
 | Server data directory | **moved** | `/opt/postgres1st/watchtower` |
 | UI base path | **changed** | `/pfw-ui` |
 | `PMM_*` environment variables | **unchanged** | `PMM_CLICKHOUSE_ADDR` |
+| Telemetry and updates switches | **renamed** | `PFW_ENABLE_TELEMETRY`, `PFW_ENABLE_UPDATES` (the `PMM_` names still parse) |
 | Metric namespace (`pmm_*`) | **unchanged** | `pmm_agent_id` |
 | PostgreSQL database + role | **unchanged** | `pmm-managed` (not `pmm`) |
 | ClickHouse database | **unchanged** | `pmm` |

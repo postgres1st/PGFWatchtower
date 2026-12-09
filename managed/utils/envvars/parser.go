@@ -61,8 +61,8 @@ func (e InvalidDurationError) Error() string { return string(e) }
 // In case of error, the docker run terminates.
 // Short description of environment variables:
 //   - PATH, HOSTNAME, TERM, HOME are default environment variables that will be ignored;
-//   - PMM_ENABLE_UPDATES is a boolean flag to enable or disable pmm-server update;
-//   - PMM_ENABLE_TELEMETRY is a boolean flag to enable or disable pmm telemetry;
+//   - PMM_ENABLE_UPDATES (or PFW_ENABLE_UPDATES) is a boolean flag to enable or disable pmm-server update;
+//   - PMM_ENABLE_TELEMETRY (or PFW_ENABLE_TELEMETRY) is a boolean flag to enable or disable pmm telemetry;
 //   - PMM_ENABLE_ALERTING disables Percona Alerting;
 //   - PMM_METRICS_RESOLUTION, PMM_METRICS_RESOLUTION_MR, PMM_METRICS_RESOLUTION_HR, PMM_METRICS_RESOLUTION_LR are durations of metrics resolution;
 //   - PMM_DATA_RETENTION is the duration of how long keep time-series data in ClickHouse;
@@ -150,14 +150,14 @@ func ParseEnvVars(envs []string) (*models.ChangeSettingsParams, []error, []strin
 		case "PMM_INTERNAL_NODE_NAME_PREFIXES":
 			// skip the env variable that is already handled by kingpin
 			continue
-		case "PMM_ENABLE_UPDATES":
+		case "PMM_ENABLE_UPDATES", "PFW_ENABLE_UPDATES":
 			b, err := strconv.ParseBool(v)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("invalid value %q for environment variable %q", v, k))
 				continue
 			}
 			envSettings.EnableUpdates = &b
-		case "PMM_ENABLE_TELEMETRY":
+		case "PMM_ENABLE_TELEMETRY", "PFW_ENABLE_TELEMETRY":
 			b, err := strconv.ParseBool(v)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("invalid value %q for environment variable %q", v, k))

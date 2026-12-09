@@ -48,8 +48,9 @@ ReadOnlyPaths=-/srv/postgres18 -/srv/clickhouse -/srv/grafana -/srv/nginx -/srv/
 IPAddressDeny=any
 IPAddressAllow=localhost
 Environment=PERCONA_TELEMETRY_DISABLE=1
-Environment=PMM_ENABLE_TELEMETRY=false
-Environment=PMM_ENABLE_UPDATES=false
+Environment=PFW_ENABLE_TELEMETRY=false
+Environment=PFW_ENABLE_UPDATES=false
+Environment=PMM_ENABLE_EXTENSIONS=false
 # Assert the native backend rather than relying on auto-detection: the pfw package
 # ships no supervisord, but forcing this makes pmm-managed render /run/pfw/*.env
 # (systemd path) instead of ever falling back to writing /etc/supervisord.d.

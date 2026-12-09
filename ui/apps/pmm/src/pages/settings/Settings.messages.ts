@@ -27,9 +27,9 @@ export const Messages = {
     telemetryLink: 'https://docs.postgresfirst.com/telemetry',
     telemetryDialogLink: 'What we collect',
     telemetryTooltip:
-      'Sends anonymous usage statistics to help improve WatchTower. No personal or database content is collected.',
+      'Sends anonymous usage statistics to help improve Postgres1st WatchTower. No personal or database content is collected.',
     telemetrySummaryTitle:
-      'We gather and send the following information to Percona:',
+      'We gather and send the following information to Postgres1st:',
     updatesLabel: 'Check for updates',
     updatesLink: 'https://docs.postgresfirst.com/updates',
     updatesTooltip:

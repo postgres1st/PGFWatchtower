@@ -246,7 +246,7 @@ func TestServer(t *testing.T) {
 		ctx := t.Context()
 
 		s.envSettings.EnableUpdates = new(true)
-		expected := status.New(codes.FailedPrecondition, "Updates are configured via PMM_ENABLE_UPDATES environment variable.")
+		expected := status.New(codes.FailedPrecondition, "Updates are configured via PFW_ENABLE_UPDATES environment variable.")
 		tests.AssertGRPCError(t, expected, s.validateChangeSettingsRequest(ctx, &serverv1.ChangeSettingsRequest{
 			EnableUpdates: new(false),
 		}))
@@ -255,7 +255,7 @@ func TestServer(t *testing.T) {
 		}))
 
 		s.envSettings.EnableTelemetry = new(true)
-		expected = status.New(codes.FailedPrecondition, "Telemetry is configured via PMM_ENABLE_TELEMETRY environment variable.")
+		expected = status.New(codes.FailedPrecondition, "Telemetry is configured via PFW_ENABLE_TELEMETRY environment variable.")
 		tests.AssertGRPCError(t, expected, s.validateChangeSettingsRequest(ctx, &serverv1.ChangeSettingsRequest{
 			EnableTelemetry: new(false),
 		}))
