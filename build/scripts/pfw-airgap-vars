@@ -141,7 +141,7 @@ esac
 PFW_OUT=${PFW_OUT:-${repo_dir:-.}/build/.pfw-airgap-${PFW_ARCH}}
 
 # --- grafana dashboard plugins (percona-dashboards.spec Source1/Source2) ------
-PFW_CLICKHOUSE_DS_VERSION=4.19.0
+PFW_CLICKHOUSE_DS_VERSION=4.21.3
 PFW_POLYSTAT_VERSION=2.1.16
 
 # --- third-party repos the dependency closure is resolved against -------------

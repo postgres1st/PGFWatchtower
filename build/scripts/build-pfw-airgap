@@ -437,6 +437,12 @@ stage_rpms() {
     ( cd "${work}/stage-client" && tar czf "${rpmbuild}/SOURCES/pfw-client-${PFW_VERSION}.tar.gz" "pfw-client-${PFW_VERSION}" )
 
     log "fetching grafana dashboard plugins"
+    local dash_spec="${repo_dir}/build/packages/rpm/server/SPECS/percona-dashboards.spec" want_ch want_ps
+    want_ch=$(sed -n 's/^%define clickhouse_datasource_version[[:space:]]*//p' "${dash_spec}")
+    want_ps=$(sed -n 's/^%define polystat_panel_version[[:space:]]*//p' "${dash_spec}")
+    if [ "${want_ch}" != "${PFW_CLICKHOUSE_DS_VERSION}" ] || [ "${want_ps}" != "${PFW_POLYSTAT_VERSION}" ]; then
+        die "plugin versions in pfw-airgap-vars (clickhouse ${PFW_CLICKHOUSE_DS_VERSION}, polystat ${PFW_POLYSTAT_VERSION}) differ from percona-dashboards.spec (${want_ch}, ${want_ps})"
+    fi
     local plugin_arch=${PFW_PLUGIN_ARCH}
     [ -s "${rpmbuild}/SOURCES/grafana-clickhouse-datasource-${PFW_CLICKHOUSE_DS_VERSION}.${plugin_arch}.zip" ] || \
         curl -fsSL -o "${rpmbuild}/SOURCES/grafana-clickhouse-datasource-${PFW_CLICKHOUSE_DS_VERSION}.${plugin_arch}.zip" \
