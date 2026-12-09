@@ -441,7 +441,7 @@ stage_rpms() {
     want_ch=$(sed -n 's/^%define clickhouse_datasource_version[[:space:]]*//p' "${dash_spec}")
     want_ps=$(sed -n 's/^%define polystat_panel_version[[:space:]]*//p' "${dash_spec}")
     if [ "${want_ch}" != "${PFW_CLICKHOUSE_DS_VERSION}" ] || [ "${want_ps}" != "${PFW_POLYSTAT_VERSION}" ]; then
-        die "plugin versions in pfw-airgap-vars (clickhouse ${PFW_CLICKHOUSE_DS_VERSION}, polystat ${PFW_POLYSTAT_VERSION}) differ from percona-dashboards.spec (${want_ch}, ${want_ps})"
+        fail "plugin versions in pfw-airgap-vars (clickhouse ${PFW_CLICKHOUSE_DS_VERSION}, polystat ${PFW_POLYSTAT_VERSION}) differ from percona-dashboards.spec (${want_ch}, ${want_ps})"
     fi
     local plugin_arch=${PFW_PLUGIN_ARCH}
     [ -s "${rpmbuild}/SOURCES/grafana-clickhouse-datasource-${PFW_CLICKHOUSE_DS_VERSION}.${plugin_arch}.zip" ] || \
