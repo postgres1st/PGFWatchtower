@@ -44,11 +44,9 @@ Follow the instructions for remotes instances explained [here](aws.md), Azure My
 
 Example:
 
-![!image](../../../images/azure-add-mysql-1.png)
 
 and be sure to set *Performance Schema* as the query collection method for Query Analytics.
 
-![!image](../../../images/azure-add-mysql-2.png)
 
 ### MariaDB
 

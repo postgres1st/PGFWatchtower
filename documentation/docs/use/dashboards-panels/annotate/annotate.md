@@ -6,7 +6,6 @@ You create them on the command line with the [`pfw-admin annotate` command](../.
 
 Annotations show as a vertical dashed line on a dashboard graph. Reveal the annotation text by mousing over the caret indicator below the line.
 
-![!image](../../../images/pmm-server.mysql-overview.mysql-client-thread-activity.1.png)
 
 You turn annotations on or off with the **Postgres1st WatchTower Annotations** switch in the second row menu bar.
 

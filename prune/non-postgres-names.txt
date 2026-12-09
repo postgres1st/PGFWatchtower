@@ -1,0 +1,21 @@
+# File names that mark code, tests, docs or images for another database. Matched
+# case-insensitively anywhere in the tree. Anything matched is removed by
+# scripts/prune-non-postgres.sh unless prune/keep.txt or prune/residue-keep.txt lists it.
+**/*mysql*
+**/*mysql*/**
+**/*mongo*
+**/*mongo*/**
+**/*proxysql*
+**/*proxysql*/**
+**/*valkey*
+**/*valkey*/**
+**/*mariadb*
+**/*mariadb*/**
+**/*psmdb*
+**/*psmdb*/**
+**/*pxc*
+**/*pxc*/**
+**/*galera*
+**/*galera*/**
+**/*xtrabackup*
+**/*xtrabackup*/**

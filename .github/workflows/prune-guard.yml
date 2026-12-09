@@ -26,6 +26,9 @@ jobs:
       - name: No pruned path is present
         run: scripts/prune-non-postgres.sh --check
 
+      - name: No new file mentions another database
+        run: scripts/check-non-postgres-content.sh
+
       - name: The script is idempotent
         run: |
           scripts/prune-non-postgres.sh

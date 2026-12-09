@@ -1,0 +1,50 @@
+# Files named after another database that must stay for now because PostgreSQL code
+# still compiles against them (generated API code, management and agent services,
+# QAN models, a shipped migration). Burn this list down; never add to it to silence a
+# new upstream file. prune-guard fails when a new matching file appears.
+agent/tlshelpers/mysql.go
+agent/tlshelpers/valkey.go
+agent/utils/mongofix/mongo_fix.go
+agent/utils/mongofix/mongofix_test.go
+agent/utils/tests/mongodb.go
+agent/utils/tests/mysql.go
+agent/utils/tests/testdata/mongodb/ca.crt
+agent/utils/tests/testdata/mongodb/client.pem
+agent/utils/tests/testdata/mongodb/server.pem
+agent/utils/tests/testdata/valkey/valkey.conf
+agent/utils/version/mongo.go
+agent/utils/version/mysql.go
+agent/utils/version/mysql_test.go
+api/management/v1/mongodb.pb.go
+api/management/v1/mongodb.pb.validate.go
+api/management/v1/mongodb.proto
+api/management/v1/mysql.pb.go
+api/management/v1/mysql.pb.validate.go
+api/management/v1/mysql.proto
+api/management/v1/proxysql.pb.go
+api/management/v1/proxysql.pb.validate.go
+api/management/v1/proxysql.proto
+api/management/v1/valkey.pb.go
+api/management/v1/valkey.pb.validate.go
+api/management/v1/valkey.proto
+dashboards/pmm-app/src/pmm-qan/panel/components/Details/database-models/mongodb/mongodb.ts
+dashboards/pmm-app/src/pmm-qan/panel/components/Details/database-models/mongodb/service.ts
+dashboards/pmm-app/src/pmm-qan/panel/components/Details/database-models/mysql/mysql.ts
+dashboards/pmm-app/src/pmm-qan/panel/components/Details/database-models/mysql/mysql.types.ts
+dashboards/pmm-app/src/pmm-qan/panel/components/Details/database-models/mysql/mysql.utils.ts
+dashboards/pmm-app/src/pmm-qan/panel/components/Details/database-models/mysql/service.ts
+managed/services/agents/mongodb.go
+managed/services/agents/mongodb_test.go
+managed/services/agents/mysql.go
+managed/services/agents/mysql_test.go
+managed/services/agents/proxysql.go
+managed/services/agents/proxysql_test.go
+managed/services/agents/valkey.go
+managed/services/management/common/mongodb_env_vars.go
+managed/services/management/mongodb.go
+managed/services/management/mysql.go
+managed/services/management/proxysql.go
+managed/services/management/valkey.go
+qan-api2/migrations/sql/21_mongolog.down.sql
+qan-api2/migrations/sql/21_mongolog.up.sql
+ui/apps/pmm/src/icons/proxysql.svg
