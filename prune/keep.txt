@@ -10,6 +10,7 @@
 .github/workflows/pg-integration.yml
 .github/workflows/api-regen.yml
 .github/workflows/release-build.yml
+.github/workflows/release-compliance.yml
 .github/workflows/release-test.yml
 
 # Licence and notice files are required by the AGPL-3.0 and Apache-2.0 terms.
