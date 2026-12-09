@@ -281,7 +281,7 @@ The accepted service types are `postgresql`, `haproxy` and `external` — see
 deployments (HAProxy commonly fronts Patroni; Patroni's own `/metrics` is scraped as an
 external service), not as products in their own right.
 
-**Inherited code you will still find in the tree.** MySQL and MongoDB collectors
+**Inherited code you will still find in the tree (a shrinking list).** MySQL and MongoDB collectors
 (`agent/agents/mysql`, `agent/agents/mongodb`), their QAN sources, and the backup
 subsystem (`managed/services/backup`, `agent/runner/jobs/mysql_backup_job.go`,
 `agent/client/pbm.go`) are all still present. They are unreachable in this build: the
@@ -292,6 +292,15 @@ tractable.
 
 This is a **monorepository** containing every component, the APIs, documentation, and
 build scripts. Every backend component is written in Go; the UI is TypeScript/React.
+
+**Keeping other databases out.** Three files decide what survives a sync:
+`prune/paths.txt` (explicit paths), `prune/non-postgres-names.txt` (case-insensitive
+file-name globs for MySQL, MongoDB, ProxySQL, Valkey, MariaDB, PSMDB, PXC, Galera and
+XtraBackup, so a new upstream file is removed without anyone listing it) and
+`prune/residue-keep.txt` (the files that still have to stay because PostgreSQL code compiles
+against them; it only shrinks). `scripts/check-non-postgres-content.sh` fails prune-guard
+when a file that is not in `prune/content-baseline.txt` mentions another database; after a
+clean-up, shrink the baseline with `--update`, and never grow it to silence a new file.
 
 ## Architecture and Data Flow
 
@@ -363,7 +372,7 @@ Core components and per-area guides: see [Component Guides](#component-guides) a
 | `/dev/docs` | Developer docs: process (git workflow, tech stack, best practices) and managed architecture (data model, access control); public API docs live in `documentation/api/` |
 | `/documentation` | User-facing documentation (MkDocs project root); pages live in `documentation/docs/` |
 | `/version` | Version info and feature flags |
-| `/dev` | Development utilities (e.g., mongo-rs-backups) |
+| `/dev` | Development utilities |
 | `/.devcontainer` | Devcontainer setup for local development |
 
 ### External Repositories

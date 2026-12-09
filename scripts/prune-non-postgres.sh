@@ -17,6 +17,12 @@ cd "$(git rev-parse --show-toplevel)"
 
 PATHS_FILE=prune/paths.txt
 KEEP_FILE=prune/keep.txt
+# Case-insensitive globs on file names: a new upstream file for another database is
+# pruned (or fails prune-guard) without anyone adding it to paths.txt first.
+NAMES_FILE=prune/non-postgres-names.txt
+# Files named after another database that stay because PostgreSQL code still compiles
+# against them. The list only shrinks; see prune/README.md.
+RESIDUE_FILE=prune/residue-keep.txt
 REPORT_FILE=prune/REPORT.md
 
 mode=prune
@@ -36,9 +42,9 @@ patterns() {
 
 # Prints every tracked path matching any glob in the given file, NUL-separated.
 expand() {
-  local pat
+  local pat magic=${2:-glob}
   while IFS= read -r pat; do
-    git ls-files -z -- ":(glob)${pat}"
+    git ls-files -z -- ":(${magic})${pat}"
   done < <(patterns "$1")
 }
 
@@ -46,8 +52,8 @@ kept=$(mktemp)
 matched=$(mktemp)
 trap 'rm -f "$kept" "$matched"' EXIT
 
-expand "$KEEP_FILE" | sort -z -u > "$kept"
-expand "$PATHS_FILE" | sort -z -u > "$matched"
+{ expand "$KEEP_FILE"; expand "$RESIDUE_FILE"; } | sort -z -u > "$kept"
+{ expand "$PATHS_FILE"; expand "$NAMES_FILE" glob,icase; } | sort -z -u > "$matched"
 
 # To remove = matched minus kept.
 to_remove=$(comm -z -23 "$matched" "$kept" | tr '\0' '\n')
