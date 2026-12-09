@@ -108,7 +108,8 @@ export const Messages = {
     advisorNotificationsTooltip:
       'Get an email report after each Advisor run that finds issues, so you learn about them without opening WatchTower.',
     advisorSeveritiesLabel: 'Default severities',
-    advisorSeveritiesTooltip: 'WatchTower emails only findings at these severities.',
+    advisorSeveritiesTooltip:
+      'WatchTower emails only findings at these severities.',
     advisorEmailsLabel: 'Default recipients',
     advisorEmailsTooltip: 'Up to 20 addresses, separated by commas or spaces',
     schedulesOverride:

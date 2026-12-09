@@ -206,7 +206,9 @@ describe('Nodes', () => {
 
     await screen.findByText('node-1');
     fireEvent.click(
-      screen.getByRole('switch', { name: 'List Postgres1st WatchTower Server only nodes' })
+      screen.getByRole('switch', {
+        name: 'List Postgres1st WatchTower Server only nodes',
+      })
     );
 
     await waitFor(() =>
@@ -221,7 +223,9 @@ describe('Nodes', () => {
     expect(await screen.findByText('pmm-ha-1')).toBeInTheDocument();
     expect(screen.queryByText('node-1')).not.toBeInTheDocument();
     expect(
-      screen.getByRole('switch', { name: 'List Postgres1st WatchTower Server only nodes' })
+      screen.getByRole('switch', {
+        name: 'List Postgres1st WatchTower Server only nodes',
+      })
     ).toBeChecked();
   });
 
