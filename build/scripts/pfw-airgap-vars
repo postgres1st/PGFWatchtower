@@ -46,7 +46,7 @@ PFW_DIST=${PFW_DIST:-.el9}
 # build/packages/rpm/server/SPECS/grafana.spec (preflight enforces it).
 PFW_GRAFANA_REPO=${PFW_GRAFANA_REPO:-https://github.com/postgres1st/grafana.git}
 PFW_GRAFANA_FORK=${PFW_GRAFANA_FORK:-}
-PFW_GRAFANA_COMMIT=${PFW_GRAFANA_COMMIT:-497f8c431d4d073ec5f8c7398797bba1954d506c}
+PFW_GRAFANA_COMMIT=${PFW_GRAFANA_COMMIT:-6b0f30417169c4c182341aba520c61474d8b2c53}
 
 # --- client-side components built from source ---------------------------------
 # Percona's exporter forks + toolkit. Upstream tracks these as submodule branches

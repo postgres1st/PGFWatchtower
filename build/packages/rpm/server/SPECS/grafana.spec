@@ -1,5 +1,5 @@
 %global debug_package   %{nil}
-%global commit          497f8c431d4d073ec5f8c7398797bba1954d506c
+%global commit          6b0f30417169c4c182341aba520c61474d8b2c53
 %global shortcommit     %(c=%{commit}; echo ${c:0:7})
 %define build_timestamp %(date -u +"%y%m%d%H%M")
 %define release         117
