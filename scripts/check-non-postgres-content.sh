@@ -10,7 +10,7 @@
 #   scripts/check-non-postgres-content.sh --update   rewrite the baseline from the working tree;
 #                                                    use it only to shrink the list after a clean-up
 #
-# Generated code, lock files and prune/ itself are skipped.
+# Generated code, lock files, prune/ and this script itself are skipped.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -20,7 +20,7 @@ REGEX='mysql|mongo|proxysql|valkey|mariadb|psmdb|pxc|xtrabackup|galera'
 
 current() {
   git grep -ciE "$REGEX" -- . \
-    ':!prune' ':!go.sum' ':!*pnpm-lock.yaml' ':!*package-lock.json' ':!*yarn.lock' \
+    ':!prune' ':!scripts/check-non-postgres-content.sh' ':!go.sum' ':!*pnpm-lock.yaml' ':!*package-lock.json' ':!*yarn.lock' \
     ':!*.pb.go' ':!*.pb.gw.go' ':!*.pb.validate.go' ':!*/json/client/*' \
     ':!api/descriptor.bin' ':!*.svg' ':!*.png' ':!*.jpg' \
     | sed -E 's/^(.*):([0-9]+)$/\2\t\1/' | sort -t "$(printf '\t')" -k2
