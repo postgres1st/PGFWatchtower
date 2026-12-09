@@ -55,7 +55,7 @@ func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 
 		_, _ = io.Copy(io.Discard, resp.Body)
 		_ = resp.Body.Close()
-		logrus.Warnf("PMM Server is temporarily unavailable, retrying %s %s in %s...", req.Method, req.URL.Path, t.delay)
+		logrus.Warnf("Postgres1st WatchTower Server is temporarily unavailable, retrying %s %s in %s...", req.Method, req.URL.Path, t.delay)
 
 		timer := time.NewTimer(t.delay)
 		select {

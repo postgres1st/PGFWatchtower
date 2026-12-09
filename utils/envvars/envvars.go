@@ -91,7 +91,7 @@ func validateName(name string) error {
 func validateNotReserved(name string) error {
 	upper := strings.ToUpper(name)
 	if strings.HasPrefix(upper, ReservedPrefix) || strings.HasPrefix(upper, legacyReservedPrefix) {
-		return fmt.Errorf("environment variable name '%s' is reserved for pmm-agent's own configuration and cannot be selected", name)
+		return fmt.Errorf("environment variable name '%s' is reserved for pfw-agent's own configuration and cannot be selected", name)
 	}
 
 	return nil

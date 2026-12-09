@@ -1,0 +1,23 @@
+# Customer-visible text that may still name Percona or PMM. Read by
+# scripts/check-branding.sh. Keep this list short and give every entry a reason.
+#
+# path:fixed text   forgives lines of that file that contain the text
+# path              forgives the whole file
+
+# Percona Support / ServiceNow settings tab: shown only when the server setting
+# extensionsEnabled is true, which this build does not turn on.
+ui/apps/pmm/src/pages/settings/Settings.messages.ts:Percona's ServiceNow
+ui/apps/pmm/src/pages/settings/Settings.messages.ts:Percona Support
+ui/apps/pmm/src/extensions/ExtensionsAuthGate.messages.ts
+ui/apps/pmm/src/extensions/ExtensionsVersionMismatchAlert.messages.ts
+
+# Pages for a database this build does not support (hidden by the service-type gate).
+ui/apps/pmm/src/om/OmPage.messages.ts
+ui/apps/pmm/src/pages/settings/Settings.messages.ts:Fleet management for Percona
+
+# Telemetry wording: shipped units force telemetry off. Open question for counsel.
+ui/apps/pmm/src/pages/settings/Settings.messages.ts:send the following information to Percona
+
+# Our own documentation slug and a flag name that scripts already pass.
+ui/apps/pmm/src/pages/settings/Settings.messages.ts:qan-pmm-server
+admin/commands/management/update_postgresql.go:"pmm-agent-id"

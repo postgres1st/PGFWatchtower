@@ -72,7 +72,7 @@ func TestAgent(t *testing.T) {
 			agent := &models.Agent{}
 			err := agent.SetEnvironmentVariableNames([]string{"PMM_AGENT_SERVER_PASSWORD"})
 			require.Error(t, err)
-			assert.Contains(t, err.Error(), "reserved for pmm-agent")
+			assert.Contains(t, err.Error(), "reserved for pfw-agent")
 			assert.Nil(t, agent.EnvironmentVariables)
 		})
 

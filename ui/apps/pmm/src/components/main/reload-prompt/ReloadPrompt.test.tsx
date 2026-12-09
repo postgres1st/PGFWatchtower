@@ -44,7 +44,7 @@ describe('ReloadPrompt', () => {
     renderPrompt();
 
     expect(screen.getByTestId('reload-prompt-title')).toHaveTextContent(
-      'PMM Server was updated to 3.10.0'
+      'Postgres1st WatchTower Server was updated to 3.10.0'
     );
   });
 
@@ -98,7 +98,7 @@ describe('ReloadPrompt', () => {
 
     expect(screen.getByTestId('reload-prompt')).toBeInTheDocument();
     expect(screen.getByTestId('reload-prompt-title')).toHaveTextContent(
-      'PMM Server was updated to 3.11.0'
+      'Postgres1st WatchTower Server was updated to 3.11.0'
     );
   });
 

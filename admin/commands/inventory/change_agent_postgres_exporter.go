@@ -27,7 +27,7 @@ import (
 var changeAgentPostgresExporterResultT = commands.ParseTemplate(`
 PostgreSQL Exporter agent configuration updated.
 Agent ID              : {{ .Agent.AgentID }}
-PMM-Agent ID          : {{ .Agent.PMMAgentID }}
+pfw-agent ID          : {{ .Agent.PMMAgentID }}
 Service ID            : {{ .Agent.ServiceID }}
 Username              : {{ .Agent.Username }}
 Listen port           : {{ .Agent.ListenPort }}

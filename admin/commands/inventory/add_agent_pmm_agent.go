@@ -21,7 +21,7 @@ import (
 )
 
 var addPMMAgentResultT = commands.ParseTemplate(`
-PMM-agent added.
+pfw-agent added.
 Agent ID       : {{ .Agent.AgentID }}
 Runs on node ID: {{ .Agent.RunsOnNodeID }}
 Connected      : {{ .Agent.Connected }}

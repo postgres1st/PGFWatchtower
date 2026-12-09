@@ -24,7 +24,7 @@ import (
 var addAgentRDSExporterResultT = commands.ParseTemplate(`
 RDS Exporter added.
 Agent ID                  : {{ .Agent.AgentID }}
-PMM-Agent ID              : {{ .Agent.PMMAgentID }}
+pfw-agent ID              : {{ .Agent.PMMAgentID }}
 Node ID                   : {{ .Agent.NodeID }}
 AWS role ARN              : {{ .Agent.AWSRoleArn }}
 Listen port               : {{ .Agent.ListenPort }}
@@ -54,7 +54,7 @@ type AddAgentRDSExporterCommand struct {
 	NodeID                 string            `arg:"" help:"Node identifier"`
 	AWSAccessKey           string            `help:"AWS Access Key ID"`
 	AWSSecretKey           string            `help:"AWS Secret Access Key"`
-	AWSRoleARN             string            `name:"aws-role-arn" help:"AWS IAM role ARN the pmm-agent assumes with its ambient credentials; excludes access/secret key"`
+	AWSRoleARN             string            `name:"aws-role-arn" help:"AWS IAM role ARN the pfw-agent assumes with its ambient credentials; excludes access/secret key"`
 	CustomLabels           map[string]string `mapsep:"," help:"Custom user-assigned labels"`
 	SkipConnectionCheck    bool              `help:"Skip connection check"`
 	DisableBasicMetrics    bool              `help:"Disable basic metrics"`

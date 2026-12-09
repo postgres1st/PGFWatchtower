@@ -167,7 +167,7 @@ func TestNodeExporterChangeAgent(t *testing.T) {
 		// Expected complete output with all fields and changes
 		expectedOutput := `Node Exporter agent configuration updated.
 Agent ID              : test-agent-all-flags
-PMM-Agent ID          : pmm-agent-123
+pfw-agent ID          : pmm-agent-123
 Listen port           : 9100
 Push metrics enabled  : true
 Expose exporter       : false

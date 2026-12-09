@@ -183,7 +183,7 @@ func TestQANPostgreSQLPgStatMonitorAgentChangeAgent(t *testing.T) {
 		// Expected complete output with all fields and changes
 		expectedOutput := `QAN PostgreSQL PgStatMonitor agent configuration updated.
 Agent ID                     : test-agent-qan-pgstatmon-all-flags
-PMM-Agent ID                 : pmm-agent-123
+pfw-agent ID                 : pmm-agent-123
 Service ID                   : postgres-service-456
 Username                     : testuser
 TLS enabled                  : true

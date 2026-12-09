@@ -175,7 +175,7 @@ func TestAzureDatabaseExporterChangeAgent(t *testing.T) {
 		// Expected complete output with all fields and changes
 		expectedOutput := `Azure Database Exporter agent configuration updated.
 Agent ID                    : test-agent-azure-all-flags
-PMM-Agent ID                : pmm-agent-123
+pfw-agent ID                : pmm-agent-123
 Node ID                     : node-456
 Azure Subscription ID      : test-subscription-id
 Azure Resource Type        : mysql

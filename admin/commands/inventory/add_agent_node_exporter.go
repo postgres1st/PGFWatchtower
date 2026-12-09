@@ -24,7 +24,7 @@ import (
 var addAgentNodeExporterResultT = commands.ParseTemplate(`
 Node Exporter added.
 Agent ID     : {{ .Agent.AgentID }}
-PMM-Agent ID : {{ .Agent.PMMAgentID }}
+pfw-agent ID : {{ .Agent.PMMAgentID }}
 Listen port  : {{ .Agent.ListenPort }}
 
 Status       : {{ .Agent.Status }}

@@ -76,16 +76,16 @@ func WrapTLSError(err error, host string, insecureTLS bool) error {
 		return err
 	}
 
-	reason := "PMM Server TLS certificate could not be verified: it is either self-signed or not valid for the requested host."
+	reason := "Postgres1st WatchTower Server TLS certificate could not be verified: it is either self-signed or not valid for the requested host."
 	if host != "" {
 		reason = fmt.Sprintf(
-			"PMM Server TLS certificate could not be verified: it is either self-signed or not valid for host '%s'.",
+			"Postgres1st WatchTower Server TLS certificate could not be verified: it is either self-signed or not valid for host '%s'.",
 			host,
 		)
 	}
 
-	return fmt.Errorf("%w.\n%s\nRe-run the command with %s to skip PMM Server TLS certificate validation, "+
-		"or configure PMM Server with a certificate valid for that host", err, reason, InsecureTLSFlag)
+	return fmt.Errorf("%w.\n%s\nRe-run the command with %s to skip Postgres1st WatchTower Server TLS certificate validation, "+
+		"or configure Postgres1st WatchTower Server with a certificate valid for that host", err, reason, InsecureTLSFlag)
 }
 
 // Explain decorates err - a failure seen while contacting PMM Server that never reached its
@@ -122,14 +122,14 @@ func AuthHint(httpCode int, grpcCode int32) string {
 	// so this is not a credentials problem and must not be reported as one.
 	case grpcCode == codePermissionDenied,
 		httpCode == http.StatusForbidden && grpcCode == 0:
-		return "Please check that your PMM user has sufficient permissions"
+		return "Please check that your WatchTower user has sufficient permissions"
 
 	// nginx auth_request accepts 401 and 403 only, so PMM Server maps every other
 	// authentication error - internal ones included - onto one of those two statuses. Those
 	// are not caused by wrong credentials and must not be reported as such, but they must
 	// still be explained: leaving 403 out here dropped the hint the CLIs used to print.
 	case httpCode == http.StatusUnauthorized, httpCode == http.StatusForbidden:
-		return "Please check PMM Server logs"
+		return "Please check Postgres1st WatchTower Server logs"
 	}
 
 	return ""
@@ -140,8 +140,8 @@ func AuthHint(httpCode int, grpcCode int32) string {
 // Server's shipped configuration always has it answer in JSON, so a rejected login reaches
 // AuthHint instead - this hint is not about credentials. Like AuthHint it carries no trailing
 // punctuation: callers own it.
-const NginxHint = "PMM Server did not return an API response. Please check pmm-managed logs, " +
-	"and that PMM Server is running"
+const NginxHint = "Postgres1st WatchTower Server did not return an API response. Please check pfw-managed logs, " +
+	"and that Postgres1st WatchTower Server is running"
 
 // NginxError is the body of a response served by the nginx which fronts PMM Server rather than
 // by the API itself. Its content type is HTML or plain text - never the JSON the generated
