@@ -205,8 +205,17 @@ sed -i 's/^password = grafana$/password =/' %{buildroot}%{_sysconfdir}/grafana/p
 for p in datasources dashboards plugins; do
     install -d -p %{buildroot}%{_datadir}/pfw/grafana/provisioning/${p}
 done
+# The container reads the ClickHouse datasource password from /run/pmm/secrets, which
+# only pfw-managed-init creates under supervisord; this layout has no such directory and
+# Grafana fails provisioning without the file. Read it from the environment instead.
 install -p -m 0644 ../../../ansible/roles/grafana/files/datasources.yml \
     %{buildroot}%{_datadir}/pfw/grafana/provisioning/datasources/default.yml
+sed -i 's|\$__file{/run/pmm/secrets/clickhouse-datasource-password}|${PMM_CLICKHOUSE_DATASOURCE_PASSWORD}|' \
+    %{buildroot}%{_datadir}/pfw/grafana/provisioning/datasources/default.yml
+if grep -q '/run/pmm/secrets' %{buildroot}%{_datadir}/pfw/grafana/provisioning/datasources/default.yml; then
+    echo "datasources.yml still reads /run/pmm/secrets; the spec's substitution no longer matches upstream" >&2
+    exit 1
+fi
 install -p -m 0644 ../../../ansible/roles/grafana/files/dashboards.yml \
     %{buildroot}%{_datadir}/pfw/grafana/provisioning/dashboards/default.yml
 install -p -m 0644 ../../../ansible/roles/grafana/files/plugins.yml \
