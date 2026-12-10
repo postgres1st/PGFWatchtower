@@ -383,6 +383,7 @@ sudo systemctl restart pfw.target      # or restart individual pfw-* services
 |---|---|
 | Dashboards (`pfw-dashboards`) | **Nothing.** Grafana rescans the provisioning path every 60s and picks them up. |
 | Grafana config (`/etc/grafana/pfw.ini`) | `systemctl restart pfw-grafana` |
+| ClickHouse config or users (`/etc/clickhouse-server`) | `systemctl restart pfw-clickhouse`, or the whole target. The upgrade rewrites these files but ClickHouse keeps running on the old ones until restarted; until then Grafana's ClickHouse panels can show an authentication error. |
 | Any unit file | `systemctl daemon-reload`, then restart that service |
 | `pfw-managed`, exporters, agent | `systemctl restart pfw.target` is simplest |
 

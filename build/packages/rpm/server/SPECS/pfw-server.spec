@@ -557,44 +557,86 @@ if [ $1 -eq 1 ]; then
     echo "pfw-server installed. Start it with: systemctl start pfw.target"
 fi
 
-# Add the restricted read-only `grafana` user, and the `datasource` profile it refers to,
-# to a ClickHouse users file that predates them. The deploy above is first-install only,
-# because the installed file carries this host's generated credential and copying the
-# packaged one over it would put the shipped constant back. So an upgraded host keeps its
-# old file, grafana's ClickHouse datasource logs in as `grafana`, and every ClickHouse-backed
-# panel fails with code 516. Only the missing blocks are inserted, in one pass, and the file
-# is replaced only when the result holds the user, its profile and a quotas section:
-# ClickHouse refuses to start on a user whose profile or quota does not exist. A host that
-# an earlier build left with the user but no profile is repaired the same way. `cat >`
-# rewrites the file in place, keeping owner, mode and SELinux label, and ClickHouse reloads
-# its users file on change. Nothing here is fatal.
-for f in default-users.xml low-memory-users.xml; do
-    src=%{_datadir}/pfw/clickhouse/${f}
-    dst=%{_sysconfdir}/clickhouse-server/${f}
-    [ -f "${src}" ] && [ -f "${dst}" ] || continue
-    add_user=0
-    add_profile=0
-    grep -q '<grafana>' "${dst}" || add_user=1
-    grep -q '<datasource>' "${dst}" || add_profile=1
-    [ "${add_user}${add_profile}" = "00" ] && continue
-    ublk=$(mktemp) && pblk=$(mktemp) && new=$(mktemp) || continue
-    sed -n '/<grafana>/,/<\/grafana>/p' "${src}" > "${ublk}"
-    sed -n '/<datasource>/,/<\/datasource>/p' "${src}" > "${pblk}"
-    if [ -s "${ublk}" ] && [ -s "${pblk}" ] && grep -q '</users>' "${dst}" &&
-       { [ "${add_profile}" = 0 ] || grep -q '</profiles>' "${dst}"; }; then
-        awk -v ub="${ublk}" -v pb="${pblk}" -v au="${add_user}" -v ap="${add_profile}" '
-            /<\/profiles>/ && ap == 1 && !pd { while ((getline l < pb) > 0) print l; pd = 1 }
-            /<\/users>/ && au == 1 && !ud { while ((getline l < ub) > 0) print l; ud = 1 }
-            { print }' "${dst}" > "${new}" &&
-            grep -q '<grafana>' "${new}" && grep -q '<datasource>' "${new}" &&
-            grep -q '<quotas>' "${new}" && cat "${new}" > "${dst}" || \
-            echo "pfw-server: could not add the grafana user to ${dst}." >&2
-    else
-        echo "pfw-server: ${dst} has no place for the grafana user; left unchanged." >&2
+# Bring a ClickHouse config and users file that predate the restricted `grafana` user up to
+# date. The deploy above is first-install only, because the installed users file carries
+# this host's generated credential and copying the packaged one over it would put the
+# shipped constant back. So an upgraded host keeps its old files, grafana's ClickHouse
+# datasource logs in as `grafana`, and every ClickHouse-backed panel fails with code 516.
+#
+# Four pieces have to land together, and only the missing ones are inserted:
+#   - settings_constraints_replace_previous=true in the config. The `datasource` profile
+#     uses `changeable_in_readonly`, and ClickHouse refuses to start without this setting.
+#   - select_from_system_db_requires_grant=true in the config. Without it the grafana user
+#     can read system.query_log, which holds the SQL text of every user's queries.
+#   - an empty remote_url_allow_hosts in the config, the SSRF defence for URL engines and
+#     table functions. A host that already sets its own list is left alone.
+#   - the `datasource` profile and the `grafana` user in the users file.
+# The user and profile are added only when the config ends up with the first setting, and
+# a file is replaced only when the result holds what it needs: ClickHouse exits on a user
+# whose profile or quota does not exist. A host that an earlier build left with the user
+# but no profile is repaired the same way. `cat >` rewrites each file in place, keeping
+# owner, mode and SELinux label. Nothing here is fatal.
+#
+# An upgrade restarts nothing, so ClickHouse keeps running on its old files until the
+# operator restarts it (see the install guide). Until then it logs a ConfigReloader error
+# for the users file and the grafana user does not exist.
+for p in default low-memory; do
+    cfg=%{_sysconfdir}/clickhouse-server/${p}-config.xml
+    usr=%{_sysconfdir}/clickhouse-server/${p}-users.xml
+    pcfg=%{_datadir}/pfw/clickhouse/${p}-config.xml
+    pusr=%{_datadir}/pfw/clickhouse/${p}-users.xml
+    [ -f "${cfg}" ] && [ -f "${usr}" ] && [ -f "${pcfg}" ] && [ -f "${pusr}" ] || continue
+    cw=$(mktemp) && uw=$(mktemp) && tmp=$(mktemp) && ublk=$(mktemp) && pblk=$(mktemp) && sblk=$(mktemp) || continue
+    cat "${cfg}" > "${cw}"
+    cat "${usr}" > "${uw}"
+
+    for opt in settings_constraints_replace_previous select_from_system_db_requires_grant; do
+        if grep -Eq "^[[:space:]]*<${opt}>false</${opt}>" "${cw}"; then
+            sed -E "s|^([[:space:]]*)<${opt}>false</${opt}>|\1<${opt}>true</${opt}>|" "${cw}" > "${tmp}" &&
+                cat "${tmp}" > "${cw}"
+        elif ! grep -Eq "^[[:space:]]*<${opt}>" "${cw}" && grep -q '</access_control_improvements>' "${cw}"; then
+            awk -v l="        <${opt}>true</${opt}>" \
+                '/<\/access_control_improvements>/ && !d { print l; d = 1 } { print }' "${cw}" > "${tmp}" &&
+                cat "${tmp}" > "${cw}"
+        fi
+    done
+
+    sed -n '/PMM: defense against SSRF/,/^[[:space:]]*<remote_url_allow_hosts><\/remote_url_allow_hosts>/p' "${pcfg}" > "${sblk}"
+    if [ -s "${sblk}" ] && ! grep -Eq '^[[:space:]]*<remote_url_allow_hosts>' "${cw}" &&
+       grep -Eq '^[[:space:]]*</clickhouse>[[:space:]]*$' "${cw}"; then
+        awk -v bf="${sblk}" '/^[[:space:]]*<\/clickhouse>[[:space:]]*$/ && !d { while ((getline l < bf) > 0) print l; d = 1 } { print }' \
+            "${cw}" > "${tmp}" && cat "${tmp}" > "${cw}"
     fi
-    rm -f "${ublk}" "${pblk}" "${new}"
+
+    if grep -Eq '^[[:space:]]*<settings_constraints_replace_previous>true<' "${cw}"; then
+        add_user=0
+        add_profile=0
+        grep -q '<grafana>' "${uw}" || add_user=1
+        grep -q '<datasource>' "${uw}" || add_profile=1
+        sed -n '/<grafana>/,/<\/grafana>/p' "${pusr}" > "${ublk}"
+        sed -n '/<datasource>/,/<\/datasource>/p' "${pusr}" > "${pblk}"
+        if [ "${add_user}${add_profile}" != "00" ]; then
+            if [ -s "${ublk}" ] && [ -s "${pblk}" ] && grep -q '</users>' "${uw}" &&
+               { [ "${add_profile}" = 0 ] || grep -q '</profiles>' "${uw}"; }; then
+                awk -v ub="${ublk}" -v pb="${pblk}" -v au="${add_user}" -v ap="${add_profile}" '
+                    /<\/profiles>/ && ap == 1 && !pd { while ((getline l < pb) > 0) print l; pd = 1 }
+                    /<\/users>/ && au == 1 && !ud { while ((getline l < ub) > 0) print l; ud = 1 }
+                    { print }' "${uw}" > "${tmp}" &&
+                    grep -q '<grafana>' "${tmp}" && grep -q '<datasource>' "${tmp}" &&
+                    grep -q '<quotas>' "${tmp}" && cat "${tmp}" > "${uw}" ||
+                    echo "pfw-server: could not add the grafana user to ${usr}." >&2
+            else
+                echo "pfw-server: ${usr} has no place for the grafana user; left unchanged." >&2
+            fi
+        fi
+        cmp -s "${cw}" "${cfg}" || cat "${cw}" > "${cfg}"
+        cmp -s "${uw}" "${usr}" || cat "${uw}" > "${usr}"
+    else
+        echo "pfw-server: ${cfg} cannot take settings_constraints_replace_previous; the grafana user was not added." >&2
+    fi
+    rm -f "${cw}" "${uw}" "${tmp}" "${ublk}" "${pblk}" "${sblk}"
 done
-unset f src dst ublk pblk new add_user add_profile
+unset p cfg usr pcfg pusr cw uw tmp ublk pblk sblk opt add_user add_profile
 
 %preun
 %systemd_preun pfw.target
