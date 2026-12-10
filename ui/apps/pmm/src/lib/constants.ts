@@ -27,8 +27,7 @@ export const GRAFANA_HOME_PATHS: string[] = [
 export const PMM_SETTINGS_URL = `${PMM_BASE_PATH}/settings`;
 export const PMM_HELP_PATH = `${PMM_NEW_NAV_PATH}/help`;
 export const PMM_NEW_NAV_UPDATES_PATH = `${PMM_NEW_NAV_PATH}/updates`;
-export const PMM_SUPPORT_URL =
-  'https://docs.postgresfirst.com/pmm_documentation';
+export const PMM_SUPPORT_URL = 'https://docs.postgresfirst.com/';
 export const PMM_DOCS_UPDATES_URL =
   'https://docs.postgresfirst.com/pmm-upgrade';
 export const PMM_DOCS_UPDATE_CLIENT_URL =

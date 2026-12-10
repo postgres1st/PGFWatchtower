@@ -1,7 +1,6 @@
 import { Button, CardContent, Typography, Card, Stack } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import Support from '@mui/icons-material/Support';
-import ForumOutlined from '@mui/icons-material/ForumOutlined';
 import DatasetOutlined from '@mui/icons-material/DatasetOutlined';
 import NorthEast from '@mui/icons-material/NorthEast';
 import SaveAlt from '@mui/icons-material/SaveAlt';
@@ -26,8 +25,6 @@ export const HelpCenterCard: FC<HelpCenterCardProps> = ({ card }) => {
         return <Icon name="knowledge-base" />;
       case CARD_IDS.support:
         return <Support />;
-      case CARD_IDS.forum:
-        return <ForumOutlined />;
       case CARD_IDS.pmmDump:
         return <DatasetOutlined />;
       default:
