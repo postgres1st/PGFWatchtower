@@ -2,7 +2,6 @@
 # In-place upgrade test for the air-gapped Postgres1st WatchTower bundle.
 #
 #   build/scripts/test-pfw-upgrade [/path/to/pfw-repo]
-#   PFW_UPGRADE_OLD_SERVER_RPM=/path/to/older/pfw-server.rpm   (required; see revert_clickhouse_to_old_shape)
 #
 # Installs a synthesised PREVIOUS release, boots it, puts real state into all four
 # data stores, then upgrades to the shipped bundle exactly the way INSTALL.md tells
@@ -61,6 +60,8 @@ host_gid=$(id -g)
 
 # Any stamp that sorts below a real one (%y%m%d%H%M, so 26.. today).
 old_stamp=${PFW_UPGRADE_OLD_STAMP:-2501010000}
+# ClickHouse files as pfw-server 3.9.0~beta2 shipped them; see testdata/*/README.md.
+ch_old_fixture=${bin_dir}/testdata/clickhouse-3.9.0-beta2
 # Stamped into a dashboard title in the previous release. The upgrade must remove
 # it; that is the end-to-end proof that packaged dashboard content reaches a
 # running install, which is exactly what defect 2 broke.
@@ -139,10 +140,25 @@ p_ch_grafana_select()   { inc "curl -sS --fail-with-body -u grafana:grafana 'htt
 # ACCESS_DENIED (no grant) or READONLY (the datasource profile). A refused CREATE leaves
 # no table behind, so there is nothing to clean up.
 p_ch_grafana_write_denied() { inc "curl -sS -u grafana:grafana 'http://127.0.0.1:8123/' --data-binary 'CREATE TABLE pmm.pfw_upgrade_probe (a UInt8) ENGINE = Memory' 2>&1 | grep -qE 'ACCESS_DENIED|READONLY'"; }
-# The shape a host had before the grafana user existed: no user, no datasource profile,
-# and a server config that predates settings_constraints_replace_previous=true.
+# Hardening that ships with the grafana user, and that an upgraded host only gets if the
+# upgrade brings the config forward. Neither stops ClickHouse starting, so a host that
+# misses them looks perfectly healthy -- which is exactly why they need an assertion.
+#
+# select_from_system_db_requires_grant=true: with it false, the grafana user's grants
+# allowlist does not bound reads of the system database, and grafana could read
+# system.query_log, i.e. the SQL text of every query any user ran. Match the refusal
+# itself (ACCESS_DENIED), not just failure, so a down server or a bad credential is not a pass.
+p_ch_grafana_query_log_denied() { inc "curl -sS -u grafana:grafana 'http://127.0.0.1:8123/' --data-binary 'SELECT count() FROM system.query_log' 2>&1 | grep -q 'ACCESS_DENIED'"; }
+# remote_url_allow_hosts (empty): the SSRF defence for url() and the URL engines. Asserted
+# for the PRIVILEGED default user qan-api2 runs as, because that is the account a future
+# privilege regression would hand to an attacker. UNACCEPTABLE_URL (491) is ClickHouse
+# refusing the host; connection errors, auth errors and a down server do not match.
+p_ch_default_url_denied() { inc "set -a; . /run/pfw/qan-api2.env; . /srv/.pfw-secrets/clickhouse.env; set +a; curl -sS -u \"\${PMM_CLICKHOUSE_USER}:\${PMM_CLICKHOUSE_PASSWORD}\" 'http://127.0.0.1:8123/' --data-binary \"SELECT * FROM url('http://127.0.0.1:8123/?query=SELECT%201','CSV','a String')\" 2>&1 | grep -q 'UNACCEPTABLE_URL'"; }
+# The shape a host had before the grafana user existed: no user, no datasource profile, a
+# server config that predates settings_constraints_replace_previous=true and
+# select_from_system_db_requires_grant=true, and no live remote_url_allow_hosts.
 p_ch_old_shape() {
-    inc "for f in default-users low-memory-users; do ! grep -q '<grafana>' /etc/clickhouse-server/\${f}.xml && ! grep -q '<datasource>' /etc/clickhouse-server/\${f}.xml || exit 1; done; for f in default-config low-memory-config; do grep -q '<settings_constraints_replace_previous>false<' /etc/clickhouse-server/\${f}.xml || exit 1; done"
+    inc "for f in default-users low-memory-users; do ! grep -q '<grafana>' /etc/clickhouse-server/\${f}.xml && ! grep -q '<datasource>' /etc/clickhouse-server/\${f}.xml || exit 1; done; for f in default-config low-memory-config; do c=/etc/clickhouse-server/\${f}.xml; grep -q '<settings_constraints_replace_previous>false<' \$c && grep -q '<select_from_system_db_requires_grant>false<' \$c && ! grep -Eq '^[[:space:]]*<remote_url_allow_hosts>' \$c || exit 1; done"
 }
 
 # $1 = NEVRA listing from before the upgrade, $2 = from after.
@@ -339,37 +355,29 @@ reset_grafana_admin_for_harness() {
 # The "previous release" is built from TODAY's sources, so its first-install deploy already
 # put the grafana user, the datasource profile, replace_previous=true and the rest of this
 # release's ClickHouse files on the host -- an upgrade from it would never touch the code
-# under test. So take the four files from a REAL older pfw-server RPM, the way a host
-# installed from that release would have them, and put those on the host.
-#
-# PFW_UPGRADE_OLD_SERVER_RPM must name a pfw-server RPM from before the grafana user
-# existed (a 3.9.0~beta2 build, say). Required rather than defaulted: with no old RPM the
-# only way to get an old-shaped host is to hand-edit the current files, which proves the
-# edit and not the upgrade, and a silent fallback would make every assertion after it
-# vacuous.
+# under test. So put the four files a real pfw-server 3.9.0~beta2 shipped on the host, the
+# way a host installed from that release has them. They are checked in as fixtures
+# (testdata/clickhouse-3.9.0-beta2, byte-for-byte from that RPM) so the test needs no
+# older RPM, and they cannot be "refreshed" by a rebuild: hand-editing the CURRENT files
+# instead would prove the edit, not the upgrade.
 #
 # Only the credential is carried over: the host's generated default-user hash replaces the
-# shipped constant in the old files, exactly as pfw-server's first-install %post does, so
-# the host keeps working with the secret it already has. ClickHouse keeps serving on the
+# shipped constant in the old users files, exactly as pfw-server's first-install %post does,
+# so the host keeps working with the secret it already has. ClickHouse keeps serving on the
 # old files -- that is what a real old host does -- which is asserted below.
 revert_clickhouse_to_old_shape() {
-    local old_rpm=${PFW_UPGRADE_OLD_SERVER_RPM:-}
-    [ -n "${old_rpm}" ] && [ -f "${old_rpm}" ] \
-        || die "set PFW_UPGRADE_OLD_SERVER_RPM to an older pfw-server RPM (from before the grafana ClickHouse user); the old-shape upgrade cannot be set up without one"
-    log "putting ClickHouse's files back to what $(basename "${old_rpm}") shipped"
-    # Unpacked in the builder image, not the test host: a stock EL9 host has rpm2cpio but
-    # no cpio, and the host under test should stay stock.
-    local unpack; unpack=$(mktemp -d)
-    docker run --rm -v "${old_rpm}":/old.rpm:ro -v "${unpack}":/out "${PFW_RPMBUILD_IMAGE}" \
-        sh -c 'cd /out && rpm2cpio /old.rpm | cpio -idm --quiet "./usr/share/pfw/clickhouse/*" && chmod -R a+rX /out' \
-        || { rm -rf "${unpack}"; die "could not unpack the old pfw-server RPM"; }
+    local f
+    for f in default-config low-memory-config default-users low-memory-users; do
+        [ -f "${ch_old_fixture}/${f}.xml" ] || die "missing fixture ${ch_old_fixture}/${f}.xml"
+    done
+    log "putting ClickHouse's files back to what pfw-server 3.9.0~beta2 shipped"
     inc 'rm -rf /tmp/old-pfw && mkdir -p /tmp/old-pfw'
-    docker cp "${unpack}/." "${container}:/tmp/old-pfw/" >/dev/null || { rm -rf "${unpack}"; die "could not copy the old files into the test host"; }
-    rm -rf "${unpack}"
+    docker cp "${ch_old_fixture}/." "${container}:/tmp/old-pfw/" >/dev/null \
+        || die "could not copy the old ClickHouse fixtures into the test host"
     inc "python3 - <<'PY'
 import re, shutil
 SHIPPED = '7e099f39b84ea79559b3e85ea046804e63725fd1f46b37f281276aae20f86dc3'
-old = '/tmp/old-pfw/usr/share/pfw/clickhouse/'
+old = '/tmp/old-pfw/'
 etc = '/etc/clickhouse-server/'
 def default_hash(path):
     t = re.sub(r'<!--.*?-->', '', open(path).read(), flags=re.S)
@@ -377,7 +385,7 @@ def default_hash(path):
 host = default_hash(etc + 'default-users.xml')
 for f in ('default-users.xml', 'low-memory-users.xml'):
     t = open(old + f).read()
-    assert SHIPPED in t, f + ': the old RPM does not carry the shipped credential constant'
+    assert SHIPPED in t, f + ': the fixture does not carry the shipped credential constant'
     open(etc + f, 'w').write(t.replace(SHIPPED, host))
 for f in ('default-config.xml', 'low-memory-config.xml'):
     shutil.copyfile(old + f, etc + f)
@@ -509,6 +517,12 @@ run_upgrade_suite() {
         || no "grafana cannot SELECT from pmm after the upgrade (ClickHouse down, or user/profile missing)"
     p_ch_grafana_write_denied && ok "grafana's write to pmm is refused by ClickHouse" \
         || no "grafana's CREATE TABLE was not refused with ACCESS_DENIED/READONLY"
+    # The hardening that ships with the user. It does not stop ClickHouse starting, so an
+    # upgrade that skips it leaves a host that looks healthy and is not.
+    p_ch_grafana_query_log_denied && ok "grafana cannot read system.query_log (select_from_system_db_requires_grant)" \
+        || no "grafana can read system.query_log after the upgrade -- every user's SQL text is exposed"
+    p_ch_default_url_denied && ok "the default user's url() table function is refused (remote_url_allow_hosts)" \
+        || no "the default user can use url() after the upgrade -- the SSRF defence is missing"
 
     log "state survived"
     p_service_registered && ok "the monitored service is still registered" || no "the monitored service is gone"

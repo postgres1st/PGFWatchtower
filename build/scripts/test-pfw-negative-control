@@ -227,7 +227,11 @@ ch_break_old_config() { ch_files_backup && inc "sed -i 's#<settings_constraints_
 # hot-reloaded, so no restart; a refused-CREATE assertion must notice the refusal is gone.
 ch_break_grafana_writable() { ch_files_backup && inc "sed -i 's#GRANT SELECT ON pmm#GRANT ALL ON pmm#; /<datasource>/,/<\/datasource>/s#<readonly>1<#<readonly>0<#' /etc/clickhouse-server/default-users.xml /etc/clickhouse-server/low-memory-users.xml"; }
 # The pre-grafana-user shape, for p_ch_old_shape (files only; no restart needed to judge).
-ch_break_to_old_shape() { ch_files_backup && inc "sed -i '/<grafana>/,/<\/grafana>/d; /<datasource>/,/<\/datasource>/d' /etc/clickhouse-server/default-users.xml /etc/clickhouse-server/low-memory-users.xml; sed -i 's#<settings_constraints_replace_previous>true<#<settings_constraints_replace_previous>false<#' /etc/clickhouse-server/default-config.xml /etc/clickhouse-server/low-memory-config.xml"; }
+ch_break_to_old_shape() { ch_files_backup && inc "sed -i '/<grafana>/,/<\\/grafana>/d; /<datasource>/,/<\\/datasource>/d' /etc/clickhouse-server/default-users.xml /etc/clickhouse-server/low-memory-users.xml; sed -i 's#<settings_constraints_replace_previous>true<#<settings_constraints_replace_previous>false<#; s#<select_from_system_db_requires_grant>true<#<select_from_system_db_requires_grant>false<#; /^[[:space:]]*<remote_url_allow_hosts><\\/remote_url_allow_hosts>/d' /etc/clickhouse-server/default-config.xml /etc/clickhouse-server/low-memory-config.xml"; }
+# The two hardening settings. Neither stops ClickHouse starting, so each break leaves a
+# HEALTHY-looking host -- the assertion has to see the property, not a failed start.
+ch_break_query_log_open() { ch_files_backup && inc "sed -i 's#<select_from_system_db_requires_grant>true<#<select_from_system_db_requires_grant>false<#' /etc/clickhouse-server/default-config.xml /etc/clickhouse-server/low-memory-config.xml; systemctl restart pfw-clickhouse"; }
+ch_break_url_open() { ch_files_backup && inc "sed -i '/^[[:space:]]*<remote_url_allow_hosts><\\/remote_url_allow_hosts>/d' /etc/clickhouse-server/default-config.xml /etc/clickhouse-server/low-memory-config.xml; systemctl restart pfw-clickhouse"; }
 
 # ------------------------------------------------------------------- canary package
 # Built once, before either phase: both need it -- the airgap phase to mix an unsigned
@@ -515,6 +519,14 @@ phase_upgrade() {
             "p_ch_grafana_write_denied" "ch_break_profile_missing" "ch_files_restore" 30
         ctl "p_ch_grafana_write_denied (grafana granted ALL and not readonly)" \
             "p_ch_grafana_write_denied" "ch_break_grafana_writable" "ch_files_restore" 15
+        ctl "p_ch_grafana_query_log_denied (select_from_system_db_requires_grant=false)" \
+            "p_ch_grafana_query_log_denied" "ch_break_query_log_open" "ch_files_restore" 60
+        ctl "p_ch_grafana_query_log_denied (profile missing: ClickHouse is down, nothing refuses)" \
+            "p_ch_grafana_query_log_denied" "ch_break_profile_missing" "ch_files_restore" 60
+        ctl "p_ch_default_url_denied (remote_url_allow_hosts removed)" \
+            "p_ch_default_url_denied" "ch_break_url_open" "ch_files_restore" 60
+        ctl "p_ch_default_url_denied (profile missing: ClickHouse is down, nothing refuses)" \
+            "p_ch_default_url_denied" "ch_break_profile_missing" "ch_files_restore" 60
         # p_ch_old_shape asserts a PRE-upgrade state, so its healthy baseline is red.
         # Control it in the opposite direction, as p_ch_owner_reverted is.
         if p_ch_old_shape; then
@@ -551,7 +563,8 @@ phase_upgrade() {
              p_grafana_folder p_clickhouse_row p_pfm_ini_plugins p_pfm_ini_loopback \
              p_no_srv_plugin_copy p_grafana_not_exposed p_operator_edit_kept \
              p_no_pmm_packages p_ch_owned_by_pfm p_ch_config_readable \
-             p_ch_grafana_select p_ch_grafana_write_denied; do
+             p_ch_grafana_select p_ch_grafana_write_denied \
+             p_ch_grafana_query_log_denied p_ch_default_url_denied; do
         eval "${q}" >/dev/null 2>&1 || final_bad="${final_bad} ${q}"
     done
     [ -z "${final_bad}" ] && ok "every upgrade-host predicate green again" \
