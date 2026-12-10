@@ -142,6 +142,10 @@
 8	build/scripts/test-pfw-negative-control
 2	build/scripts/test-pfw-upgrade
 1	build/scripts/test-supervisord-backend
+5	build/scripts/testdata/clickhouse-3.9.0-beta2/default-config.xml
+1	build/scripts/testdata/clickhouse-3.9.0-beta2/default-users.xml
+5	build/scripts/testdata/clickhouse-3.9.0-beta2/low-memory-config.xml
+1	build/scripts/testdata/clickhouse-3.9.0-beta2/low-memory-users.xml
 1	dashboards/CONTRIBUTING.md
 1	dashboards/README.md
 4	dashboards/dashboards/AGENTS.md
