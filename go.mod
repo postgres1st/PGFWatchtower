@@ -1,6 +1,6 @@
 module github.com/percona/pmm
 
-go 1.27.4
+go 1.27.5
 
 replace github.com/alecthomas/kingpin/v2 => github.com/postgres1st/pfw-kingpin/v2 v2.0.0-20251219125400-95ff74a47c0a
 
