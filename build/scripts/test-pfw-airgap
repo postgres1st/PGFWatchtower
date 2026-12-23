@@ -48,6 +48,11 @@ p_postgresql_accepted() { inc "/usr/sbin/pfw-admin ${SRV} add postgresql --host=
 p_grafana_title()      { inc "curl -sk https://127.0.0.1:8443/graph/login | grep -q '<title>Postgres1st WatchTower</title>'"; }
 p_pfmui_title()        { inc "curl -sk https://127.0.0.1:8443/pfw-ui/ | grep -q '<title>Postgres1st WatchTower</title>'"; }
 p_pg_up()              { inc "curl -s 'http://127.0.0.1:9090/prometheus/api/v1/query?query=pg_up' | grep -q '\"value\"'"; }
+# The server's self-monitoring agent runs as `pfw` but the collector files belong to `pfw-agent`;
+# at 0660 postgres_exporter could read none of them, so every pg_custom_* metric (Replication
+# Overview, uptime) was silently empty. Read each file AS the user the exporter runs as -- a mode
+# check alone would pass for any owner/mode pair that happens to look right.
+p_collectors_readable_by_pfm() { inc 'n=0; for f in $(find /opt/postgres1st/watchtower/collectors -type f \( -name "*.yml" -o -name "*.yaml" \)); do n=$((n+1)); su -s /bin/sh pfw -c "test -r $f" || exit 1; done; test $n -gt 0'; }
 # Expected major is an argument so the negative control can feed it a version the
 # server is NOT running: stopping PostgreSQL only proves the check reads live state,
 # it says nothing about whether the version comparison itself discriminates.
@@ -205,6 +210,9 @@ run_airgap_suite() {
     [ "${got_pg_up}" = yes ] && ok "pg_up present in VictoriaMetrics" || no "pg_up never appeared (waited 120s)"
     p_dashboards && ok "$(dashboard_count) dashboards provisioned" || no "no dashboards provisioned"
     p_postgres_major 18 && ok "PostgreSQL 18" || no "unexpected PostgreSQL version"
+    p_collectors_readable_by_pfm \
+        && ok "custom-query/collector files are readable by the user the server agent runs as (pfw)" \
+        || no "a collector file is unreadable by pfw -- postgres_exporter loads no custom queries, so pg_custom_* metrics are empty"
     p_advisors_pg_only \
         && ok "advisors expose PostgreSQL checks only ($(advisor_technology_count POSTGRESQL) of them)" \
         || no "advisor list includes non-PostgreSQL technologies (mysql=$(advisor_technology_count MYSQL) mongodb=$(advisor_technology_count MONGODB))"

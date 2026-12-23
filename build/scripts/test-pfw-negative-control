@@ -814,6 +814,12 @@ EOF
         "inc \"printf 'PMM_POSTGRES_DBPASSWORD=pmm-managed\\n' >> /usr/lib/pfw/defaults/grafana.env\"" \
         "inc \"sed -i '/^PMM_POSTGRES_DBPASSWORD=pmm-managed\$/d' /usr/lib/pfw/defaults/grafana.env\"" 3
 
+    hdr "collector files"
+    ctl "p_collectors_readable_by_pfm (restore the 0660 mode the spec used to install)" \
+        "p_collectors_readable_by_pfm" \
+        "inc 'chmod 660 /opt/postgres1st/watchtower/collectors/custom-queries/postgresql/high-resolution/queries-hr.yml'" \
+        "inc 'chmod 644 /opt/postgres1st/watchtower/collectors/custom-queries/postgresql/high-resolution/queries-hr.yml'" 3
+
     hdr "leaving the host as we found it"
     local final_bad="" q
     for q in p_readyz p_no_failed_units p_all_units_active p_has_nic p_grafana_title \
