@@ -825,6 +825,14 @@ EOF
         "p_collectors_readable_by_pfm" \
         "inc 'chmod 660 /opt/postgres1st/watchtower/collectors/custom-queries/postgresql/high-resolution/queries-hr.yml'" \
         "inc 'chmod 644 /opt/postgres1st/watchtower/collectors/custom-queries/postgresql/high-resolution/queries-hr.yml'" 3
+    # Remove the group-write bit (the pre-fix 0755 directory) and the metric file, so the
+    # unit has to write it afresh and cannot pass on a leftover. Restore re-applies 2775;
+    # the restored run of the predicate then succeeds, which also clears the unit's failed
+    # state, so the host is not left red for the final p_no_failed_units check.
+    ctl "p_cert_expiry_metric (textfile-collector/low-resolution not group-writable)" \
+        "p_cert_expiry_metric" \
+        "inc 'chmod 0755 /opt/postgres1st/watchtower/collectors/textfile-collector/low-resolution && rm -f /opt/postgres1st/watchtower/collectors/textfile-collector/low-resolution/pfw_nginx_cert_expiry.prom'" \
+        "inc 'chmod 2775 /opt/postgres1st/watchtower/collectors/textfile-collector/low-resolution'" 10
 
     hdr "leaving the host as we found it"
     local final_bad="" q

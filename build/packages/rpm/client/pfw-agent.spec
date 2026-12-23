@@ -57,6 +57,15 @@ install -m 0755 -d $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfil
 install -m 0755 -d $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfile-collector/low-resolution
 install -m 0755 -d $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfile-collector/medium-resolution
 install -m 0755 -d $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfile-collector/high-resolution
+# low-resolution is also written by the server's pfw-cert-expiry-check.service, which runs
+# as `pfw`, not as this package's `pfw-agent`. Group-writable + setgid: the unit joins the
+# pfw-agent group for that one service (SupplementaryGroups=) instead of `pfw` becoming a
+# member for every pfw-* service, and setgid keeps files it creates in group pfw-agent.
+# Set here, in the payload, so it holds whichever package is installed first and is
+# re-applied when this package is upgraded. Not world-writable. The other two resolution
+# directories have no writer and stay 0755. (chmod, not `install -m 2775`: install does
+# not reliably apply the setgid bit to a directory.)
+chmod 2775 $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfile-collector/low-resolution
 install -m 0755 -d $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries
 install -m 0755 -d $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql
 install -m 0755 -d $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/low-resolution

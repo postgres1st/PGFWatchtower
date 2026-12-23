@@ -638,6 +638,19 @@ for p in default low-memory; do
 done
 unset p cfg usr pcfg pusr cw uw tmp ublk pblk sblk opt add_user add_profile
 
+# pfw-cert-expiry-check.service writes into pfw-agent's textfile-collector/low-resolution
+# (it joins the pfw-agent group via SupplementaryGroups=). The pfw-agent package ships that
+# directory 2775 pfw-agent:pfw-agent, but an upgrade that moves only this package would
+# leave an older agent's 0755 directory in place and the check would keep failing. Repair
+# it here, only when the directory exists and the group does (the agent may be installed
+# after us; its payload then supplies the right mode). Idempotent; owner is left alone.
+tfc=/opt/postgres1st/watchtower/collectors/textfile-collector/low-resolution
+if [ -d "${tfc}" ] && getent group pfw-agent >/dev/null 2>&1; then
+    chgrp pfw-agent "${tfc}" || :
+    chmod 2775 "${tfc}" || :
+fi
+unset tfc
+
 %preun
 %systemd_preun pfw.target
 %systemd_preun pfw-cert-expiry-check.timer

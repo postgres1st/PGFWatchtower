@@ -53,6 +53,12 @@ p_pg_up()              { inc "curl -s 'http://127.0.0.1:9090/prometheus/api/v1/q
 # Overview, uptime) was silently empty. Read each file AS the user the exporter runs as -- a mode
 # check alone would pass for any owner/mode pair that happens to look right.
 p_collectors_readable_by_pfm() { inc 'n=0; for f in $(find /opt/postgres1st/watchtower/collectors -type f \( -name "*.yml" -o -name "*.yaml" \)); do n=$((n+1)); su -s /bin/sh pfw -c "test -r $f" || exit 1; done; test $n -gt 0'; }
+# pfw-cert-expiry-check.service runs as `pfw` but writes into pfw-agent's textfile-collector
+# directory. Run it for real (the hourly timer has not fired yet on a fresh host) and require
+# BOTH that the unit is not failed and that the metric file exists with a number in it --
+# `exists` alone would pass on a stale file, `not failed` alone on a unit that exits 0
+# without writing.
+p_cert_expiry_metric() { inc 'systemctl start pfw-cert-expiry-check.service && ! systemctl is-failed --quiet pfw-cert-expiry-check.service && grep -q "^pfw_nginx_cert_expiry_seconds [0-9]" /opt/postgres1st/watchtower/collectors/textfile-collector/low-resolution/pfw_nginx_cert_expiry.prom'; }
 # Expected major is an argument so the negative control can feed it a version the
 # server is NOT running: stopping PostgreSQL only proves the check reads live state,
 # it says nothing about whether the version comparison itself discriminates.
@@ -213,6 +219,9 @@ run_airgap_suite() {
     p_collectors_readable_by_pfm \
         && ok "custom-query/collector files are readable by the user the server agent runs as (pfw)" \
         || no "a collector file is unreadable by pfw -- postgres_exporter loads no custom queries, so pg_custom_* metrics are empty"
+    p_cert_expiry_metric \
+        && ok "pfw-cert-expiry-check ran, is not failed, and wrote pfw_nginx_cert_expiry.prom" \
+        || no "pfw-cert-expiry-check failed or wrote no metric -- the pfw user cannot write the textfile-collector directory"
     p_advisors_pg_only \
         && ok "advisors expose PostgreSQL checks only ($(advisor_technology_count POSTGRESQL) of them)" \
         || no "advisor list includes non-PostgreSQL technologies (mysql=$(advisor_technology_count MYSQL) mongodb=$(advisor_technology_count MONGODB))"
