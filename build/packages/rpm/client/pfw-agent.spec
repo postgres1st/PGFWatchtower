@@ -74,16 +74,21 @@ install -m 0755 bin/vmagent $RPM_BUILD_ROOT/opt/postgres1st/watchtower/exporters
 install -m 0755 bin/pt-summary $RPM_BUILD_ROOT/opt/postgres1st/watchtower/tools
 install -m 0755 bin/pt-pg-summary $RPM_BUILD_ROOT/opt/postgres1st/watchtower/tools
 install -m 0755 bin/nomad $RPM_BUILD_ROOT/opt/postgres1st/watchtower/tools
-install -m 0660 example.prom $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfile-collector/low-resolution/
-install -m 0660 example.prom $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfile-collector/medium-resolution/
-install -m 0660 example.prom $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfile-collector/high-resolution/
-install -m 0660 example-queries-postgres.yml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/low-resolution/
-install -m 0660 example-queries-postgres.yml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/medium-resolution/
-install -m 0660 example-queries-postgres.yml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/high-resolution/
-install -m 0660 queries-postgres-uptime.yml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/high-resolution/
-install -m 0660 queries-hr.yml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/high-resolution/
-install -m 0660 queries-mr.yaml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/medium-resolution/
-install -m 0660 queries-lr.yaml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/low-resolution/
+# Collector files are 0644, not 0660. The server's self-monitoring agent runs as `pfw`
+# (pfw-server-agent.service) while these files are owned by `pfw-agent`, so a 0660 mode made
+# every custom query unreadable to the exporter: postgres_exporter then loads none of them and
+# the dashboards that depend on pg_custom_* metrics (Replication Overview, uptime) stay empty.
+# The files hold query definitions, not secrets; owner pfw-agent keeps write access.
+install -m 0644 example.prom $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfile-collector/low-resolution/
+install -m 0644 example.prom $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfile-collector/medium-resolution/
+install -m 0644 example.prom $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/textfile-collector/high-resolution/
+install -m 0644 example-queries-postgres.yml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/low-resolution/
+install -m 0644 example-queries-postgres.yml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/medium-resolution/
+install -m 0644 example-queries-postgres.yml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/high-resolution/
+install -m 0644 queries-postgres-uptime.yml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/high-resolution/
+install -m 0644 queries-hr.yml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/high-resolution/
+install -m 0644 queries-mr.yaml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/medium-resolution/
+install -m 0644 queries-lr.yaml $RPM_BUILD_ROOT/opt/postgres1st/watchtower/collectors/custom-queries/postgresql/low-resolution/
 install -m 0755 -d $RPM_BUILD_ROOT/%{_unitdir}
 install -m 0644 config/pfw-agent.service %{buildroot}/%{_unitdir}/pfw-agent.service
 

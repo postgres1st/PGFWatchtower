@@ -983,6 +983,7 @@
     {
       "fieldConfig": {
         "defaults": {
+          "noValue": "No autovacuum yet",
           "color": {
             "mode": "palette-classic"
           },
@@ -1030,7 +1031,7 @@
         {
           "editorMode": "code",
           "exemplar": false,
-          "expr": "bottomk(3,pg_stat_user_tables_last_autovacuum{service_name=\"$service_name\"}[$interval]*1000)",
+          "expr": "bottomk(3,(last_over_time(pg_stat_user_tables_last_autovacuum{service_name=\"$service_name\"}[$interval]) > 0)*1000)",
           "format": "time_series",
           "instant": false,
           "legendFormat": "{{datname}}.{{schemaname}}.{{relname}}",
