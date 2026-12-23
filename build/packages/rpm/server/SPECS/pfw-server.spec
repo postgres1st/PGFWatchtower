@@ -659,6 +659,9 @@ if [ $1 -eq 0 ]; then
 fi
 
 %files
+# NOTICE carries the AGPL attribution and the corresponding-source offer; it must
+# reach the host with the package (build-pfw-airgap stages it into the source tree).
+%license NOTICE
 %{_unitdir}/pfw.target
 %{_unitdir}/pfw-init.service
 %{_unitdir}/pfw-postgresql.service

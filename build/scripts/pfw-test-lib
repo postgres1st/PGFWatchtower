@@ -264,6 +264,16 @@ p_ch_runtime_dir_guaranteed() {
 # `semodule -i` in %post would fail the transaction here and take the whole bundle
 # down. This assertion passing while the container has no SELinux is exactly the
 # intended behaviour, not a gap.
+# NOTICE (AGPL attribution + source offer) must be installed with BOTH packages as
+# %license files. rpm is asked which file it owns as a licence, so a NOTICE copied
+# in some other place, or owned by another package, does not pass.
+p_notice_installed() {
+    inc 'for p in pfw-server pfw-agent; do
+             f=$(rpm -q --licensefiles "$p" 2>/dev/null | grep "/NOTICE$") || exit 1
+             [ -s "$f" ] || exit 1
+         done'
+}
+
 p_selinux_module_shipped() {
     inc 'pp=/usr/share/selinux/packages/pfw_nginx.pp
          [ -s "$pp" ] || exit 1

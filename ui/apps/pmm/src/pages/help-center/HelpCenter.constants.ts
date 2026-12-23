@@ -6,6 +6,7 @@ export const CARD_IDS = {
   support: 'support',
   pmmDump: 'pmm-dump',
   pmmLogs: 'pmm-logs',
+  sourceCode: 'source-code',
   tips: 'tips',
 };
 
@@ -77,6 +78,20 @@ export const getCardData = ({
       },
     ],
     adminOnly: true,
+  },
+  {
+    id: CARD_IDS.sourceCode,
+    title: 'Source code and licences',
+    description:
+      'Postgres1st WatchTower is free software under the GNU Affero General Public License, version 3. Read the notice for the licences and the upstream attribution, and where to get the source code.',
+    buttons: [
+      {
+        text: 'View notice and source',
+        target: '_blank',
+        url: 'https://github.com/postgres1st/PGFWatchtower/blob/main/NOTICE',
+      },
+    ],
+    adminOnly: false,
   },
   {
     id: CARD_IDS.tips,
