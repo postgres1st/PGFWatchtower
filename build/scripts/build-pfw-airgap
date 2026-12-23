@@ -155,6 +155,7 @@ build_rpmbuilder_image() {
     # stale image and the build fails on a missing BuildRequires. Bump the tag.
     docker build -t "${PFW_RPMBUILD_IMAGE}" - <<EOF
 FROM ${PFW_EL_IMAGE}
+RUN dnf -y --refresh upgrade systemd systemd-pam
 RUN dnf -y install rpm-build rpmdevtools createrepo_c dnf-plugins-core yum-utils \\
     tar gzip which fontconfig unzip systemd-rpm-macros systemd systemd-devel \\
     selinux-policy-devel make && dnf clean all
