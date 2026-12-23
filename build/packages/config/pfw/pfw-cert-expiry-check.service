@@ -10,6 +10,12 @@ ConditionPathExists=/srv/nginx/certificate.crt
 Type=oneshot
 User=pfw
 Group=pfw
+# The textfile-collector/low-resolution directory belongs to pfw-agent:pfw-agent (2775,
+# from the pfw-agent package). Joining that group here, for this unit only, is what lets
+# `pfw` write the metric without being world-writable and without adding `pfw` to the
+# group for every other pfw-* service. Resolved when the unit runs, so it does not
+# depend on which package was installed first.
+SupplementaryGroups=pfw-agent
 ExecStart=/usr/share/pfw/pfw-cert-expiry-check.sh
 StandardOutput=journal
 StandardError=journal
