@@ -166,7 +166,12 @@ p_no_pmm_packages()    { ! inc "rpm -qa | grep -q '^pmm-'"; }
 p_no_srv_plugin_copy() { inc 'test ! -e /srv/grafana/plugins'; }
 p_pfm_ini_plugins()    { inc 'grep -q "^plugins = /opt/postgres1st/watchtower/dashboards/panels" /etc/grafana/pfw.ini'; }
 p_ch_owned_by_pfm()    { inc 'test "$(stat -c %U /etc/clickhouse-server)" = pfw'; }
-p_mysql_rejected()     { inc "/usr/sbin/pfw-admin ${SRV} add mysql --host=127.0.0.1 --port=3306 --username=root gate-mysql 2>&1 | grep -q 'not supported by this deployment'"; }
+# Two valid rejections: the server's own "not supported by this deployment", or pfw-admin
+# itself no longer having the subcommand ("unexpected argument mysql"). This bundle's pfw-admin
+# only ships `add external|external-serverless|haproxy|postgresql`, so the CLI refuses before
+# any request is made. The pattern names the subcommand on purpose: a bare "unexpected
+# argument" would also match a mistyped flag and pass for the wrong reason.
+p_mysql_rejected()     { inc "/usr/sbin/pfw-admin ${SRV} add mysql --host=127.0.0.1 --port=3306 --username=root gate-mysql 2>&1 | grep -qE 'not supported by this deployment|unexpected argument mysql'"; }
 p_bundle_signed()      { inc "test -f ${1}/RPM-GPG-KEY-postgres1st"; }
 
 # Every file capability on the clickhouse binary must be inside pfw-clickhouse's

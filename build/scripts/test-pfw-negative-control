@@ -274,6 +274,12 @@ require_container() {
         || die "${container} is not healthy (readyz != 200); re-run $2"
 }
 
+# Stub-CLI break for the mysql/mongodb gate controls (both phases use it, so these are
+# globals rather than locals of one phase). pfw-admin refuses those subcommands itself, so
+# the only way to turn the assertion red is to make the add SUCCEED.
+cli_break="inc 'mv /usr/sbin/pfw-admin /usr/sbin/pfw-admin.real && printf \"#!/bin/sh\\necho Service name: stub\\n\" > /usr/sbin/pfw-admin && chmod 755 /usr/sbin/pfw-admin'"
+cli_fix="inc 'rm -f /usr/sbin/pfw-admin && mv /usr/sbin/pfw-admin.real /usr/sbin/pfw-admin'"
+
 phase_upgrade() {
     require_container "${upgrade_container}" build/scripts/test-pfw-upgrade
     printf '\nControlling test-pfw-upgrade assertions against %s\n' "${container}"
@@ -464,11 +470,13 @@ phase_upgrade() {
     # This controls the ASSERTION, not the gate: it proves the check reads the server's
     # real answer rather than matching unconditionally. Proving the gate itself would
     # need a build with the gate removed, which is a different test.
-    ctl "p_mysql_rejected (make the server unreachable so the answer changes)" \
-        "p_mysql_rejected" \
-        "inc 'systemctl stop pfw-managed'" \
-        "inc 'systemctl start pfw-managed'; wait_readyz 24 >/dev/null" 120
-    note "that controls the assertion's dependence on the response, not the gate itself"
+    # pfw-admin now refuses mysql/mongodb itself, before any request, so stopping the server
+    # no longer changes the answer. Swap the CLI for a stub that ACCEPTS the service instead:
+    # the assertion must go red when the add succeeds, and green again with the real CLI back.
+    ctl "p_mysql_rejected (pfw-admin replaced by a stub that accepts the service)" \
+        "p_mysql_rejected" "${cli_break}" "${cli_fix}" 20
+    note "that controls the assertion's dependence on the answer, not the gate itself; the"
+    note "server-side 'not supported by this deployment' path is not reached through pfw-admin"
 
     # A package literally named pmm-* is the thing this guards against, so install one.
     hdr "no pmm-* packages"
@@ -592,8 +600,10 @@ phase_airgap() {
     # Either proves the assertion reads the server's real response.
     local nginx_break="inc 'systemctl stop pfw-nginx'"
     local nginx_fix="inc 'systemctl start pfw-nginx'; wait_readyz 24 >/dev/null"
-    ctl "p_mongodb_rejected (stop nginx so the answer changes)" \
-        "p_mongodb_rejected" "${nginx_break}" "${nginx_fix}" 60
+    # nginx no longer matters to this one: pfw-admin refuses mongodb locally (see the
+    # cli_break/cli_fix, defined near the top of this file). Same stub-CLI break.
+    ctl "p_mongodb_rejected (pfw-admin replaced by a stub that accepts the service)" \
+        "p_mongodb_rejected" "${cli_break}" "${cli_fix}" 20
     ctl "p_postgresql_accepted (stop nginx so the answer changes)" \
         "p_postgresql_accepted" "${nginx_break}" "${nginx_fix}" 60
     note "p_postgresql_accepted registers a uniquely-named service on each call, so"

@@ -39,7 +39,8 @@ bundle=/pfw-repo          # where ${repo} is mounted inside the container
 # labelled as such in that script.
 
 p_has_nic()            { inc 'ip -o -4 addr show scope global | grep -q .'; }
-p_mongodb_rejected()   { inc "/usr/sbin/pfw-admin ${SRV} add mongodb --host=127.0.0.1 --port=27017 gate-mongo 2>&1 | grep -q 'not supported by this deployment'"; }
+# See p_mysql_rejected: the server's rejection, or pfw-admin refusing the subcommand itself.
+p_mongodb_rejected()   { inc "/usr/sbin/pfw-admin ${SRV} add mongodb --host=127.0.0.1 --port=27017 gate-mongo 2>&1 | grep -qE 'not supported by this deployment|unexpected argument mongodb'"; }
 # Unique service name per call by default. `pfw-admin add` is not idempotent -- a
 # repeat with the same name answers "already exists", not "Service name:" -- so a
 # fixed name would make this predicate pass once and fail forever after, and the
