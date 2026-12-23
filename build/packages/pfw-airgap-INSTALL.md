@@ -521,3 +521,13 @@ pfw-admin add postgresql --query-source=pgstatements --host=… --port=5432 \
 `pgstatements` uses `pg_stat_statements`, which is in PostgreSQL's own contrib package
 and needs only to be enabled. It reports less than `pg_stat_monitor` — no per-bucket
 histograms and no query examples — but it needs nothing extra installed.
+
+## Licence and source code
+
+Postgres1st WatchTower is free software under the GNU Affero General Public License,
+version 3 (some bundled components use Apache 2.0 or the PostgreSQL Licence). The
+`NOTICE` file states the licences, the upstream attribution and the offer of the
+corresponding source code. It is installed with the `pfw-server` package at `/usr/share/licenses/pfw-server/NOTICE`
+and is online at <https://github.com/postgres1st/PGFWatchtower/blob/main/NOTICE>. The
+source is at <https://github.com/postgres1st/PGFWatchtower>; if you cannot find the
+source for the build you run, contact Postgres1st and it will be provided.

@@ -384,7 +384,7 @@ stage_rpms() {
           mkdir -p "${stage}/build/ansible/roles/${r}"
           cp -a "build/ansible/roles/${r}/files" "${stage}/build/ansible/roles/${r}/"
       done
-      cp -a LICENSE README.md "${stage}/" )
+      cp -a LICENSE NOTICE README.md "${stage}/" )
     ( cd "${work}/stage" && tar czf "${rpmbuild}/SOURCES/pmm-${shortcommit}.tar.gz" "pmm-${commit}" )
 
     # Each tarball is named after the spec's %global commit and unpacks to
@@ -432,6 +432,7 @@ stage_rpms() {
     install -m 0755 "${repo_dir}"/bin/pfw-{agent,admin,agent-entrypoint} "${cstage}/bin/"
     install -m 0755 "${clientbin}"/{node_exporter,postgres_exporter,rds_exporter,azure_exporter,vmagent,pt-pg-summary,pt-summary,nomad} "${cstage}/bin/"
     install -m 0644 "${repo_dir}/build/packages/config/pfw-agent.service" "${cstage}/config/"
+    install -m 0644 "${repo_dir}/NOTICE" "${cstage}/"
     install -m 0644 "${src}/node_exporter/example.prom" "${cstage}/"
     install -m 0644 "${src}"/postgres_exporter/{example-queries-postgres.yml,queries-postgres-uptime.yml,queries-hr.yml,queries-mr.yaml,queries-lr.yaml} "${cstage}/"
     ( cd "${work}/stage-client" && tar czf "${rpmbuild}/SOURCES/pfw-client-${PFW_VERSION}.tar.gz" "pfw-client-${PFW_VERSION}" )

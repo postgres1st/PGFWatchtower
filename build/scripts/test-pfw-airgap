@@ -261,6 +261,8 @@ run_airgap_suite() {
         || no "pfw-clickhouse depends on a /run dir it does not create -- the distro unit deletes it, then 226/NAMESPACE"
     p_selinux_module_shipped && ok "pfw-server ships the SELinux policy module" \
         || no "pfw_nginx.pp missing -- nginx cannot read /srv on an enforcing host"
+    p_notice_installed && ok "pfw-server and pfw-agent install NOTICE as a licence file" \
+        || no "NOTICE is not installed with both packages -- the AGPL source offer would not reach the host"
     p_ch_caps_within_bounding_set && ok "clickhouse fcaps are within the unit's CapabilityBoundingSet" \
         || no "clickhouse carries a file capability outside CapabilityBoundingSet -- execve gives EPERM (203/EXEC) on a native host"
 

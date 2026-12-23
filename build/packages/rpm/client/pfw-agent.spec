@@ -169,6 +169,9 @@ if [ $1 -eq 0 ]; then
 fi
 
 %files
+# NOTICE carries the AGPL attribution and the corresponding-source offer
+# (build-pfw-airgap stages it into the pfw-client source tree).
+%license NOTICE
 %config %{_unitdir}/pfw-agent.service
 %attr(0660,pfw-agent,pfw-agent) %ghost /opt/postgres1st/watchtower/config/pfw-agent.yaml
 # Shared with the server packages now that both live under one root, so claim only

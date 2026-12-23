@@ -204,3 +204,13 @@ off-host with `--expose-exporter` and reachable from the server on 42000-42010 (
 
 **Authentication failures in the log.** Confirm the `pfw` role and password from step 1,
 and that the database allows connections from `127.0.0.1` in `pg_hba.conf`.
+
+## Licence and source code
+
+Postgres1st WatchTower is free software under the GNU Affero General Public License,
+version 3 (some bundled components use Apache 2.0 or the PostgreSQL Licence). The
+`NOTICE` file states the licences, the upstream attribution and the offer of the
+corresponding source code. It is installed with the `pfw-agent` package at `/usr/share/licenses/pfw-agent/NOTICE`
+and is online at <https://github.com/postgres1st/PGFWatchtower/blob/main/NOTICE>. The
+source is at <https://github.com/postgres1st/PGFWatchtower>; if you cannot find the
+source for the build you run, contact Postgres1st and it will be provided.
