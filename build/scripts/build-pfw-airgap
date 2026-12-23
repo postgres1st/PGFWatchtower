@@ -150,15 +150,27 @@ build_rpmbuilder_image() {
     # pkgconfig(systemd). systemd-rpm-macros: %systemd_post in pfw-server.spec.
     # selinux-policy-devel + make: stage_rpms compiles pfw_nginx.pp in this image.
     #
+    # The install is retried (3 attempts, 30 s apart, `dnf clean all` between them) with
+    # --refresh: the Rocky mirrors occasionally serve systemd and systemd-devel from
+    # different point releases for a few minutes, which fails the solve with a
+    # `systemd-pam` conflict (release run 51307991491). It is transient, so retry rather
+    # than pin or loosen the solve -- all three attempts failing still fails the build, and
+    # neither --skip-broken, --allowerasing nor --nobest is used. A separate
+    # `dnf upgrade systemd systemd-pam` does not work: the base image has no systemd
+    # installed, so dnf exits 1 with "No packages marked for upgrade".
     # NOTE: this function returns early when the tag already exists, so changing the
     # package list WITHOUT bumping the tag in pfw-airgap-vars silently reuses a
     # stale image and the build fails on a missing BuildRequires. Bump the tag.
     docker build -t "${PFW_RPMBUILD_IMAGE}" - <<EOF
 FROM ${PFW_EL_IMAGE}
-RUN dnf -y --refresh upgrade systemd systemd-pam
-RUN dnf -y install rpm-build rpmdevtools createrepo_c dnf-plugins-core yum-utils \\
-    tar gzip which fontconfig unzip systemd-rpm-macros systemd systemd-devel \\
-    selinux-policy-devel make && dnf clean all
+RUN for i in 1 2 3; do \\
+        dnf -y --refresh install rpm-build rpmdevtools createrepo_c dnf-plugins-core yum-utils \\
+            tar gzip which fontconfig unzip systemd-rpm-macros systemd systemd-devel \\
+            selinux-policy-devel make && break; \\
+        [ "\$i" -lt 3 ] || exit 1; \\
+        echo "dnf install failed (attempt \$i of 3); retrying in 30s" >&2; \\
+        dnf clean all; sleep 30; \\
+    done; dnf clean all
 EOF
 }
 
