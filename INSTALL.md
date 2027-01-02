@@ -42,22 +42,39 @@ The server also runs its own PostgreSQL on port 5432. If that port is in use, th
 **Network:** no internet access is needed. `dnf` must be able to reach your usual operating system repositories, or an
 internal mirror, for packages such as `nginx` and `perl`. If a machine has no repository at all, run
 `fetch-os-dependencies.sh` from the bundle on a connected machine. The
-[server guide](build/packages/pfw-airgap-INSTALL.md) explains how.
+[server guide](https://github.com/postgres1st/PGFWatchtower/blob/main/build/packages/pfw-airgap-INSTALL.md) explains how.
 
 ## 3. Download and verify
 
-You need `pfw-server-el9-x86_64.tar.gz` and its `SHA256SUMS`, on the server and on each PostgreSQL machine. The file name
-says `server`, but it also holds the agent. Where to download them: **TO CONFIRM**. The rc1 release is still a
-draft, so ask your Postgres1st contact for the files.
+Download **all four files** from the
+[3.9.0-rc1 release](https://github.com/postgres1st/pgf-uat-builds/releases/tag/pgf-watchtower-3.9.0-rc1). The repository is
+private, so sign in to GitHub with an account that has access.
 
-Put both files in `~/watchtower`, then check them:
+| File | What it is |
+|---|---|
+| `pfw-server-el9-x86_64.tar.gz` | The bundle. Its name says `server`, but it also holds the agent. |
+| `SHA256SUMS` | The checksums of the other three files |
+| `KNOWN-ISSUES.md` | Known issues. Read it before you start. |
+| `INSTALL.md` | This guide |
+
+Put all four in `~/watchtower`, on the server and on each PostgreSQL machine. `SHA256SUMS` lists the other three, so the
+check fails if one of them is missing. Then check them:
 
 ```bash
 mkdir -p ~/watchtower && cd ~/watchtower
 sha256sum -c SHA256SUMS
 ```
 
-Expected: `pfw-server-el9-x86_64.tar.gz: OK`. If it says `FAILED`, stop and get the file again.
+Expected, in any order:
+
+```text
+pfw-server-el9-x86_64.tar.gz: OK
+INSTALL.md: OK
+KNOWN-ISSUES.md: OK
+```
+
+If a line says `FAILED`, stop and download that file again. `No such file or directory` means that you have not
+downloaded that file.
 
 Unpack it in `/opt`:
 
@@ -141,7 +158,7 @@ Everything else can wait until the server runs. Before other people use it:
 - **Set how long data is kept.** The default is 30 days. Change it under **Configuration > Settings**.
 - **Back up `/srv`**, including the hidden directory `/srv/.pfw-secrets`. It holds the generated passwords.
 
-The [server guide](build/packages/pfw-airgap-INSTALL.md#configure-for-production) has the steps for each one.
+The [server guide](https://github.com/postgres1st/PGFWatchtower/blob/main/build/packages/pfw-airgap-INSTALL.md#configure-for-production) has the steps for each one.
 
 ## 6. Start and verify
 
@@ -421,10 +438,11 @@ sudo journalctl -u pfw-agent -n 50 --no-pager
 | The dashboards work, but Query Analytics is empty | Run step c again as the `pfw` role. `relation "pg_stat_statements" does not exist` means the extension is missing in this database, or the role has no `USAGE` on its schema. |
 | `pg_stat_statements must be loaded via "shared_preload_libraries"` | Do step a, and restart PostgreSQL. |
 
-The [server guide](build/packages/pfw-airgap-INSTALL.md) and the
-[client guide](build/packages/pfw-airgap-INSTALL-CLIENT.md) have more detail.
+The [server guide](https://github.com/postgres1st/PGFWatchtower/blob/main/build/packages/pfw-airgap-INSTALL.md) and the
+[client guide](https://github.com/postgres1st/PGFWatchtower/blob/main/build/packages/pfw-airgap-INSTALL-CLIENT.md) have more detail.
 
 ## 10. Known issues
 
-See [Known limitations](documentation/docs/release-notes/pfw-3.9.0-rc1.md#known-limitations) in the 3.9.0-rc1 release notes.
-A separate KNOWN-ISSUES file for WatchTower: **TO CONFIRM**. None has been published.
+See [KNOWN-ISSUES.md](https://github.com/postgres1st/pgf-uat-builds/releases/download/pgf-watchtower-3.9.0-rc1/KNOWN-ISSUES.md), which you
+downloaded with the bundle. The 3.9.0-rc1 release notes also list
+[known limitations](https://github.com/postgres1st/PGFWatchtower/blob/main/documentation/docs/release-notes/pfw-3.9.0-rc1.md#known-limitations).
