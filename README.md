@@ -34,7 +34,9 @@ host you control.
 
 ## Installation
 
-Two guides, one bundle. Both ship inside the release tarball:
+Start with **[INSTALL.md](INSTALL.md)**: server, agent, checks, upgrade and uninstall in one guide.
+
+Two reference guides give more detail. Both ship inside the release tarball:
 
 - **[Server](build/packages/pfw-airgap-INSTALL.md)** — the monitoring server, on its own
   host.
