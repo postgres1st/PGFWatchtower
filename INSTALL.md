@@ -15,8 +15,8 @@ Postgres1st WatchTower monitors PostgreSQL servers. It shows dashboards and a li
 | Version | 3.9.0-rc1, a release candidate |
 | Operating system | RHEL 9, Rocky Linux 9 or AlmaLinux 9, with systemd. Tested on Rocky Linux 9. |
 | Processor | `x86_64` or `aarch64`. Each has its own file. This guide uses `x86_64`. |
-| What it monitors | PostgreSQL only. MySQL and MongoDB are refused. |
-| PostgreSQL versions | Tested with 18. Oldest supported version: **TO CONFIRM** |
+| What it monitors | PostgreSQL only. Other databases are refused. |
+| PostgreSQL versions | This guide was tested with 18. The agent's automated tests cover 14 to 18. Officially supported versions: **TO CONFIRM** |
 
 ## 2. Before you start
 
